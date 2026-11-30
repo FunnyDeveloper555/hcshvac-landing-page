@@ -42,9 +42,11 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
   const [on, setOn] = useState<Record<Key, boolean>>({ company: false, category: false, vendorState: false, vendor: false, image: false, parts: false, labor: false, bullets: false, desc: false, status: false, name: false });
   const [company, setCompany] = useState("");
   const [category, setCategory] = useState("");
-  const [vendorState, setVendorState] = useState("");
   const [vendorFilter, setVendorFilter] = useState("all");
-  const [vendor, setVendor] = useState("");
+  const [states, setStates] = useState<string[]>([]);
+  const [supplierIds, setSupplierIds] = useState<string[]>([]);
+  const [supplierMode, setSupplierMode] = useState<"add" | "remove">("add");
+  const toggleIn = (list: string[], v: string) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
   const companiesQuery = useQuery({ queryKey: ["products-companies"], enabled: open, staleTime: 30_000, queryFn: async () => {
     const { data, error } = await supabase.from("companies").select("id,name").eq("is_active", true).order("name"); if (error) throw error; return data || [];
   } });
@@ -71,7 +73,7 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
   const [saving, setSaving] = useState(false);
   const toggle = (k: Key) => setOn(p => ({ ...p, [k]: !p[k] }));
   const anyOn = Object.values(on).some(Boolean);
-  const invalidAssignment = (on.company && !company) || (on.category && !category) || (on.vendorState && !vendorState) || (on.vendor && (!vendor || (vendor !== "__clear" && !filteredVendors.some(v => v.id === vendor))));
+  const invalidAssignment = (on.company && !company) || (on.category && !category) || (on.vendor && supplierIds.length === 0);
 
   const apply = async () => {
     if (!anyOn || invalidAssignment || saving || optionsLoading || optionsError) return;
@@ -88,8 +90,8 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
       const patch: Record<string, unknown> = productBulkAssignmentPatch(specifications, {
         ...(on.company ? { company } : {}),
         ...(on.category ? { category: category === "__clear" ? null : category } : {}),
-        ...(on.vendorState ? { vendorState: vendorState === "__clear" ? null : vendorState } : {}),
-        ...(on.vendor ? { vendor: vendors.find(v => v.id === vendor) || null } : {}),
+        ...(on.vendorState ? { vendorStates: states } : {}),
+        ...(on.vendor ? { suppliers: { mode: supplierMode, vendors: vendors.filter(v => supplierIds.includes(v.id)) } } : {}),
       }, categories);
       if (on.image) {
         const rest = Array.isArray(p.spot_images) ? (p.spot_images as string[]).slice(1) : [];
@@ -130,13 +132,25 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
             <Select value={category} onValueChange={setCategory}><SelectTrigger aria-label="Bulk category" disabled={categoriesQuery.isLoading}><SelectValue placeholder="Select category" /></SelectTrigger><SelectContent><SelectItem value="__clear">Clear category</SelectItem>{categories.map(c => <SelectItem key={c.id} value={c.id}>{bulkCategoryPath(c.id, categories)}</SelectItem>)}</SelectContent></Select>
           </Row>
           <Row on={on} toggle={toggle} k="vendorState" label="Vendor State">
-            <Select value={vendorState} onValueChange={v => { setVendorState(v); setVendorFilter(v === "__clear" ? "all" : v); setVendor(""); }}><SelectTrigger aria-label="Bulk vendor state" disabled={vendorsQuery.isLoading}><SelectValue placeholder="Select state" /></SelectTrigger><SelectContent><SelectItem value="__clear">Clear state</SelectItem>{stateOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+            <div className="flex gap-2 mb-1"><Button type="button" size="sm" variant="outline" onClick={() => setStates([...US_STATE_CODES])}>All 50 + DC</Button><Button type="button" size="sm" variant="outline" onClick={() => setStates([])}>None</Button><span className="text-xs text-muted-foreground self-center">{states.length} checked{states.length === 0 ? " (clears state)" : ""}</span></div>
+            <div className="grid grid-cols-6 sm:grid-cols-9 gap-1 max-h-32 overflow-y-auto border rounded p-1" aria-label="Vendor states">
+              {US_STATE_CODES.map(s => <label key={s} className="flex items-center gap-1 text-xs"><Checkbox aria-label={`State ${s}`} checked={states.includes(s)} onCheckedChange={() => { setStates(l => toggleIn(l, s)); }} />{s}</label>)}
+            </div>
           </Row>
           <Row on={on} toggle={toggle} k="vendor" label="Vendor / Supplier">
-            <div className="grid sm:grid-cols-[120px_1fr] gap-2">
-              <Select value={vendorFilter} onValueChange={v => { setVendorFilter(v); setVendor(""); }}><SelectTrigger aria-label="Filter vendors by state"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All states</SelectItem>{stateOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
-              <Select value={vendor} onValueChange={setVendor}><SelectTrigger aria-label="Bulk vendor supplier" disabled={vendorsQuery.isLoading}><SelectValue placeholder="Select vendor" /></SelectTrigger><SelectContent><SelectItem value="__clear">Clear vendor</SelectItem>{filteredVendors.map(v => <SelectItem key={v.id} value={v.id}>{v.vendor_name}</SelectItem>)}</SelectContent></Select>
+            <div className="grid sm:grid-cols-2 gap-2 mb-1">
+              <Select value={supplierMode} onValueChange={v => setSupplierMode(v as "add" | "remove")}><SelectTrigger aria-label="Supplier action"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="add">Add checked suppliers</SelectItem><SelectItem value="remove">Remove checked suppliers</SelectItem></SelectContent></Select>
+              <Select value={vendorFilter} onValueChange={setVendorFilter}><SelectTrigger aria-label="Filter vendors by state"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All states</SelectItem>{stateOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
             </div>
+            <div className="max-h-40 overflow-y-auto border rounded p-1 space-y-0.5" aria-label="Vendor suppliers">
+              {filteredVendors.map(v => {
+                const prices = products.map(p => { const c = (Array.isArray((p.specifications as any)?.vendor_costs) ? (p.specifications as any).vendor_costs : []).find((x: any) => String(x?.supplier_name || "").trim().toLowerCase() === v.vendor_name.trim().toLowerCase()); return c?.our_cost; }).filter((x: any) => x !== null && x !== undefined && x !== "").map(Number);
+                const price = prices.length === 0 ? "No price yet" : Math.min(...prices) === Math.max(...prices) ? `$${prices[0].toFixed(2)}` : `$${Math.min(...prices).toFixed(2)} – $${Math.max(...prices).toFixed(2)}`;
+                return <label key={v.id} className="flex items-center gap-2 text-xs"><Checkbox aria-label={`Supplier ${v.vendor_name}`} checked={supplierIds.includes(v.id)} onCheckedChange={() => setSupplierIds(l => toggleIn(l, v.id))} /><span className="flex-1">{v.vendor_name}{v.state ? ` (${v.state})` : ""}</span><span className="text-muted-foreground">{price}</span></label>;
+              })}
+              {filteredVendors.length === 0 && <p className="text-xs text-muted-foreground">No suppliers for this state.</p>}
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1">Prices shown are each supplier's Our Cost on the selected products. Existing prices are kept; set new prices on each product's Suppliers &amp; Pricing.</p>
           </Row>
           <Row on={on} toggle={toggle} k="image" label="Edit Image of Selected">
             <div className="flex flex-wrap items-center gap-3">

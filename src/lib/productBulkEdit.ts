@@ -8,6 +8,10 @@ export interface BulkAssignment {
   category?: string | null;
   vendorState?: string | null;
   vendor?: BulkVendor | null;
+  /** Checked states; replaces the product's state list. Empty clears it. */
+  vendorStates?: string[];
+  /** Checked suppliers added to (or removed from) Suppliers & Pricing; existing prices stay. */
+  suppliers?: { mode: "add" | "remove"; vendors: BulkVendor[] };
 }
 
 export function bulkCategoryPath(id: string, categories: BulkCategory[], separator = " / "): string {
@@ -35,8 +39,27 @@ export function productBulkAssignmentPatch(specifications: unknown, assignment: 
     patch.category_id = assignment.category;
     patch.category = assignment.category ? bulkCategoryPath(assignment.category, categories, " - ") : null;
   }
-  if (assignment.vendorState !== undefined || assignment.vendor !== undefined) {
+  if (assignment.vendorState !== undefined || assignment.vendor !== undefined || assignment.vendorStates !== undefined || assignment.suppliers !== undefined) {
     const specs = { ...asObject(specifications) };
+    if (assignment.vendorStates !== undefined) {
+      const states = [...new Set(assignment.vendorStates.map(s => s.trim().toUpperCase()).filter(Boolean))].sort();
+      specs.vendor_states = states;
+      specs.vendor_state = states.join(", ");
+    }
+    if (assignment.suppliers !== undefined) {
+      const costs = (Array.isArray(specs.vendor_costs) ? specs.vendor_costs : []).map(c => ({ ...asObject(c) }));
+      const key = (n: unknown) => String(n || "").trim().toLowerCase();
+      const picked = new Set(assignment.suppliers.vendors.map(v => key(v.vendor_name)));
+      let next = costs;
+      if (assignment.suppliers.mode === "remove") next = costs.filter(c => !picked.has(key(c.supplier_name)));
+      else for (const v of assignment.suppliers.vendors) {
+        if (!costs.some(c => key(c.supplier_name) === key(v.vendor_name))) next.push({ supplier_name: v.vendor_name, vendor_id: v.id, our_cost: null });
+      }
+      specs.vendor_costs = next;
+      specs.vendor = String(next[0]?.supplier_name || "");
+      specs.vendor_id = String(next[0]?.vendor_id || (next[0] ? specs.vendor_id || "" : ""));
+      specs.our_cost = next[0]?.our_cost ?? null;
+    }
     if (assignment.vendorState !== undefined) specs.vendor_state = assignment.vendorState || "";
     if (assignment.vendor !== undefined) {
       specs.vendor = assignment.vendor?.vendor_name || "";

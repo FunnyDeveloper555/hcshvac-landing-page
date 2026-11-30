@@ -24,4 +24,15 @@ test("Vendor State filters supplier choices and All includes both states", () =>
 test("clearing category, state or vendor is explicit and null specifications are safe", () => {
   expect(productBulkAssignmentPatch(null, { category: null, vendorState: null, vendor: null }, categories)).toEqual({ category_id: null, category: null, specifications: { vendor_state: "", vendor: "", vendor_id: "" } });
   expect(productBulkAssignmentPatch(null, {}, categories)).toEqual({});
+});test("bulk Vendor State saves every checked state", () => {
+  expect(productBulkAssignmentPatch({ keep: 1 }, { vendorStates: ["wi", "IL", "IL"] }, categories)).toEqual({ specifications: { keep: 1, vendor_states: ["IL", "WI"], vendor_state: "IL, WI" } });
+});
+test("adding checked suppliers keeps existing supplier prices", () => {
+  const patch = productBulkAssignmentPatch({ vendor_costs: [{ supplier_name: "Illinois Supplier", our_cost: 900 }] }, { suppliers: { mode: "add", vendors } }, categories);
+  expect((patch.specifications as any).vendor_costs).toEqual([{ supplier_name: "Illinois Supplier", our_cost: 900 }, { supplier_name: "Wisconsin Supplier", vendor_id: "wi-vendor", our_cost: null }]);
+  expect((patch.specifications as any).our_cost).toBe(900);
+});
+test("removing checked suppliers leaves the others and their prices", () => {
+  const patch = productBulkAssignmentPatch({ vendor_costs: [{ supplier_name: "Illinois Supplier", our_cost: 900 }, { supplier_name: "Other", our_cost: 700 }] }, { suppliers: { mode: "remove", vendors: [vendors[0]] } }, categories);
+  expect((patch.specifications as any).vendor_costs).toEqual([{ supplier_name: "Other", our_cost: 700 }]);
 });
