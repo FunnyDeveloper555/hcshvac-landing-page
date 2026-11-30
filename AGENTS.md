@@ -1,4 +1,5 @@
 # Architecture rules
+- Bulk product assignments use productBulkAssignmentPatch: category IDs retain the catalog hierarchy string, vendor/state edits merge latest specifications and never replace vendor costs, and unchecked assignment keys are omitted to preserve unrelated data.
 - Product Form Maker stores type layouts and reusable field definitions in staff-only configuration tables; productForms maps selected standard fields to catalog columns and preserves hidden JSONB attributes, so editing layouts never destroys product data.
 - Product Add/Edit and bulk name generation use generatedProductName with valuesFromProduct for legacy column/specification fallback; keep the generator beside Product Name so editor layouts cannot hide it below unrelated fields.
 - Appointment close-out attachments use AppointmentAttachments in Customer History and appointment details, with short-lived signed links to private storage so PDFs and media remain staff-accessible without public exposure.

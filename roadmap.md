@@ -1,4 +1,5 @@
 # CRM submission alerts
+- [x] Add Company, Product Filter Category, Vendor State and Vendor/Supplier to Bulk Edit; verified two temporary products saved, unchecked details preserved, and desktop/mobile layouts.
 - [x] Product Form Maker: staff-only saved product-type layouts and reusable custom elements.
 - [x] Product Form Maker: field picker, preview, tailored product CRUD and Database Content menu.
 - [x] Product Form Maker: test mappings, permissions and signed-in save/read-back flow.

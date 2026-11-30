@@ -1,31 +1,33 @@
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { useToast } from "@/hooks/use-toast";
 import { useAdminLog } from "@/hooks/useAdminLog";
 import { generatedProductName } from "@/lib/productForms";
+import { bulkCategoryPath, bulkVendorOptions, productBulkAssignmentPatch } from "@/lib/productBulkEdit";
 import { Loader2, Plus, X } from "lucide-react";
 
 const WARRANTY_OPTIONS = ["1 Year", "5 Year", "10 Year", "5 Years Non Registered", "10 Years When Registered", "Lifetime"];
+const US_STATE_CODES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
 const STATUS_OPTIONS = [
   { value: "active_showing", label: "Item Active (Showing)" },
   { value: "active_not_showing", label: "Item Active (Not Showing)" },
   { value: "discontinued_showing", label: "Item Discontinued (Showing)" },
   { value: "deactivated", label: "Deactivated (Not Showing)" },
 ];
-type Key = "image" | "parts" | "labor" | "bullets" | "desc" | "status" | "name";
+type Key = "company" | "category" | "vendorState" | "vendor" | "image" | "parts" | "labor" | "bullets" | "desc" | "status" | "name";
 
 function Row({ on, toggle, k, label, children }: { on: Record<Key, boolean>; toggle: (k: Key) => void; k: Key; label: string; children?: React.ReactNode }) {
   return (
     <div className="rounded-md border px-2.5 py-1.5 space-y-2">
-      <label className="flex items-center gap-2 font-medium cursor-pointer"><Checkbox checked={on[k]} onCheckedChange={() => toggle(k)} />{label}</label>
+      <label className="flex items-center gap-2 font-medium cursor-pointer"><Checkbox aria-label={`Change ${label}`} checked={on[k]} onCheckedChange={() => toggle(k)} />{label}</label>
       {on[k] && children}
     </div>
   );
@@ -36,7 +38,28 @@ interface Props { open: boolean; onOpenChange: (o: boolean) => void; products: a
 export default function BulkEditDialog({ open, onOpenChange, products, onApplied }: Props) {
   const { toast } = useToast();
   const { logAction } = useAdminLog();
-  const [on, setOn] = useState<Record<Key, boolean>>({ image: false, parts: false, labor: false, bullets: false, desc: false, status: false, name: false });
+  const client = useQueryClient();
+  const [on, setOn] = useState<Record<Key, boolean>>({ company: false, category: false, vendorState: false, vendor: false, image: false, parts: false, labor: false, bullets: false, desc: false, status: false, name: false });
+  const [company, setCompany] = useState("");
+  const [category, setCategory] = useState("");
+  const [vendorState, setVendorState] = useState("");
+  const [vendorFilter, setVendorFilter] = useState("all");
+  const [vendor, setVendor] = useState("");
+  const companiesQuery = useQuery({ queryKey: ["products-companies"], enabled: open, staleTime: 30_000, queryFn: async () => {
+    const { data, error } = await supabase.from("companies").select("id,name").eq("is_active", true).order("name"); if (error) throw error; return data || [];
+  } });
+  const categoriesQuery = useQuery({ queryKey: ["product-categories"], enabled: open, staleTime: 30_000, queryFn: async () => {
+    const { data, error } = await supabase.from("product_categories").select("id,parent_id,name,level,display_order").eq("is_active", true).order("display_order"); if (error) throw error; return data || [];
+  } });
+  const vendorsQuery = useQuery({ queryKey: ["form-maker-vendors"], enabled: open, staleTime: 30_000, queryFn: async () => {
+    const { data, error } = await supabase.from("vendors").select("id,vendor_name,state").order("vendor_name"); if (error) throw error; return data || [];
+  } });
+  const categories = categoriesQuery.data || [];
+  const vendors = vendorsQuery.data || [];
+  const stateOptions = [...new Set([...US_STATE_CODES, ...vendors.map(v => (v.state || "").trim().toUpperCase()).filter(Boolean)])].sort();
+  const filteredVendors = bulkVendorOptions(vendors, vendorFilter);
+  const optionsLoading = companiesQuery.isLoading || categoriesQuery.isLoading || vendorsQuery.isLoading;
+  const optionsError = companiesQuery.error || categoriesQuery.error || vendorsQuery.error;
   const [imageMode, setImageMode] = useState<"replace" | "remove">("replace");
   const [image, setImage] = useState("");
   const [picker, setPicker] = useState(false);
@@ -48,12 +71,26 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
   const [saving, setSaving] = useState(false);
   const toggle = (k: Key) => setOn(p => ({ ...p, [k]: !p[k] }));
   const anyOn = Object.values(on).some(Boolean);
+  const invalidAssignment = (on.company && !company) || (on.category && !category) || (on.vendorState && !vendorState) || (on.vendor && (!vendor || (vendor !== "__clear" && !filteredVendors.some(v => v.id === vendor))));
 
   const apply = async () => {
+    if (!anyOn || invalidAssignment || saving || optionsLoading || optionsError) return;
     setSaving(true);
     let failed = 0;
     for (const p of products) {
-      const patch: Record<string, unknown> = {};
+      // Read the latest specifications so a bulk vendor change cannot erase a recent form edit.
+      let specifications = p.specifications;
+      if (on.vendorState || on.vendor) {
+        const { data, error } = await supabase.from("products").select("specifications").eq("id", p.id).single();
+        if (error) { failed++; continue; }
+        specifications = data.specifications;
+      }
+      const patch: Record<string, unknown> = productBulkAssignmentPatch(specifications, {
+        ...(on.company ? { company } : {}),
+        ...(on.category ? { category: category === "__clear" ? null : category } : {}),
+        ...(on.vendorState ? { vendorState: vendorState === "__clear" ? null : vendorState } : {}),
+        ...(on.vendor ? { vendor: vendors.find(v => v.id === vendor) || null } : {}),
+      }, categories);
       if (on.image) {
         const rest = Array.isArray(p.spot_images) ? (p.spot_images as string[]).slice(1) : [];
         patch.spot_images = imageMode === "remove" ? [] : image ? [image, ...rest] : p.spot_images;
@@ -68,20 +105,39 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
         const name = generatedProductName(p.spec_type || p.category || "", { ...sp, afue: p.afue, brand_name: p.brand_name, model_number: p.model_number, stages: p.stages, poise: p.poise, location_type: sp.location_type, refrigerant_type: p.refrigerant_type, tons_btu: p.tons_btu, seer_rating: p.seer_rating });
         if (name) patch.product_name = name;
       }
-      const { error } = await supabase.from("products").update(patch as any).eq("id", p.id);
-      if (error) failed++; else logAction("update", "product", p.id, { bulk_edit: Object.keys(patch).join(", ") });
+      const { error } = await supabase.from("products").update(patch as any).eq("id", p.id).select("id").single();
+      if (error) failed++; else await logAction("update", "product", p.id, { bulk_edit: Object.keys(patch).join(", ") });
     }
+    await client.invalidateQueries({ queryKey: ["form-product"] });
+    await client.invalidateQueries({ queryKey: ["type-products"] });
     setSaving(false);
     toast({ title: failed ? "Some products failed" : "Bulk edit saved", description: `${products.length - failed} updated${failed ? `, ${failed} failed` : ""}`, variant: failed ? "destructive" : undefined });
     onApplied(); onOpenChange(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={o => { if (!saving) onOpenChange(o); }}>
       <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto compact-form p-4 gap-2">
         <DialogHeader><DialogTitle>Bulk Edit {products.length} Selected Products</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Check each item you want to change. Unchecked items stay as they are.</p>
+        {optionsError && <p role="alert" className="text-sm text-destructive">Unable to load product choices. <Button variant="link" size="sm" onClick={() => { companiesQuery.refetch(); categoriesQuery.refetch(); vendorsQuery.refetch(); }}>Retry</Button></p>}
+        <fieldset disabled={saving} className="min-w-0">
         <div className="grid md:grid-cols-2 gap-x-4 gap-y-2">
+          <Row on={on} toggle={toggle} k="company" label="Company *">
+            <Select value={company} onValueChange={setCompany}><SelectTrigger aria-label="Bulk company" disabled={companiesQuery.isLoading}><SelectValue placeholder="Select company" /></SelectTrigger><SelectContent>{companiesQuery.data?.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
+          </Row>
+          <Row on={on} toggle={toggle} k="category" label="Product Filter Category">
+            <Select value={category} onValueChange={setCategory}><SelectTrigger aria-label="Bulk category" disabled={categoriesQuery.isLoading}><SelectValue placeholder="Select category" /></SelectTrigger><SelectContent><SelectItem value="__clear">Clear category</SelectItem>{categories.map(c => <SelectItem key={c.id} value={c.id}>{bulkCategoryPath(c.id, categories)}</SelectItem>)}</SelectContent></Select>
+          </Row>
+          <Row on={on} toggle={toggle} k="vendorState" label="Vendor State">
+            <Select value={vendorState} onValueChange={v => { setVendorState(v); setVendorFilter(v === "__clear" ? "all" : v); setVendor(""); }}><SelectTrigger aria-label="Bulk vendor state" disabled={vendorsQuery.isLoading}><SelectValue placeholder="Select state" /></SelectTrigger><SelectContent><SelectItem value="__clear">Clear state</SelectItem>{stateOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+          </Row>
+          <Row on={on} toggle={toggle} k="vendor" label="Vendor / Supplier">
+            <div className="grid sm:grid-cols-[120px_1fr] gap-2">
+              <Select value={vendorFilter} onValueChange={v => { setVendorFilter(v); setVendor(""); }}><SelectTrigger aria-label="Filter vendors by state"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All states</SelectItem>{stateOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+              <Select value={vendor} onValueChange={setVendor}><SelectTrigger aria-label="Bulk vendor supplier" disabled={vendorsQuery.isLoading}><SelectValue placeholder="Select vendor" /></SelectTrigger><SelectContent><SelectItem value="__clear">Clear vendor</SelectItem>{filteredVendors.map(v => <SelectItem key={v.id} value={v.id}>{v.vendor_name}</SelectItem>)}</SelectContent></Select>
+            </div>
+          </Row>
           <Row on={on} toggle={toggle} k="image" label="Edit Image of Selected">
             <div className="flex flex-wrap items-center gap-3">
               <Select value={imageMode} onValueChange={v => setImageMode(v as any)}>
@@ -114,7 +170,7 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
           <Row on={on} toggle={toggle} k="desc" label="Product Summary / Short Description">
             <Textarea rows={4} value={desc} onChange={e => setDesc(e.target.value)} placeholder="Short description or promotional text" />
           </Row>
-          <Row on={on} toggle={toggle} k="status" label="Status">
+          <Row on={on} toggle={toggle} k="status" label="Item Status">
             <Select value={status} onValueChange={setStatus}><SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{STATUS_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select>
           </Row>
@@ -122,9 +178,10 @@ export default function BulkEditDialog({ open, onOpenChange, products, onApplied
             <p className="text-sm text-muted-foreground">Furnaces use: AFUE% Brand Model Location Stages Poise Furnace (e.g. "96% Goodman GR9S960403AN Residential Single Stage Up-Flow Furnace").</p>
           </Row>
         </div>
+        </fieldset>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button disabled={!anyOn || saving || (on.image && imageMode === "replace" && !image)} onClick={apply}>
+          <Button variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button disabled={!anyOn || saving || invalidAssignment || optionsLoading || !!optionsError || (on.image && imageMode === "replace" && !image)} onClick={apply}>
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Submit
           </Button>
         </DialogFooter>
