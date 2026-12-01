@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equipment Detail &amp; Specifications | Best Comfort Heating &amp; Cooling</title>
+  <meta name="description" content="Detailed equipment specifications, installation criteria, and efficiency ratings for HVAC systems serviced by Best Comfort Chicago.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Alex+Brush&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=10.31">
+  <link rel="stylesheet" href="css/product-detail.css?v=10.31">
+  <link rel="shortcut icon" href="images/best-comfort-logo.svg" type="image/svg+xml">
+</head>
+<body class="pdp-page">
+
+  <!-- =========================================================================
+       1. TOP ANNOUNCEMENT / EMERGENCY BAR (Coral Red Banner)
+       ========================================================================= -->
+  <div class="bc-top-bar">
+    <div class="container">
+      <span class="bc-top-bar-content">
+        24/7 Emergency HVAC Service &bull; Chicago <a href="tel:7732494733" class="bc-top-phone-link">(773) 249-4733</a>
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. HEADER / NAVIGATION (Crisp Pure White)
+       ========================================================================= -->
+  <header class="bc-header">
+    <div class="container bc-header-container">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="bc-brand-logo" aria-label="Best Comfort Heating &amp; Cooling Home">
+        <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling Logo" width="52" height="52">
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="bc-nav-menu">
+        <a href="index.html" class="bc-nav-link">Home</a>
+        <a href="services.html" class="bc-nav-link">Services</a>
+        <a href="products.html" class="bc-nav-link active">Comfort Options</a>
+        <a href="about.html" class="bc-nav-link">About</a>
+        <a href="services.html#service-areas" class="bc-nav-link">Service Areas</a>
+        <a href="about.html#faq" class="bc-nav-link">FAQ</a>
+        <a href="contact.html" class="bc-nav-link">Contact</a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="bc-header-actions">
+        <a href="tel:7732494733" class="bc-header-phone">
+          <svg class="bc-header-phone-icon" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+          <span>Call (773) 249-4733</span>
+        </a>
+        <a href="contact.html" class="bc-btn-schedule">Schedule Service</a>
+        <button class="bc-mobile-toggle" id="bcMobileToggle" aria-label="Toggle Navigation">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="bc-mobile-drawer" id="bcMobileDrawer">
+    <div class="bc-drawer-content">
+      <div class="bc-drawer-header">
+        <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling" height="42">
+        <button class="bc-drawer-close" id="bcMobileClose">&times;</button>
+      </div>
+      <div class="bc-drawer-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="products.html" class="active">Comfort Options</a>
+        <a href="about.html">About</a>
+        <a href="services.html#service-areas">Service Areas</a>
+        <a href="about.html#faq">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div style="margin-top:auto; display:flex; flex-direction:column; gap:12px;">
+        <a href="tel:7732494733" class="bc-btn-outline" style="text-align:center;">Call (773) 249-4733</a>
+        <a href="contact.html" class="bc-btn-schedule" style="text-align:center;">Schedule Service</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumbs -->
+  <section class="container" style="padding-top: 0.5rem;">
+    <div class="pdp-breadcrumbs">
+      <a href="index.html">HVAC Systems</a>
+      <span>/</span>
+      <a href="products.html">Brokerage Portfolio</a>
+      <span>/</span>
+      <span id="pdpBreadcrumbCurrent" style="color: var(--text-white); font-weight: 600;">Equipment Detail</span>
+    </div>
+  </section>
+
+  <!-- Main PDP Layout -->
+  <main class="pdp-main-container container">
+    <div class="pdp-layout-grid">
+
+      <!-- Left Column: Gallery + Hardware Matrix + Specs -->
+      <div class="pdp-left-col">
+
+        <!-- Hero Section: 2 Columns on Desktop (Left: Media Gallery, Right: Product Details & CTA) -->
+        <section class="pdp-card pdp-hero-card pdp-hero-two-col" aria-label="Equipment Media Gallery and Purchasing">
+
+          <!-- Left Column: Media Gallery & Trust Badges -->
+          <div class="pdp-hero-media-col">
+            <div class="pdp-gallery-frame">
+              <img id="pdpMainImg" src="images/boiler-img-1.jpg"
+                onerror="this.src='https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80'"
+                alt="HVAC Equipment" class="pdp-gallery-main-img">
+            </div>
+
+            <!-- Thumbnail Strip -->
+            <div class="pdp-thumbnails-strip" role="tablist" aria-label="Media thumbnails">
+              <button type="button" class="pdp-thumb-btn active" data-img="images/boiler-img-1.jpg" aria-label="View main image">
+                <img src="images/boiler-img-1.jpg"
+                  onerror="this.src='https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=200&q=80'"
+                  alt="Main Thumbnail">
+              </button>
+              <button type="button" class="pdp-thumb-btn" data-img="images/boiler-img-2.jpg" aria-label="View image 2">
+                <img src="images/boiler-img-2.jpg"
+                  onerror="this.src='https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=200&q=80'"
+                  alt="Thumbnail 2">
+              </button>
+              <button type="button" class="pdp-thumb-btn" data-img="images/boiler-img-3.jpg" aria-label="View image 3">
+                <img src="images/boiler-img-3.jpg"
+                  onerror="this.src='https://images.unsplash.com/photo-1585338107529-13afc5f02586?auto=format&fit=crop&w=200&q=80'"
+                  alt="Thumbnail 3">
+              </button>
+              <button type="button" class="pdp-thumb-btn" data-img="images/boiler-img-4.jpg" aria-label="View image 4">
+                <img src="images/boiler-img-4.jpg"
+                  onerror="this.src='https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=200&q=80'"
+                  alt="Thumbnail 4">
+              </button>
+              <button type="button" class="pdp-thumb-btn" data-img="images/boiler-img-5.jpg" aria-label="View image 5">
+                <img src="images/boiler-img-5.jpg"
+                  onerror="this.src='https://images.unsplash.com/photo-1545259741-2ea3ebf61fa3?auto=format&fit=crop&w=200&q=80'"
+                  alt="Thumbnail 5">
+              </button>
+            </div>
+
+            <!-- Model Sizing Selector (BTU / Capacity Options) -->
+            <div class="pdp-capacity-selector-block" id="pdpCapacityBlock">
+              <div class="pdp-capacity-label-row">
+                <span class="pdp-capacity-label">Select Heating Capacity (BTU):</span>
+                <span id="pdpSelectedModelBadge" class="pdp-mono pdp-selected-model">DR96UAT0702317SA</span>
+              </div>
+              <div class="pdp-capacity-buttons-row" id="pdpCapacityButtons">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Trust Badges Grid -->
+            <div class="pdp-trust-badges-grid">
+              <div class="pdp-trust-badge-item">
+                <svg class="svg-icon" style="color:var(--bc-blue, #0074c6);width:20px;height:20px;" aria-hidden="true"><use href="#icon-shield"></use></svg>
+                <span class="pdp-trust-badge-label">10-Yr Parts Warranty</span>
+              </div>
+              <div class="pdp-trust-badge-item">
+                <svg class="svg-icon" style="color:var(--green);width:20px;height:20px;" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+                <span class="pdp-trust-badge-label">A2L Low-GWP Ready</span>
+              </div>
+              <div class="pdp-trust-badge-item">
+                <svg class="svg-icon" style="color:var(--bc-blue, #0074c6);width:20px;height:20px;" aria-hidden="true"><use href="#icon-award"></use></svg>
+                <span class="pdp-trust-badge-label">Energy Star Certified</span>
+              </div>
+              <div class="pdp-trust-badge-item">
+                <svg class="svg-icon" style="color:var(--green);width:20px;height:20px;" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+                <span class="pdp-trust-badge-label">AHRI Certified</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Equipment Identity & Hero Action Box -->
+          <div class="pdp-hero-info-col">
+            <div class="pdp-identity-block">
+              <div class="pdp-unit-type-pill" id="pdpUnitTypePill">Single Standalone Unit &bull; Forced-Air Gas Furnace</div>
+              <h1 id="pdpProductTitle" class="pdp-product-title">
+                Loading Equipment Specifications...
+              </h1>
+              <div class="pdp-rating-strip">
+                <div class="pdp-rating-stars">
+                  <svg class="svg-icon" style="color:var(--yellow);width:15px;height:15px;" aria-hidden="true"><use href="#icon-star"></use></svg>
+                  <span id="pdpRatingVal" style="margin-left: 3px; color: var(--bc-text-dark, #0f172a); font-weight: 700;">4.9</span>
+                  <span id="pdpReviewsCount" class="pdp-mono" style="color: var(--bc-text-muted, #64748b); margin-left: 4px; font-size: 0.75rem;">(287 reviews)</span>
+                </div>
+                <span style="color: var(--line);">&bull;</span>
+                <span id="pdpEfficiencyTag" class="pdp-efficiency-tag">Certified High Efficiency</span>
+              </div>
+            </div>
+
+            <!-- Hero Pricing, Fulfillment Partner & Turnkey Buying Box -->
+            <div class="pdp-hero-action-box" id="pdpHeroActionBox">
+
+              <!-- Partner Header Row -->
+              <div class="pdp-box-partner-header">
+                <div class="pdp-partner-banner">
+                  <svg class="svg-icon" style="width:14px;height:14px;color:var(--bc-blue, #0074c6);" aria-hidden="true"><use href="#icon-award"></use></svg>
+                  <span>Designated Factory Authorized Partner</span>
+                </div>
+                <div class="pdp-rating-stars">
+                  <svg class="svg-icon" style="color:var(--yellow);width:14px;height:14px;" aria-hidden="true"><use href="#icon-star"></use></svg>
+                  <span style="font-weight:750; color:var(--bc-text-dark, #0f172a); margin-left:3px;">4.9</span>
+                  <span class="pdp-mono" style="font-size:0.75rem; color:var(--bc-text-muted, #64748b); margin-left:2px;">(312 verified installs)</span>
+                </div>
+              </div>
+
+              <!-- Dealer Info & Quick Fulfillment status -->
+              <div class="pdp-dealer-profile pdp-box-dealer-profile">
+                <div class="pdp-dealer-logo-box">
+                  <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling Logo">
+                </div>
+                <div class="pdp-dealer-info">
+                  <div class="pdp-dealer-name">
+                    <span>Best Comfort Heating &amp; Cooling</span>
+                    <svg class="svg-icon" style="color:var(--bc-blue, #0074c6);width:16px;height:16px;" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+                  </div>
+                  <span class="pdp-dealer-badge-sub">Premier Factory Authorized Carrier &amp; Durastar Dealer</span>
+                </div>
+              </div>
+
+              <!-- Fulfillment Chips -->
+              <div class="pdp-fulfillment-chips pdp-box-fulfillment-chips">
+                <button type="button" id="pdpDeliveryPill" class="pdp-status-pill" title="Click to toggle pickup vs delivery">
+                  <svg class="svg-icon" style="width:14px;height:14px;color:var(--green);" aria-hidden="true"><use href="#icon-truck"></use></svg>
+                  <span>Local Delivery Included</span>
+                </button>
+                <div class="pdp-status-pill" style="cursor:default; color:var(--bc-blue, #0074c6);">
+                  <svg class="svg-icon" style="width:14px;height:14px;" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                  <span>Earliest Install: Thursday, Oct 19</span>
+                </div>
+              </div>
+
+              <!-- Pricing Row -->
+              <div class="pdp-hero-pricing">
+                <div class="pdp-hero-price-main">
+                  <span id="pdpHeroPrice">$3,250</span>
+                  <span class="pdp-hero-price-sub">Turnkey Total Installed</span>
+                </div>
+                <div class="pdp-hero-price-secondary">
+                  <span id="pdpHeroFinance">$59/mo</span> (60 mo 0% APR) &bull; <span class="pdp-hero-rebate-text" id="pdpHeroRebate">Save $650 Instant Utility Rebate</span>
+                </div>
+              </div>
+
+              <!-- CTA Buttons Row -->
+              <div class="pdp-hero-buttons-row">
+                <button type="button" class="btn btn-primary pdp-hero-primary-cta" id="pdpHeroCtaBtn">
+                  <span>Request Instant Turnkey Quote</span>
+                  <svg class="svg-icon" style="width:16px;height:16px;margin-left:4px;"><use href="#icon-arrow-right"></use></svg>
+                </button>
+                <a href="tel:7732494733" class="btn btn-outline pdp-hero-phone-cta">
+                  <svg class="svg-icon" style="width:15px;height:15px;margin-right:6px;"><use href="#icon-phone"></use></svg>
+                  <span>Call (773) 249-4733</span>
+                </a>
+              </div>
+
+              <!-- Turnkey Scope of Work Included in Price -->
+              <div class="pdp-hero-scope-section">
+                <div class="pdp-hero-scope-title">
+                  <svg class="svg-icon" style="width:15px;height:15px;color:var(--green);" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+                  <span>Turnkey Scope Included in Price:</span>
+                </div>
+                <ul class="pdp-hero-scope-list">
+                  <li>
+                    <svg class="svg-icon" style="width:13px;height:13px;color:var(--green);flex-shrink:0;" aria-hidden="true"><use href="#icon-check"></use></svg>
+                    <span>Full certified install &amp; digital commissioning</span>
+                  </li>
+                  <li>
+                    <svg class="svg-icon" style="width:13px;height:13px;color:var(--green);flex-shrink:0;" aria-hidden="true"><use href="#icon-check"></use></svg>
+                    <span>Chicago mechanical permits &amp; inspector sign-off</span>
+                  </li>
+                  <li>
+                    <svg class="svg-icon" style="width:13px;height:13px;color:var(--green);flex-shrink:0;" aria-hidden="true"><use href="#icon-check"></use></svg>
+                    <span>Old equipment haul-away &amp; EPA recovery</span>
+                  </li>
+                  <li>
+                    <svg class="svg-icon" style="width:13px;height:13px;color:var(--green);flex-shrink:0;" aria-hidden="true"><use href="#icon-check"></use></svg>
+                    <span id="pdpScopeGuarantee">1-Yr labor guarantee &amp; 10-Yr warranty registration</span>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- Product Overview & Key Features Card (Modeled after Durastar Specs & Features) -->
+        <section class="pdp-card pdp-features-card" aria-label="Product Features and Overview">
+          <div class="pdp-card-header">
+            <div class="pdp-card-title">
+              <svg class="svg-icon" style="color:var(--green);width:18px;height:18px;" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+              <span>Equipment Highlights &amp; Description</span>
+            </div>
+            <span class="pdp-chip-badge pdp-chip-teal" id="pdpModelBadge">Factory Specifications</span>
+          </div>
+
+          <div class="pdp-overview-box">
+            <p id="pdpProductDesc" class="pdp-product-overview-text">Loading equipment description...</p>
+          </div>
+
+          <div class="pdp-features-section">
+            <h3 class="pdp-features-subheading">Key Performance &amp; Engineering Features</h3>
+            <ul id="pdpFeaturesList" class="pdp-features-grid-list">
+              <!-- Dynamically populated by JS -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- System Hardware Matrix -->
+        <section class="pdp-card" id="pdpHardwareMatrixCard" aria-label="System Hardware Matrix">
+          <div class="pdp-card-header">
+            <div class="pdp-card-title">
+              <svg class="svg-icon" style="color:var(--cyan);width:18px;height:18px;" aria-hidden="true"><use href="#icon-cpu"></use></svg>
+              <span>System Hardware Matrix</span>
+            </div>
+            <span class="pdp-chip-badge pdp-chip-teal">Factory Engineered</span>
+          </div>
+
+          <div class="pdp-matrix-stack">
+
+            <!-- Boiler/Furnace Row -->
+            <div class="pdp-matrix-item" id="pdpRowFurnace">
+              <div class="pdp-matrix-left">
+                <div class="pdp-unit-avatar pdp-avatar-furnace" title="Boiler (B)">
+                  <svg class="svg-icon" style="width:16px;height:16px;color:var(--coral);" aria-hidden="true"><use href="#icon-fire"></use></svg>
+                </div>
+                <div class="pdp-unit-meta">
+                  <div class="pdp-unit-header">
+                    <span class="pdp-unit-model" id="pdpHwModelBoiler">Loading...</span>
+                    <span class="pdp-unit-name">Boiler</span>
+                  </div>
+                  <p class="pdp-unit-desc" id="pdpHwDescBoiler">Loading specifications...</p>
+                </div>
+              </div>
+              <span class="pdp-matrix-badge pdp-chip-teal" id="pdpHwBadgeBoiler">&mdash;</span>
+            </div>
+
+            <!-- Flue/Venting Row -->
+            <div class="pdp-matrix-item" id="pdpRowCoil">
+              <div class="pdp-matrix-left">
+                <div class="pdp-unit-avatar pdp-avatar-coil" title="Venting (V)">
+                  <svg class="svg-icon" style="width:16px;height:16px;color:var(--cyan);" aria-hidden="true"><use href="#icon-wind"></use></svg>
+                </div>
+                <div class="pdp-unit-meta">
+                  <div class="pdp-unit-header">
+                    <span class="pdp-unit-model" id="pdpHwModelFlue">Loading...</span>
+                    <span class="pdp-unit-name">Flue / Venting</span>
+                  </div>
+                  <p class="pdp-unit-desc" id="pdpHwDescFlue">Loading specifications...</p>
+                </div>
+              </div>
+              <span class="pdp-matrix-badge pdp-chip-cyan" id="pdpHwBadgeFlue">&mdash;</span>
+            </div>
+
+            <!-- Pump Row -->
+            <div class="pdp-matrix-item" id="pdpRowCondenser">
+              <div class="pdp-matrix-left">
+                <div class="pdp-unit-avatar pdp-avatar-condenser" title="Circulator (P)">
+                  <svg class="svg-icon" style="width:16px;height:16px;color:var(--cyan);" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+                </div>
+                <div class="pdp-unit-meta">
+                  <div class="pdp-unit-header">
+                    <span class="pdp-unit-model" id="pdpHwModelPump">Loading...</span>
+                    <span class="pdp-unit-name">Circulator Pump</span>
+                  </div>
+                  <p class="pdp-unit-desc" id="pdpHwDescPump">Loading specifications...</p>
+                </div>
+              </div>
+              <span class="pdp-matrix-badge pdp-chip-cyan" id="pdpHwBadgePump">&mdash;</span>
+            </div>
+
+            <!-- Gateway/Optional Row (hidden by default) -->
+            <div class="pdp-matrix-item" id="pdpRowWaterHeater" style="display: none;">
+              <div class="pdp-matrix-left">
+                <div class="pdp-unit-avatar pdp-avatar-water" title="BMS Gateway (G)">
+                  <svg class="svg-icon" style="width:16px;height:16px;color:var(--green);" aria-hidden="true"><use href="#icon-wifi"></use></svg>
+                </div>
+                <div class="pdp-unit-meta">
+                  <div class="pdp-unit-header">
+                    <span class="pdp-unit-model" id="pdpHwModelGateway">BMS Gateway</span>
+                    <span class="pdp-unit-name">BACnet / Modbus</span>
+                  </div>
+                  <p class="pdp-unit-desc" id="pdpHwDescGateway">Optional BMS interface board for building automation systems.</p>
+                </div>
+              </div>
+              <span class="pdp-matrix-badge pdp-chip-teal" id="pdpHwBadgeGateway">Optional</span>
+            </div>
+          </div>
+
+          <!-- Addon Buttons -->
+          <div class="pdp-addons-row">
+            <button type="button" id="pdpBtnAddWaterHeater" class="pdp-addon-btn">
+              <div class="pdp-addon-left">
+                <svg class="svg-icon" style="width:16px;height:16px;color:var(--cyan);"><use href="#icon-wifi"></use></svg>
+                <span>+ BMS Gateway</span>
+              </div>
+              <svg class="svg-icon" style="width:14px;height:14px;color:var(--text-muted);"><use href="#icon-sparkles"></use></svg>
+            </button>
+
+            <button type="button" id="pdpBtnAddBoiler" class="pdp-addon-btn" title="Contact Best Comfort for cascading boiler configurations">
+              <div class="pdp-addon-left">
+                <svg class="svg-icon" style="width:16px;height:16px;color:var(--coral);"><use href="#icon-fire"></use></svg>
+                <span>+ Cascade Array</span>
+              </div>
+              <svg class="svg-icon" style="width:14px;height:14px;color:var(--coral);"><use href="#icon-alert"></use></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Interactive Technical Specifications with Parent-Child Accordion -->
+        <section class="pdp-card" aria-label="Interactive Technical Specifications">
+          <div class="pdp-card-header">
+            <div class="pdp-card-title">
+              <svg class="svg-icon" style="color:var(--cyan);width:18px;height:18px;" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+              <span>Engineering Specifications &amp; Compliance</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="pdp-accordion-toggle-all-btn" id="pdpToggleAllAccordions">Expand All</button>
+            </div>
+          </div>
+
+          <!-- Spec Tabs Scroller (for bundles only) -->
+          <div class="pdp-tabs-scroller" role="tablist" aria-label="Component specifications" id="pdpSpecTabsScroller">
+            <!-- Tabs injected by JS based on componentSpecs keys -->
+          </div>
+
+          <!-- 2x2 Bento Tiles -->
+          <div id="pdpBentoGrid" class="pdp-bento-grid">
+            <!-- Filled by JS -->
+          </div>
+
+          <!-- Parent-Child Accordion Menu Container -->
+          <div id="pdpParentChildAccordion" class="pdp-parent-child-accordion">
+            <!-- Dynamically populated with grouped Parent categories and Child spec rows -->
+          </div>
+        </section>
+
+        <!-- 3-Step Turnkey Installation Process & Flow Card -->
+        <section class="pdp-card pdp-process-card" aria-label="Turnkey Installation Process">
+          <div class="pdp-card-header">
+            <div class="pdp-card-title">
+              <svg class="svg-icon" style="color:var(--green);width:18px;height:18px;" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+              <span>Our 3-Step Turnkey Installation Process</span>
+            </div>
+            <span class="pdp-chip-badge pdp-chip-teal">Guaranteed Chicago Standards</span>
+          </div>
+
+          <div class="pdp-process-steps-grid">
+            <div class="pdp-step-card">
+              <div class="pdp-step-number">01</div>
+              <h4 class="pdp-step-title">Select Capacity &amp; Lock Price</h4>
+              <p class="pdp-step-desc">Pick your equipment BTU size online or speak with Chicago dispatch for upfront guaranteed pricing with zero unexpected fees.</p>
+            </div>
+            <div class="pdp-step-card">
+              <div class="pdp-step-number">02</div>
+              <h4 class="pdp-step-title">Free On-Site Sizing &amp; Permits</h4>
+              <p class="pdp-step-desc">A licensed master HVAC technician conducts Manual J heat-loss calculations and pulls all municipal city permits.</p>
+            </div>
+            <div class="pdp-step-card">
+              <div class="pdp-step-number">03</div>
+              <h4 class="pdp-step-title">1-Day Turnkey Install &amp; Test</h4>
+              <p class="pdp-step-desc">Full installation, EPA refrigerant recovery, old furnace haul-away, digital commissioning, and 10-year warranty registration.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Installation Protocol Section -->
+  <section class="pdp-protocol-section" aria-labelledby="protocolHeading">
+    <div class="container">
+      <div class="section-header">
+        <div class="kicker" style="color:var(--bc-coral, #d82d4b); font-weight:800; text-transform:uppercase; letter-spacing:0.08em; font-size:0.85rem; margin-bottom:0.5rem;">Standard Installation Protocol</div>
+        <h2 style="color:#0b1a2d; font-weight:850; font-size:2.1rem; letter-spacing:-0.02em;"><span class="heading-phrase">What's Included in</span> <span class="heading-phrase nowrap-phrase">Every Turnkey HVAC Installation</span></h2>
+        <p id="pdpProtocolVendorDesc" style="color:#64748b; font-size:1rem; max-width:680px; margin:0.75rem auto 0; line-height:1.6;">Every system installed by Best Comfort Heating &amp; Cooling includes municipal permits, factory commissioning, and comprehensive warranties.</p>
+      </div>
+
+      <div class="grid grid-4 pdp-protocol-grid" style="margin-top: 2rem;">
+        <div class="card">
+          <div style="color:var(--cyan); margin-bottom:0.75rem;"><svg class="svg-icon" style="width:28px;height:28px;"><use href="#icon-tools"></use></svg></div>
+          <h4 style="margin-bottom:0.5rem; color:#0b1a2d; font-weight:800; font-size:1.05rem;">Custom Sheet Metal Transit</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Heavy-gauge galvanized steel duct transitions sealed with mastic and foil tape to prevent static air pressure drop.</p>
+        </div>
+
+        <div class="card">
+          <div style="color:var(--green); margin-bottom:0.75rem;"><svg class="svg-icon" style="width:28px;height:28px;"><use href="#icon-shield"></use></svg></div>
+          <h4 style="margin-bottom:0.5rem; color:#0b1a2d; font-weight:800; font-size:1.05rem;">Nitrogen Purge Line Set</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Oxygen-free nitrogen brazing and deep vacuum triple-evacuation under 500 microns for optimal refrigerant life.</p>
+        </div>
+
+        <div class="card">
+          <div style="color:var(--cyan); margin-bottom:0.75rem;"><svg class="svg-icon" style="width:28px;height:28px;"><use href="#icon-check-circle"></use></svg></div>
+          <h4 style="margin-bottom:0.5rem; color:#0b1a2d; font-weight:800; font-size:1.05rem;">A2L Leak Detection Interlock</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Complies with 2025 UL 60335-2-40 standards with factory sensors and mechanical ventilation shutoff sequence.</p>
+        </div>
+
+        <div class="card">
+          <div style="color:var(--coral); margin-bottom:0.75rem;"><svg class="svg-icon" style="width:28px;height:28px;"><use href="#icon-bolt"></use></svg></div>
+          <h4 style="margin-bottom:0.5rem; color:#0b1a2d; font-weight:800; font-size:1.05rem;">Combustion Calibration</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Electronic digital flue gas testing (CO, CO2, draft, manifold gas pressure) to certify factory efficiency rating.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking / Scheduling Modal -->
+  <div id="pdpBookingModal" class="pdp-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="pdp-modal-card">
+      <div class="pdp-modal-header">
+        <div>
+          <h3 id="modalTitle" style="font-size:1.25rem; font-weight:800; color:var(--text-white); margin:0;">
+            Schedule Certified Installation
+          </h3>
+          <p id="pdpModalVendorDistrict" style="font-size:0.75rem; color:var(--text-muted); margin:0.25rem 0 0 0;">
+            Best Comfort Heating &amp; Cooling &bull; Greater Chicago Mechanical District
+          </p>
+        </div>
+        <button type="button" id="pdpBtnCloseModal" class="pdp-modal-close" aria-label="Close modal">
+          <svg class="svg-icon" style="width:18px;height:18px;"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+
+      <!-- Summary Row -->
+      <div style="background:var(--panel2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:0.75rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span class="pdp-mono" style="font-size:0.6875rem; color:var(--green); font-weight:700;">Best Comfort Dispatch System</span>
+          <div style="font-size:0.8125rem; color:var(--text-white); font-weight:600;">Turnkey In-Home Visit</div>
+        </div>
+        <div style="text-align:right;">
+          <span id="pdpModalPrice" style="font-size:1.25rem; font-weight:800; color:var(--cyan);">$--</span>
+          <div class="pdp-mono" style="font-size:0.625rem; color:var(--text-muted);">No deposit required</div>
+        </div>
+      </div>
+
+      <form id="pdpBookingForm" style="display:flex; flex-direction:column; gap:0.875rem;">
+        <div class="pdp-input-group">
+          <label for="pdpInputDate" class="pdp-input-label" style="display:flex; align-items:center; gap:6px;">
+            <svg class="svg-icon" style="width:14px;height:14px;color:var(--cyan);" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            <span>Preferred Installation / Inspection Date</span>
+          </label>
+          <input type="date" id="pdpInputDate" class="pdp-input-field" value="2026-10-19" required>
+        </div>
+
+        <div class="pdp-input-group">
+          <label for="pdpInputSlot" class="pdp-input-label" style="display:flex; align-items:center; gap:6px;">
+            <svg class="svg-icon" style="width:14px;height:14px;color:var(--cyan);" aria-hidden="true"><use href="#icon-clock"></use></svg>
+            <span>Preferred Time Slot</span>
+          </label>
+          <select id="pdpInputSlot" class="pdp-input-field" style="cursor:pointer;">
+            <option value="morning">Morning (8:00 AM - 12:00 PM) - Guaranteed Dispatch</option>
+            <option value="afternoon">Afternoon (12:00 PM - 4:00 PM)</option>
+            <option value="emergency">First Available Urgent Inspection</option>
+          </select>
+        </div>
+
+        <div class="pdp-modal-grid-2">
+          <div class="pdp-input-group">
+            <label for="pdpInputName" class="pdp-input-label" style="display:flex; align-items:center; gap:6px;">
+              <svg class="svg-icon" style="width:14px;height:14px;color:var(--cyan);" aria-hidden="true"><use href="#icon-home"></use></svg>
+              <span>Your Name</span>
+            </label>
+            <input type="text" id="pdpInputName" class="pdp-input-field" placeholder="John Doe" required>
+          </div>
+          <div class="pdp-input-group">
+            <label for="pdpInputPhone" class="pdp-input-label" style="display:flex; align-items:center; gap:6px;">
+              <svg class="svg-icon" style="width:14px;height:14px;color:var(--cyan);" aria-hidden="true"><use href="#icon-phone"></use></svg>
+              <span>Phone Number</span>
+            </label>
+            <input type="tel" id="pdpInputPhone" class="pdp-input-field" placeholder="(773) 249-4733" required>
+          </div>
+        </div>
+
+        <div class="pdp-input-group">
+          <label for="pdpInputAddress" class="pdp-input-label" style="display:flex; align-items:center; gap:6px;">
+            <svg class="svg-icon" style="width:14px;height:14px;color:var(--cyan);" aria-hidden="true"><use href="#icon-map-pin"></use></svg>
+            <span>Installation Address / ZIP Code</span>
+          </label>
+          <input type="text" id="pdpInputAddress" class="pdp-input-field" placeholder="Street Address, City, State" required>
+        </div>
+
+        <button type="submit" class="pdp-cta-btn" style="margin-top:0.5rem;">
+          <span>Confirm Dispatch &amp; Lock Slot</span>
+          <svg class="svg-icon" style="width:18px;height:18px;"><use href="#icon-check-circle"></use></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="pdpToast" class="pdp-toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="bc-footer">
+    <div class="container">
+      <div class="bc-footer-grid">
+        
+        <!-- Brand & Mission Column -->
+        <div class="bc-footer-logo-wrap">
+          <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling Logo" width="64" height="64">
+          <p class="bc-footer-desc">
+            Heating, cooling, boiler, indoor air comfort, maintenance and equipment support for homes and businesses across Chicagoland.
+          </p>
+          <a href="contact.html" class="bc-btn-schedule" style="font-size:0.88rem; padding:9px 20px;">Schedule Service</a>
+          
+          <div class="bc-footer-socials">
+            <a href="https://facebook.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="Facebook">
+              <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="Instagram">
+              <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="1.5"/></svg>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="YouTube">
+              <svg viewBox="0 0 24 24"><path d="M21.58 7.19a2.5 2.5 0 00-1.76-1.77C18.26 5 12 5 12 5s-6.26 0-7.82.42A2.5 2.5 0 002.42 7.2 26.54 26.54 0 002 12a26.54 26.54 0 00.42 4.81 2.5 2.5 0 001.76 1.77C5.74 19 12 19 12 19s6.26 0 7.82-.42a2.5 2.5 0 001.76-1.77A26.54 26.54 0 0022 12a26.54 26.54 0 00-.42-4.81zM10 15V9l5.2 3L10 15z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Services -->
+        <div>
+          <h4 class="bc-footer-heading">Services</h4>
+          <ul class="bc-footer-links">
+            <li><a href="services.html#heating">Heating Services</a></li>
+            <li><a href="services.html#cooling">Cooling Services</a></li>
+            <li><a href="services.html#indoor-air-quality">Indoor Air Quality</a></li>
+            <li><a href="tel:7732494733">24/7 Emergency</a></li>
+            <li><a href="services.html#maintenance">Maintenance</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Company -->
+        <div>
+          <h4 class="bc-footer-heading">Company</h4>
+          <ul class="bc-footer-links">
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="contact.html">Financing</a></li>
+            <li><a href="services.html#service-areas">Service Areas</a></li>
+            <li><a href="about.html#faq">FAQs</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Contact -->
+        <div>
+          <h4 class="bc-footer-heading">Contact</h4>
+          <p class="bc-footer-contact-item">
+            Phone: <a href="tel:7732494733"><strong>(773) 249-4733</strong></a>
+          </p>
+          <p class="bc-footer-contact-item">
+            Email: <a href="mailto:support@bestcomforthvac.com">support@bestcomforthvac.com</a>
+          </p>
+          <p class="bc-footer-contact-item">
+            8729 S Commercial Ave, Chicago, IL 60617
+          </p>
+          <p class="bc-footer-contact-item" style="color:var(--bc-coral); font-weight:750; margin-top:14px;">
+            Emergency service: 24 hours / 7 days
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright Bar -->
+      <div class="bc-footer-bottom">
+        <div>&copy; 2026 Best Comfort HVAC. All rights reserved.</div>
+        <div>Residential &bull; Commercial &bull; Industrial HVAC service</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       FLOATING WIDGETS (Need Help? & Scroll to Top)
+       ========================================================================= -->
+  <div class="bc-floating-widgets">
+    <a href="tel:7732494733" class="bc-floating-help-btn" title="Need Help? Call (773) 249-4733">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+      <span>Need Help?</span>
+    </a>
+    <button class="bc-scroll-top-btn" id="bcScrollTop" title="Scroll to top">&uarr;</button>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/products-data.js?v=10.31"></script>
+  <script src="js/product-detail.js?v=10.31"></script>
+
+  <!-- Sticky Bottom Conversion Bar -->
+  <div class="pdp-sticky-bar" id="pdpStickyBar">
+    <div class="pdp-sticky-container">
+      <div class="pdp-sticky-left">
+        <img id="pdpStickyThumb" src="images/durastar-furnace.png" alt="Equipment" class="pdp-sticky-img">
+        <div class="pdp-sticky-meta">
+          <span class="pdp-sticky-name" id="pdpStickyName">Durastar 96% Two-Stage Furnace</span>
+          <span class="pdp-sticky-sub" id="pdpStickySub">70,000 BTU &bull; 96.0% AFUE</span>
+        </div>
+      </div>
+      <div class="pdp-sticky-right">
+        <div class="pdp-sticky-pricing">
+          <span class="pdp-sticky-price" id="pdpStickyPrice">$3,250</span>
+          <span class="pdp-sticky-finance" id="pdpStickyFinance">$59/mo</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm pdp-sticky-cta-btn" id="pdpStickyCtaBtn">
+          <span>Get Turnkey Quote &rarr;</span>
+        </button>
+        <a href="tel:7732494733" class="pdp-sticky-phone-btn" title="Call Chicago Dispatch">
+          <svg class="svg-icon" style="width:19px;height:19px;"><use href="#icon-phone"></use></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

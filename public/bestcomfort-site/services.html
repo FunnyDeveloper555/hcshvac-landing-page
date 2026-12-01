@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HVAC Services &amp; Solutions | Best Comfort Heating &amp; Cooling</title>
+  <meta name="description" content="Comprehensive residential, commercial and industrial HVAC services in Chicago. Heating, cooling, boilers, ventilation, and 24/7 emergency repairs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Alex+Brush&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=10.18">
+  <link rel="shortcut icon" href="images/best-comfort-logo.svg" type="image/svg+xml">
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. TOP ANNOUNCEMENT / EMERGENCY BAR (Coral Red Banner)
+       ========================================================================= -->
+  <div class="bc-top-bar">
+    <div class="container">
+      <span class="bc-top-bar-content">
+        24/7 Emergency HVAC Service &bull; Chicago <a href="tel:7732494733" class="bc-top-phone-link">(773) 249-4733</a>
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. HEADER / NAVIGATION (Crisp Pure White)
+       ========================================================================= -->
+  <header class="bc-header">
+    <div class="container bc-header-container">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="bc-brand-logo" aria-label="Best Comfort Heating &amp; Cooling Home">
+        <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling Logo" width="52" height="52">
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="bc-nav-menu">
+        <a href="index.html" class="bc-nav-link">Home</a>
+        <a href="services.html" class="bc-nav-link active">Services</a>
+        <a href="products.html" class="bc-nav-link">Comfort Options</a>
+        <a href="about.html" class="bc-nav-link">About</a>
+        <a href="services.html#service-areas" class="bc-nav-link">Service Areas</a>
+        <a href="about.html#faq" class="bc-nav-link">FAQ</a>
+        <a href="contact.html" class="bc-nav-link">Contact</a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="bc-header-actions">
+        <a href="tel:7732494733" class="bc-header-phone">
+          <svg class="bc-header-phone-icon" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+          <span>Call (773) 249-4733</span>
+        </a>
+        <a href="contact.html" class="bc-btn-schedule">Schedule Service</a>
+        <button class="bc-mobile-toggle" id="bcMobileToggle" aria-label="Toggle Navigation">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="bc-mobile-drawer" id="bcMobileDrawer">
+    <div class="bc-drawer-content">
+      <div class="bc-drawer-header">
+        <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling" height="42">
+        <button class="bc-drawer-close" id="bcMobileClose">&times;</button>
+      </div>
+      <div class="bc-drawer-links">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+        <a href="products.html">Comfort Options</a>
+        <a href="about.html">About</a>
+        <a href="services.html#service-areas">Service Areas</a>
+        <a href="about.html#faq">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div style="margin-top:auto; display:flex; flex-direction:column; gap:12px;">
+        <a href="tel:7732494733" class="bc-btn-outline" style="text-align:center;">Call (773) 249-4733</a>
+        <a href="contact.html" class="bc-btn-schedule" style="text-align:center;">Schedule Service</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subpage Hero -->
+  <section class="subpage-hero">
+    <div class="container">
+      <span class="badge badge-gradient">Strategic Advisory &amp; Engineering</span>
+      <h1>Consulting, Brokerage &amp; Boiler Services</h1>
+      <p>Elite HVAC Consulting, direct equipment brokerage, precision Thermal Dynamic Engineering, and certified 24/7 boiler repair by Best Comfort Heating &amp; Cooling.</p>
+    </div>
+  </section>
+
+  <!-- Services Accordion Breakdown -->
+  <section class="section" id="consulting">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-salmon">Our Core Pillars</span>
+        <h2><span class="heading-phrase">Explore Full</span> <span class="heading-phrase nowrap-phrase">Practice Coverage</span></h2>
+        <p class="section-subtitle">Click each category below to review our consulting methodologies, residential &amp; commercial services, and exclusive brokerage access.</p>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="service-filter-bar">
+        <button class="service-filter-pill active" data-target="all">All Pillars</button>
+        <button class="service-filter-pill" data-target="air-conditioning">Air Conditioning Service</button>
+        <button class="service-filter-pill" data-target="hvac-broker">HVAC Broker</button>
+        <button class="service-filter-pill" data-target="thermal-dynamic">Thermal Applications Engineering</button>
+        <button class="service-filter-pill" data-target="boiler-services">Boiler Services</button>
+      </div>
+
+      <div class="accordion-wrapper" style="max-width: 900px; margin: 0 auto 60px;">
+        
+        <!-- Accordion Service 1: Air Conditioning Service -->
+        <div class="accordion-item active" id="air-conditioning">
+          <button class="accordion-header" type="button">
+            <div class="accordion-header-left">
+              <span class="accordion-badge-icon"><svg class="svg-icon" style="width:16px;height:16px;"><use href="#icon-snowflake"></use></svg></span>
+              <span>1. Air Conditioning Service (Residential &amp; Commercial)</span>
+            </div>
+            <span class="accordion-icon-indicator">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="grid-2" style="margin-top: 14px; gap: 20px; align-items: flex-start;">
+              <div>
+                <p style="margin-top: 0;">Comprehensive climate solutions engineered for peak SEER2 performance, seasonal reliability, and emergency dispatch.</p>
+                
+                <h4 style="font-size: 0.95rem; color: var(--color-cyan); margin: 12px 0 6px;">Residential AC Services:</h4>
+                <ul class="emoji-bullet-list">
+                  <li id="residential-ac-repair"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Residential AC Repair:</strong> Rapid diagnosis of refrigerant leaks, capacitor failures, and compressor short-cycling.</li>
+                  <li id="residential-ac-service"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Residential AC Service:</strong> Seasonal precision tune-ups, coil cleansing, and airflow calibration.</li>
+                  <li id="residential-ac-installation"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Residential AC Installation:</strong> High-efficiency inverter split systems and ductless heat pumps.</li>
+                  <li id="residential-ac-inspections"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>HVAC Reports &amp; Inspections:</strong> Comprehensive real-estate and insurance diagnostic reports.</li>
+                </ul>
+
+                <h4 style="font-size: 0.95rem; color: var(--color-salmon); margin: 16px 0 6px;">Commercial AC Services:</h4>
+                <ul class="emoji-bullet-list">
+                  <li id="commercial-ac-repair"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Commercial AC Repair:</strong> Rooftop package units (RTUs), chillers, and VRF/VRV system triage.</li>
+                  <li id="commercial-ac-service"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Commercial AC Service:</strong> Preventative maintenance contracts ensuring zero unplanned downtime.</li>
+                  <li id="commercial-ac-installation"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Commercial AC Installation:</strong> Multi-zone architectural engineering and engineered duct design.</li>
+                  <li id="commercial-ac-inspections"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Commercial Reports &amp; Audits:</strong> ASHRAE Level II energy audits and compliance verification.</li>
+                </ul>
+              </div>
+              <div style="border-radius: 10px; overflow: hidden; border: 1px solid var(--color-border);">
+                <img src="images/hvac-hero.jpg" alt="Air Conditioning Service" style="width: 100%; height: 260px; object-fit: cover;">
+              </div>
+            </div>
+            <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <a href="tel:7732494733" class="btn btn-hero-call" style="padding: 10px 20px; font-size: 0.88rem;"><svg class="svg-icon" style="width:14px;height:14px;margin-right:6px;"><use href="#icon-phone"></use></svg>Call (773) 249-4733 (24/7)</a>
+              <a href="contact.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.88rem;">Request AC Estimate &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion Service 2: HVAC Broker -->
+        <div class="accordion-item" id="hvac-broker">
+          <button class="accordion-header" type="button">
+            <div class="accordion-header-left">
+              <span class="accordion-badge-icon"><svg class="svg-icon" style="width:16px;height:16px;"><use href="#icon-tools"></use></svg></span>
+              <span>2. HVAC Broker &amp; Equipment Estimates</span>
+            </div>
+            <span class="accordion-icon-indicator">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="grid-2" style="margin-top: 14px; gap: 20px; align-items: flex-start;">
+              <div>
+                <p style="margin-top: 0;">Independent equipment brokerage connecting luxury homeowners, developers, and mechanical contractors directly to tier-1 manufacturers without standard retail markup.</p>
+                <ul class="emoji-bullet-list" style="margin-top: 10px;">
+                  <li id="residential-broker"><span class="bullet-emoji pink"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Residential Estimates Broker:</strong> Customized equipment package sourcing for custom homes and luxury renovations.</li>
+                  <li id="commercial-broker"><span class="bullet-emoji pink"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Commercial Estimates Broker:</strong> Competitive bidding analysis and direct factory-allotted procurement for large developments.</li>
+                  <li><span class="bullet-emoji pink"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Zero Middleman Markups:</strong> Wholesale factory allocations on VRF systems, chillers, and modulating furnaces.</li>
+                </ul>
+              </div>
+              <div style="border-radius: 10px; overflow: hidden; border: 1px solid var(--color-border);">
+                <img src="images/product-ac-main.svg" alt="HVAC Brokerage" style="width: 100%; height: 180px; object-fit: cover;">
+              </div>
+            </div>
+            <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <a href="products.html" class="btn btn-pink" style="padding: 10px 20px; font-size: 0.88rem;">Explore Brokerage Portfolio &rarr;</a>
+              <a href="contact.html" class="btn btn-outline-salmon" style="padding: 10px 20px; font-size: 0.88rem;">Request Brokerage Estimate &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion Service 3: Thermal Application Engineering -->
+        <div class="accordion-item" id="thermal-dynamic">
+          <button class="accordion-header" type="button">
+            <div class="accordion-header-left">
+              <span class="accordion-badge-icon"><svg class="svg-icon" style="width:16px;height:16px;"><use href="#icon-fire"></use></svg></span>
+              <span>3. Thermal Application Engineering</span>
+            </div>
+            <span class="accordion-icon-indicator">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="grid-2" style="margin-top: 14px; gap: 20px; align-items: flex-start;">
+              <div>
+                <p style="margin-top: 0;">Advanced thermodynamic analysis, fluid dynamics modeling, and micro-climate architectural design engineered by Best Comfort mechanical specialists.</p>
+                <ul class="emoji-bullet-list" style="margin-top: 10px;">
+                  <li id="residential-concerns"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Residential Concerns:</strong> Hot/cold spot remediation, building envelope heat gain/loss calculations (Manual J/D/S), and whisper-quiet acoustic baffles.</li>
+                  <li id="commercial-concerns"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Commercial Concerns:</strong> Server room spot cooling, multi-story pressurization, and energy recovery ventilation (ERV).</li>
+                  <li id="industrial-concerns"><span class="bullet-emoji salmon"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Industrial Concerns:</strong> High-CFM exhaust systems, hazardous process ventilation, and thermal barrier optimization.</li>
+                </ul>
+              </div>
+              <div style="border-radius: 10px; overflow: hidden; border: 1px solid var(--color-border);">
+                <img src="images/product-furnace.svg" alt="Thermal Engineering" style="width: 100%; height: 180px; object-fit: cover;">
+              </div>
+            </div>
+            <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <a href="contact.html" class="btn btn-outline-salmon" style="padding: 10px 20px; font-size: 0.88rem;">Request Engineering Analysis &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion Service 4: Boiler Services -->
+        <div class="accordion-item" id="boiler-services">
+          <button class="accordion-header" type="button">
+            <div class="accordion-header-left">
+              <span class="accordion-badge-icon"><svg class="svg-icon" style="width:16px;height:16px;"><use href="#icon-gear"></use></svg></span>
+              <span>4. Boiler Services (Consulting, Inspection &amp; Repair)</span>
+            </div>
+            <span class="accordion-icon-indicator">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="grid-2" style="margin-top: 14px; gap: 20px; align-items: flex-start;">
+              <div>
+                <p style="margin-top: 0;">Certified boiler engineers specializing in commercial hydronics, steam systems, condensing boiler maintenance, and 24/7 emergency dispatch.</p>
+                <ul class="emoji-bullet-list" style="margin-top: 10px;">
+                  <li id="boiler-consulting"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Boiler Consulting:</strong> Hydronic heating system design, boiler sizing, and low-NOx compliance planning.</li>
+                  <li id="boiler-inspections"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Boiler Inspections and Reports:</strong> Combustion efficiency analysis, safety valve testing, and state pressure vessel compliance audits.</li>
+                  <li id="boiler-repair"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Boiler Service and Repair:</strong> 24-hour burner triage, heat exchanger descaling, circulator pump overhaul, and flame sensor replacement.</li>
+                  <li id="boiler-installation"><span class="bullet-emoji blue"><svg class="svg-icon" style="width:14px;height:14px;"><use href="#icon-check"></use></svg></span> <strong>Boiler Installation:</strong> High-efficiency condensing boilers, modular cascading setups, and zoning controls.</li>
+                </ul>
+              </div>
+              <div style="border-radius: 10px; overflow: hidden; border: 1px solid var(--color-border);">
+                <img src="images/product-heatpump.svg" alt="Boiler Services" style="width: 100%; height: 180px; object-fit: cover;">
+              </div>
+            </div>
+            <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <a href="tel:7732494733" class="btn btn-hero-call" style="padding: 10px 20px; font-size: 0.88rem;"><svg class="svg-icon" style="width:14px;height:14px;margin-right:6px;"><use href="#icon-phone"></use></svg>24/7 Boiler Hotline: (773) 249-4733</a>
+              <a href="contact.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.88rem;">Schedule Boiler Service &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="bc-footer">
+    <div class="container">
+      <div class="bc-footer-grid">
+        
+        <!-- Brand & Mission Column -->
+        <div class="bc-footer-logo-wrap">
+          <img src="images/best-comfort-logo.svg" alt="Best Comfort Heating &amp; Cooling Logo" width="64" height="64">
+          <p class="bc-footer-desc">
+            Heating, cooling, boiler, indoor air comfort, maintenance and equipment support for homes and businesses across Chicagoland.
+          </p>
+          <a href="contact.html" class="bc-btn-schedule" style="font-size:0.88rem; padding:9px 20px;">Schedule Service</a>
+          
+          <div class="bc-footer-socials">
+            <a href="https://facebook.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="Facebook">
+              <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="Instagram">
+              <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="1.5"/></svg>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener" class="bc-social-btn" aria-label="YouTube">
+              <svg viewBox="0 0 24 24"><path d="M21.58 7.19a2.5 2.5 0 00-1.76-1.77C18.26 5 12 5 12 5s-6.26 0-7.82.42A2.5 2.5 0 002.42 7.2 26.54 26.54 0 002 12a26.54 26.54 0 00.42 4.81 2.5 2.5 0 001.76 1.77C5.74 19 12 19 12 19s6.26 0 7.82-.42a2.5 2.5 0 001.76-1.77A26.54 26.54 0 0022 12a26.54 26.54 0 00-.42-4.81zM10 15V9l5.2 3L10 15z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Services -->
+        <div>
+          <h4 class="bc-footer-heading">Services</h4>
+          <ul class="bc-footer-links">
+            <li><a href="services.html#heating">Heating Services</a></li>
+            <li><a href="services.html#cooling">Cooling Services</a></li>
+            <li><a href="services.html#indoor-air-quality">Indoor Air Quality</a></li>
+            <li><a href="tel:7732494733">24/7 Emergency</a></li>
+            <li><a href="services.html#maintenance">Maintenance</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Company -->
+        <div>
+          <h4 class="bc-footer-heading">Company</h4>
+          <ul class="bc-footer-links">
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="contact.html">Financing</a></li>
+            <li><a href="services.html#service-areas">Service Areas</a></li>
+            <li><a href="about.html#faq">FAQs</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Contact -->
+        <div>
+          <h4 class="bc-footer-heading">Contact</h4>
+          <p class="bc-footer-contact-item">
+            Phone: <a href="tel:7732494733"><strong>(773) 249-4733</strong></a>
+          </p>
+          <p class="bc-footer-contact-item">
+            Email: <a href="mailto:support@bestcomforthvac.com">support@bestcomforthvac.com</a>
+          </p>
+          <p class="bc-footer-contact-item">
+            8729 S Commercial Ave, Chicago, IL 60617
+          </p>
+          <p class="bc-footer-contact-item" style="color:var(--bc-coral); font-weight:750; margin-top:14px;">
+            Emergency service: 24 hours / 7 days
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright Bar -->
+      <div class="bc-footer-bottom">
+        <div>&copy; 2026 Best Comfort HVAC. All rights reserved.</div>
+        <div>Residential &bull; Commercial &bull; Industrial HVAC service</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       FLOATING WIDGETS (Need Help? & Scroll to Top)
+       ========================================================================= -->
+  <div class="bc-floating-widgets">
+    <a href="tel:7732494733" class="bc-floating-help-btn" title="Need Help? Call (773) 249-4733">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+      <span>Need Help?</span>
+    </a>
+    <button class="bc-scroll-top-btn" id="bcScrollTop" title="Scroll to top">&uarr;</button>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

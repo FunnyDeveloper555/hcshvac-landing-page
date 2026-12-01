@@ -15,7 +15,6 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
       "Construction layout: rotating announcement topbar, marquee strip, full-bleed rounded hero slideshow, editorial banner and top products grid.",
     path: "/amerce-template/home-construction.html",
     tags: ["Marquee hero", "Dark topbar", "Top products"],
-    usedBy: "bestcomforthvac.hcshvac.com",
   },
   {
     id: "home-organic",

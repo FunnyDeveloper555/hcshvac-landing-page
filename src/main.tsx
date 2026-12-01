@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { applyServiceDirectory, type WebsiteServiceDirectory, applyServiceGuides, type WebsiteServiceGuides, applyFlagship, type WebsiteFlagship, applyFaq, type WebsiteFaq, applyFooter, type WebsiteFooter, applyAboutUs, type WebsiteAboutUs, applyFinancing, type WebsiteFinancing, applyAirQuality, type WebsiteAirQuality } from "./lib/blueFlameWebsite";
 import { applyHero, applyTopBar, applyTrustBar, type WebsiteTrustBar, applyCoreServices, type WebsiteCoreServices, blueFlameInPlacePage, rewriteBlueFlameAssets, type WebsiteTopBar, type WebsiteHero } from "./lib/blueFlameWebsite";
 
+import { bestComfortInPlacePage, rewriteBestComfortAssets } from "./lib/bestComfortWebsite";
 import { applyServicesPage, type WebsiteServicesPage } from "./lib/blueFlameServicesPage";
 import { injectBundles, injectProducts, toTemplateProduct, type ProductRow, type WebsiteBundle } from "./lib/blueFlameProducts";
 
@@ -33,6 +34,7 @@ async function loadProducts(): Promise<ProductRow[] | null> {
 }
 
 const blueFlamePage = blueFlameInPlacePage(window.location.hostname, window.location.pathname);
+const bestComfortPage = bestComfortInPlacePage(window.location.hostname, window.location.pathname);
 
 async function loadSettings(): Promise<{ top_bar?: WebsiteTopBar; hero?: WebsiteHero; trust_bar?: WebsiteTrustBar; core_services?: WebsiteCoreServices; service_directory?: WebsiteServiceDirectory; service_guides?: WebsiteServiceGuides; flagship?: WebsiteFlagship; faq?: WebsiteFaq; footer?: WebsiteFooter; about_us?: WebsiteAboutUs; financing?: WebsiteFinancing; air_quality?: WebsiteAirQuality; services_page?: WebsiteServicesPage } | null> {
   try {
@@ -54,6 +56,13 @@ if (blueFlamePage) {
     const html = injectBundles(products ? injectProducts(raw, products.map((p) => toTemplateProduct(p))) : raw, bundles);
     document.open();
     document.write(applyServicesPage(applyAirQuality(applyFinancing(applyAboutUs(applyFooter(applyFaq(applyFlagship(applyServiceGuides(applyServiceDirectory(applyCoreServices(applyTrustBar(applyHero(applyTopBar(rewriteBlueFlameAssets(html), cfg?.top_bar), cfg?.hero), cfg?.trust_bar), cfg?.core_services), cfg?.service_directory), cfg?.service_guides), cfg?.flagship), cfg?.faq), cfg?.footer), cfg?.about_us), cfg?.financing), cfg?.air_quality), cfg?.services_page));
+    document.close();
+  });
+} else if (bestComfortPage) {
+  // Show the uploaded Best Comfort page at the clean address (e.g. "/" or "/about.html").
+  fetch(bestComfortPage).then((r) => r.text()).then((raw) => {
+    document.open();
+    document.write(rewriteBestComfortAssets(raw));
     document.close();
   });
 } else {
