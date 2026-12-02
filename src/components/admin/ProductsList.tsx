@@ -42,7 +42,7 @@ const productSeries = (p: any): string => {
   return (Array.isArray(v) ? v.join(", ") : String(v)).trim();
 };
 
-type SortField = "product_name" | "model_number" | "category" | "company" | "brand" | "poise" | "afue" | "stages" | "voltage" | "refrigerant" | "tons_btu" | "seer_rating" | "status";
+type SortField = "product_name" | "model_number" | "series" | "category" | "company" | "brand" | "poise" | "afue" | "stages" | "voltage" | "refrigerant" | "tons_btu" | "seer_rating" | "status";
 type SortDirection = "asc" | "desc" | null;
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50];
@@ -247,7 +247,8 @@ const ProductsList = () => {
           p.category?.toLowerCase().includes(term) ||
           (p.companies as any)?.name?.toLowerCase().includes(term) ||
           (p.brands as any)?.name?.toLowerCase().includes(term) ||
-          p.spot_text?.toLowerCase().includes(term)
+          p.spot_text?.toLowerCase().includes(term) ||
+          productSeries(p).toLowerCase().includes(term)
       );
     }
 
@@ -293,6 +294,7 @@ const ProductsList = () => {
         switch (sortField) {
           case "product_name": valA = a.product_name?.toLowerCase() ?? ""; valB = b.product_name?.toLowerCase() ?? ""; break;
           case "model_number": valA = (a as any).model_number?.toLowerCase() ?? ""; valB = (b as any).model_number?.toLowerCase() ?? ""; break;
+          case "series": valA = productSeries(a).toLowerCase(); valB = productSeries(b).toLowerCase(); break;
           case "category": valA = a.category?.toLowerCase() ?? ""; valB = b.category?.toLowerCase() ?? ""; break;
           case "company": valA = (a.companies as any)?.name?.toLowerCase() ?? ""; valB = (b.companies as any)?.name?.toLowerCase() ?? ""; break;
           case "brand": valA = (a as any).brand_name?.toLowerCase() ?? ""; valB = (b as any).brand_name?.toLowerCase() ?? ""; break;
@@ -500,7 +502,7 @@ const ProductsList = () => {
                   <TableHead className="w-[60px]">Image</TableHead>
                   {show("product_name") && <SortableHead field="product_name">Product Name</SortableHead>}
                   {show("model_number") && <SortableHead field="model_number">Model #</SortableHead>}
-                  {show("series") && <TableHead>Series</TableHead>}
+                  {show("series") && <SortableHead field="series">Series</SortableHead>}
                   {show("category") && <SortableHead field="category">Category</SortableHead>}
                   {show("company") && <SortableHead field="company">Company</SortableHead>}
                   {show("brand") && <SortableHead field="brand">Brand</SortableHead>}
