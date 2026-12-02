@@ -10,16 +10,30 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useAdminLog } from "@/hooks/useAdminLog";
 import { availableProductForms, useProductForms, useProductFormElements } from "@/hooks/useProductForms";
-import { orderedElements, masterElements, productFormPatch, valuesFromProduct, asObject, type FormValues } from "@/lib/productForms";
+import { orderedElements, masterElements, productFormPatch, productTabsPatch, valuesFromProduct, asObject, type FormValues } from "@/lib/productForms";
 import { ProductFormFields } from "./ProductFormFields";
 import { Loader2, Pencil, Plus, Trash2, ChevronLeft, ChevronRight, Settings2, Save, ArrowLeft } from "lucide-react";
 import ProductsAdd from "@/components/admin/ProductsAdd";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
+import RelatedProductsTab from "@/components/admin/RelatedProductsTab";
+import ProductVariantsTab from "@/components/admin/ProductVariantsTab";
+import ProductReviewsTab from "@/components/admin/ProductReviewsTab";
+import ProductDocumentsTab from "@/components/admin/ProductDocumentsTab";
+import ProductSuppliersTab from "@/components/admin/ProductSuppliersTab";
+import ProductActivityHistoryTab from "@/components/admin/ProductActivityHistoryTab";
+
+const tabClass = "rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none px-3 py-2 text-sm";
 
 export function ConfiguredProductEditor({ typeName, id, onSaved }: { typeName: string; id?: string; onSaved: () => void }) {
   const formsQuery = useProductForms(); const customQuery = useProductFormElements(); const client = useQueryClient();
   const config = availableProductForms(formsQuery.data).find(f => f.name === typeName);
   const elements = orderedElements(masterElements(customQuery.data), config?.fields || []);
   const [values, setValues] = useState<FormValues>({ status: "active_not_showing" }); const [busy, setBusy] = useState(false);
+  const [params, setParams] = useSearchParams(); const tab = params.get("tab") || "properties";
+  const [imagePicker, setImagePicker] = useState(false); const [newTag, setNewTag] = useState("");
   const { toast } = useToast(); const { logAction } = useAdminLog();
   const productQuery = useQuery({ queryKey: ["form-product", id], enabled: !!id, staleTime: 30_000, queryFn: async () => {
     const { data, error } = await supabase.from("products").select("*").eq("id", id || "").single(); if (error) throw error; return data;
@@ -42,7 +56,8 @@ export function ConfiguredProductEditor({ typeName, id, onSaved }: { typeName: s
     if (!values.company_id || !String(values.product_name || "").trim()) { toast({ title: "Company and Product Name are required", variant: "destructive" }); return; }
     setBusy(true);
     try {
-      const payload = productFormPatch(typeName, elements, values, productQuery.data?.specifications);
+      // Tab fields (summary, repair tags, promotions) save together with the configured layout.
+      const payload = { ...productFormPatch(typeName, elements, values, productQuery.data?.specifications), ...productTabsPatch(values) };
       const result = id ? await supabase.from("products").update(payload).eq("id", id).select("id").single() : await supabase.from("products").insert(payload).select("id").single();
       if (result.error) throw result.error;
       await logAction(id ? "update" : "create", "product", result.data.id, { name: String(values.product_name), product_type: typeName });
@@ -52,16 +67,90 @@ export function ConfiguredProductEditor({ typeName, id, onSaved }: { typeName: s
   };
   if (formsQuery.isLoading || customQuery.isLoading || (id && productQuery.isLoading)) return <Loader2 className="h-6 w-6 animate-spin" />;
   if (formsQuery.error || customQuery.error || productQuery.error || companiesQuery.error || categoriesQuery.error) return <p className="text-destructive">Unable to load this product form. Please refresh and try again.</p>;
-  return <form onSubmit={save} className="space-y-5 compact-form">
+  const images = [values.main_image, ...(Array.isArray(values.thumbnail_images) ? values.thumbnail_images : [])].filter(Boolean).map(String);
+  const setImages = (list: string[]) => setValues(previous => ({ ...previous, main_image: list[0] || "", thumbnail_images: list.slice(1) }));
+  const tags = Array.isArray(values.repair_tags) ? values.repair_tags.map(String) : [];
+  const addTag = () => { const tag = newTag.trim(); if (tag && !tags.includes(tag)) set("repair_tags", [...tags, tag]); setNewTag(""); };
+  const text = (key: string) => String(values[key] ?? "");
+  const saveBar = <div className="sticky bottom-0 z-10 flex gap-2 border-t bg-background py-3"><Button type="submit" disabled={busy}><Save className="h-4 w-4 mr-2" />{busy ? "Saving…" : id ? "Update Product" : "Create Product"}</Button><Button type="button" variant="outline" onClick={onSaved}>Cancel</Button></div>;
+  const formClass = "space-y-5 compact-form mt-3";
+  return <div className="space-y-3">
     <h3 className="text-xl font-semibold">{id ? "Edit" : "Add"} {typeName}</h3>
-    <section className="grid md:grid-cols-3 xl:grid-cols-4 gap-4">
-      <div className="space-y-2"><Label htmlFor="form-status">Item Status</Label><Select value={String(values.status || "active_not_showing")} onValueChange={v => set("status", v)}><SelectTrigger id="form-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active_showing">Item Active (Showing)</SelectItem><SelectItem value="active_not_showing">Item Active (Not Showing)</SelectItem><SelectItem value="discontinued_showing">Item Discontinued (Showing)</SelectItem><SelectItem value="deactivated">Deactivated (Not Showing)</SelectItem></SelectContent></Select></div>
-      <div className="space-y-2"><Label htmlFor="form-company">Company *</Label><Select value={String(values.company_id || "__none")} onValueChange={v => set("company_id", v === "__none" ? "" : v)}><SelectTrigger id="form-company"><SelectValue placeholder="Select company" /></SelectTrigger><SelectContent><SelectItem value="__none">Select company</SelectItem>{companiesQuery.data?.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
-      <div className="space-y-2"><Label htmlFor="form-category">Product Filter Category</Label><Select value={String(values.category_id || "__none")} onValueChange={v => set("category_id", v === "__none" ? "" : v)}><SelectTrigger id="form-category"><SelectValue placeholder="Select category" /></SelectTrigger><SelectContent><SelectItem value="__none">—</SelectItem>{categoriesQuery.data?.map(c => <SelectItem key={c.id} value={c.id}>{categoryPath(c.id)}</SelectItem>)}</SelectContent></Select></div>
-    </section>
-    <ProductFormFields elements={elements} values={values} onChange={setValues} typeName={typeName} />
-    <div className="sticky bottom-0 z-10 flex gap-2 border-t bg-background py-3"><Button type="submit" disabled={busy}><Save className="h-4 w-4 mr-2" />{busy ? "Saving…" : id ? "Update Product" : "Create Product"}</Button><Button type="button" variant="outline" onClick={onSaved}>Cancel</Button></div>
-  </form>;
+    <Tabs value={tab} onValueChange={next => setParams(previous => { const copy = new URLSearchParams(previous); copy.set("tab", next); return copy; }, { replace: true })}>
+      <TabsList className="w-full justify-start h-auto flex-wrap gap-0 bg-transparent border-b rounded-none p-0">
+        <TabsTrigger value="properties" className={tabClass}>Properties</TabsTrigger>
+        <TabsTrigger value="summary" className={tabClass}>Summary</TabsTrigger>
+        {id && <TabsTrigger value="history" className={tabClass}>History</TabsTrigger>}
+        <TabsTrigger value="repair-tags" className={tabClass}>Repair Tags</TabsTrigger>
+        <TabsTrigger value="inventory" className={tabClass}>Inventory</TabsTrigger>
+        <TabsTrigger value="promotionals" className={tabClass}>Promotional's</TabsTrigger>
+        {id && <TabsTrigger value="documents" className={tabClass}>Product PDF's</TabsTrigger>}
+        {id && <TabsTrigger value="suppliers" className={tabClass}>Financing Vendors</TabsTrigger>}
+        {id && <TabsTrigger value="variants" className={tabClass}>Variants/SKUs</TabsTrigger>}
+        {id && <TabsTrigger value="related" className={tabClass}>Related Products</TabsTrigger>}
+        {id && <TabsTrigger value="reviews" className={tabClass}>Reviews</TabsTrigger>}
+      </TabsList>
+
+      <TabsContent value="properties"><form onSubmit={save} className={formClass}>
+        <section className="grid md:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="space-y-2"><Label htmlFor="form-status">Item Status</Label><Select value={String(values.status || "active_not_showing")} onValueChange={v => set("status", v)}><SelectTrigger id="form-status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="active_showing">Item Active (Showing)</SelectItem><SelectItem value="active_not_showing">Item Active (Not Showing)</SelectItem><SelectItem value="discontinued_showing">Item Discontinued (Showing)</SelectItem><SelectItem value="deactivated">Deactivated (Not Showing)</SelectItem></SelectContent></Select></div>
+          <div className="space-y-2"><Label htmlFor="form-company">Company *</Label><Select value={String(values.company_id || "__none")} onValueChange={v => set("company_id", v === "__none" ? "" : v)}><SelectTrigger id="form-company"><SelectValue placeholder="Select company" /></SelectTrigger><SelectContent><SelectItem value="__none">Select company</SelectItem>{companiesQuery.data?.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-2"><Label htmlFor="form-category">Product Filter Category</Label><Select value={String(values.category_id || "__none")} onValueChange={v => set("category_id", v === "__none" ? "" : v)}><SelectTrigger id="form-category"><SelectValue placeholder="Select category" /></SelectTrigger><SelectContent><SelectItem value="__none">—</SelectItem>{categoriesQuery.data?.map(c => <SelectItem key={c.id} value={c.id}>{categoryPath(c.id)}</SelectItem>)}</SelectContent></Select></div>
+        </section>
+        <ProductFormFields elements={elements} values={values} onChange={setValues} typeName={typeName} />
+        {saveBar}
+      </form></TabsContent>
+
+      <TabsContent value="summary"><form onSubmit={save} className={formClass}>
+        <section className="border rounded-lg p-4 space-y-2"><h3 className="font-semibold text-lg">Product Summary</h3>
+          <Label htmlFor="tab-spot-text">Spot Text / Short Description</Label>
+          <Textarea id="tab-spot-text" rows={4} placeholder="Short description or promotional text" value={text("spot_text")} onChange={e => set("spot_text", e.target.value)} /></section>
+        <section className="border rounded-lg p-4 space-y-3"><h3 className="font-semibold text-lg">Product Images</h3>
+          <div className="flex flex-wrap gap-3">{images.map((url, i) => <div key={`${url}-${i}`} className="relative w-28 aspect-square border rounded-md overflow-hidden bg-muted"><img src={url} alt={`${typeName} image ${i + 1}`} className="h-full w-full object-contain" /><Button type="button" size="icon" variant="secondary" className="absolute top-1 right-1 h-6 w-6" aria-label={`Remove image ${i + 1}`} title="Remove image" onClick={() => setImages(images.filter((_, n) => n !== i))}><Trash2 className="h-3 w-3" /></Button></div>)}</div>
+          <Button type="button" size="sm" variant="outline" onClick={() => setImagePicker(true)}><Plus className="h-4 w-4 mr-1" />Add Image</Button>
+          <FileManagerPicker open={imagePicker} onOpenChange={setImagePicker} accept="image/*" onSelect={url => { setImages([...images, url]); setImagePicker(false); }} /></section>
+        <section className="border rounded-lg p-4 space-y-2"><Label htmlFor="tab-stick-count">Stick Count</Label><Input id="tab-stick-count" type="number" placeholder="0" className="max-w-xs" value={text("stick_count")} onChange={e => set("stick_count", e.target.value)} /></section>
+        {saveBar}
+      </form></TabsContent>
+
+      {id && <TabsContent value="history"><ProductActivityHistoryTab productId={id} /></TabsContent>}
+
+      <TabsContent value="repair-tags"><form onSubmit={save} className={formClass}>
+        <section className="border rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between"><h3 className="font-semibold text-lg">Repair Tags</h3><div className="flex items-center gap-2"><Label htmlFor="tab-repair-eligible">Repair Eligible</Label><Switch id="tab-repair-eligible" checked={values.is_repair_eligible === true} onCheckedChange={v => set("is_repair_eligible", v)} /></div></div>
+          {values.is_repair_eligible === true && <>
+            <div className="flex gap-2"><Input aria-label="New repair tag" placeholder="e.g. Condenser Repair, Coil Replacement" value={newTag} onChange={e => setNewTag(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addTag(); } }} /><Button type="button" size="sm" variant="outline" onClick={addTag}><Plus className="h-4 w-4 mr-1" />Add</Button></div>
+            <div className="flex flex-wrap gap-2">{tags.map(tag => <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm">{tag}<button type="button" aria-label={`Remove ${tag}`} className="text-muted-foreground hover:text-foreground" onClick={() => set("repair_tags", tags.filter(t => t !== tag))}><Trash2 className="h-3 w-3" /></button></span>)}</div>
+          </>}
+        </section>
+        {saveBar}
+      </form></TabsContent>
+
+      <TabsContent value="inventory"><section className="border rounded-lg p-4 space-y-2 mt-3"><h3 className="font-semibold text-lg">Inventory</h3><p className="text-sm text-muted-foreground">Track stock levels, warehouse locations, and inventory movements for this product.</p><p className="text-center py-8 text-muted-foreground">Inventory tracking coming soon. Stock levels will be managed here.</p></section></TabsContent>
+
+      <TabsContent value="promotionals"><form onSubmit={save} className={formClass}>
+        <section className="border rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between"><h3 className="font-semibold text-lg">Promotional Content</h3><div className="flex items-center gap-2"><Label htmlFor="tab-promo-active">Active</Label><Switch id="tab-promo-active" checked={values.is_promo_active === true} onCheckedChange={v => set("is_promo_active", v)} /></div></div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-2"><Label htmlFor="tab-promo-title">Promo Title</Label><Input id="tab-promo-title" placeholder="e.g. Summer Special" value={text("promo_title")} onChange={e => set("promo_title", e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="tab-promo-image">Promo Image URL</Label><Input id="tab-promo-image" placeholder="URL for promotional image" value={text("promo_image_url")} onChange={e => set("promo_image_url", e.target.value)} /></div>
+          </div>
+          <div className="space-y-2"><Label htmlFor="tab-promo-description">Promo Description</Label><Textarea id="tab-promo-description" rows={3} placeholder="Promotional details" value={text("promo_description")} onChange={e => set("promo_description", e.target.value)} /></div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-2"><Label htmlFor="tab-promo-start">Start Date</Label><Input id="tab-promo-start" type="date" value={text("promo_start_date").slice(0, 10)} onChange={e => set("promo_start_date", e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="tab-promo-end">End Date</Label><Input id="tab-promo-end" type="date" value={text("promo_end_date").slice(0, 10)} onChange={e => set("promo_end_date", e.target.value)} /></div>
+          </div>
+        </section>
+        {saveBar}
+      </form></TabsContent>
+
+      {id && <TabsContent value="documents"><div className="mt-3"><ProductDocumentsTab productId={id} /></div></TabsContent>}
+      {id && <TabsContent value="suppliers"><div className="mt-3"><ProductSuppliersTab productId={id} /></div></TabsContent>}
+      {id && <TabsContent value="variants"><div className="mt-3"><ProductVariantsTab productId={id} /></div></TabsContent>}
+      {id && <TabsContent value="related"><div className="mt-3"><RelatedProductsTab productId={id} companyId={String(values.company_id || "")} /></div></TabsContent>}
+      {id && <TabsContent value="reviews"><div className="mt-3"><ProductReviewsTab productId={id} /></div></TabsContent>}
+    </Tabs>
+  </div>;
 }
 
 export default function ProductTypePage() {

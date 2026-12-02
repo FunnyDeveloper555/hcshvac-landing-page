@@ -97,6 +97,21 @@ export function productFormPatch(typeName: string, elements: FormElement[], valu
   payload.specifications = specs as Json;
   return payload as TablesInsert<"products">;
 }
+/** Fields owned by the editor's upper tabs (Summary, Repair Tags, Promotional's); saved with every layout so no tab loses data. */
+export function productTabsPatch(values: FormValues) {
+  const text = (key: string) => String(values[key] ?? "");
+  const stick = parseInt(text("stick_count"), 10);
+  return {
+    spot_text: text("spot_text") || null,
+    spot_images: [values.main_image, ...(Array.isArray(values.thumbnail_images) ? values.thumbnail_images : [])].filter(Boolean).map(String),
+    stick_count: Number.isFinite(stick) ? stick : null,
+    is_repair_eligible: values.is_repair_eligible === true,
+    repair_tags: Array.isArray(values.repair_tags) ? values.repair_tags.map(String) : [],
+    promo_title: text("promo_title"), promo_description: text("promo_description"), promo_image_url: text("promo_image_url"),
+    promo_start_date: text("promo_start_date").slice(0, 10) || null, promo_end_date: text("promo_end_date").slice(0, 10) || null,
+    is_promo_active: values.is_promo_active === true,
+  };
+}
 const firstOf = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined;
 /** Name fields the form actually shows; the generator fills every one of them. */
 export function nameFieldKeys(elements: FormElement[]): string[] {

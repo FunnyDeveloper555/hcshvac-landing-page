@@ -67,3 +67,14 @@ test("Generate Name leaves the Item Name box alone when the form does not show i
   assert.equal(values.product_name, "Grundfos SC12 Pumps");
   assert.equal(Object.hasOwn(values, "item_name"), false);
 });
+test("upper-tab fields save with the configured product layout", async () => {
+  const { productTabsPatch } = await import("../src/lib/productForms");
+  const patch = productTabsPatch({ spot_text: "Quiet furnace", main_image: "a.png", thumbnail_images: ["b.png"], stick_count: "4", is_repair_eligible: true, repair_tags: ["Coil"], promo_title: "Summer", promo_start_date: "2026-06-01T00:00:00+00:00", is_promo_active: true });
+  assert.deepEqual(patch.spot_images, ["a.png", "b.png"]);
+  assert.equal(patch.stick_count, 4);
+  assert.deepEqual(patch.repair_tags, ["Coil"]);
+  assert.equal(patch.promo_start_date, "2026-06-01");
+  assert.equal(patch.promo_end_date, null);
+  assert.equal(productTabsPatch({}).stick_count, null);
+  assert.equal(productTabsPatch({}).is_promo_active, false);
+});
