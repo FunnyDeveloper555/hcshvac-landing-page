@@ -78,6 +78,17 @@ export interface WebsiteHero {
   stats?: { value?: string; label?: string }[];
 }
 
+/** The template's own hero text; the Hero editor pre-fills (and so saves) these when a box is left alone. */
+export const blueFlameHeroDefaults = {
+  badge: "Sub-Zero Winters • Humid Heatwaves",
+  headline: "Defeat the Extreme Chicago Weather with",
+  highlight: "Unmatched Comfort.",
+  lead: "From blizzard-grade furnace emergencies to high-efficiency whisper inverter AC installations, Best Comfort delivers 24/7 authentic, licensed craftsmanship across Chicagoland.",
+  cta1_text: "Explore High-Efficiency Systems →", cta1_link: "products.html",
+  cta2_text: "Schedule 24/7 Dispatch", cta2_link: "contact.html",
+  stats: [["24/7", "Emergency Response"], ["98.7%", "AFUE High Efficiency"], ["100%", "NATE-Certified Techs"]],
+};
+
 /** Apply Page Builder "Hero" settings to the home page hero. Blank fields keep the template content. */
 export function applyHero(html: string, hero: WebsiteHero | null | undefined): string {
   if (!hero || typeof hero !== "object" || typeof DOMParser === "undefined") return html;

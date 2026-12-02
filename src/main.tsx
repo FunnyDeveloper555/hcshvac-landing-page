@@ -2,7 +2,8 @@ import { createRoot } from "react-dom/client";
 import { applyServiceDirectory, type WebsiteServiceDirectory, applyServiceGuides, type WebsiteServiceGuides, applyFlagship, type WebsiteFlagship, applyFaq, type WebsiteFaq, applyFooter, type WebsiteFooter, applyAboutUs, type WebsiteAboutUs, applyFinancing, type WebsiteFinancing, applyAirQuality, type WebsiteAirQuality } from "./lib/blueFlameWebsite";
 import { applyHero, applyTopBar, applyTrustBar, type WebsiteTrustBar, applyCoreServices, type WebsiteCoreServices, blueFlameInPlacePage, rewriteBlueFlameAssets, type WebsiteTopBar, type WebsiteHero } from "./lib/blueFlameWebsite";
 
-import { bestComfortInPlacePage, rewriteBestComfortAssets } from "./lib/bestComfortWebsite";
+import { BEST_COMFORT_SLUG, bestComfortInPlacePage, rewriteBestComfortAssets } from "./lib/bestComfortWebsite";
+import { applyBestComfortSettings, BEST_COMFORT_SETTING_COLUMNS, type BestComfortSettings } from "./lib/bestComfortSections";
 import { injectBestComfortForms, injectBestComfortProducts, toBestComfortProduct } from "./lib/bestComfortProducts";
 import { applyServicesPage, type WebsiteServicesPage } from "./lib/blueFlameServicesPage";
 import { injectBundles, injectProducts, toTemplateProduct, type ProductRow, type WebsiteBundle } from "./lib/blueFlameProducts";
@@ -49,6 +50,18 @@ async function loadSettings(): Promise<{ top_bar?: WebsiteTopBar; hero?: Website
   }
 }
 
+/** Best Comfort's saved Page Builder sections. */
+async function loadBestComfortSettings(): Promise<BestComfortSettings | null> {
+  try {
+    const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/companies?slug=eq.${BEST_COMFORT_SLUG}&select=${BEST_COMFORT_SETTING_COLUMNS}`;
+    const rows = await (await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` } })).json();
+    return rows?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 if (blueFlamePage) {
   // Show the uploaded Blue Flame page at the clean address (e.g. "/" or "/about.html"),
   // with the Page Builder settings applied.
@@ -61,13 +74,14 @@ if (blueFlamePage) {
   });
 } else if (bestComfortPage) {
   // Show the uploaded Best Comfort page at the clean address (e.g. "/" or "/about.html").
-  // Products come from the Products module; quote/booking forms send requests into the CRM.
+  // Products come from the Products module; quote/booking forms send requests into the CRM;
+  // the company's Page Builder sections are applied on top of the template.
   const needsProducts = /\/(products|product-detail)\.html$/.test(bestComfortPage);
-  Promise.all([fetch(bestComfortPage).then((r) => r.text()), needsProducts ? loadProducts() : Promise.resolve(null)]).then(([raw, products]) => {
+  Promise.all([fetch(bestComfortPage).then((r) => r.text()), needsProducts ? loadProducts() : Promise.resolve(null), loadBestComfortSettings()]).then(([raw, products, cfg]) => {
     const withProducts = products ? injectBestComfortProducts(raw, products.map((p) => toBestComfortProduct(p))) : raw;
-    const html = injectBestComfortForms(withProducts, { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, company: "bestcomforthvac" });
+    const html = injectBestComfortForms(withProducts, { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, company: BEST_COMFORT_SLUG });
     document.open();
-    document.write(rewriteBestComfortAssets(html));
+    document.write(applyBestComfortSettings(rewriteBestComfortAssets(html), cfg));
     document.close();
   });
 } else {

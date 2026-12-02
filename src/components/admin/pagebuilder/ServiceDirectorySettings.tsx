@@ -9,12 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { ImageIcon, Loader2, Save, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { readServiceDirectoryCards, type WebsiteDirectoryCard, type WebsiteServiceDirectory } from "@/lib/blueFlameWebsite";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 type DirectoryData = { enabled: boolean; badge: string; title: string; subtitle: string; items: { title: string; subtitle: string; icon: string; cards: WebsiteDirectoryCard[] }[] };
-const TEMPLATE: DirectoryData = {
+const BLUE_FLAME_TEMPLATE: DirectoryData = {
   enabled: true,
   badge: "Service Accordion Directory",
   title: "HVAC Solutions, Coverage & Service Menus",
@@ -30,8 +31,9 @@ const text = (value: unknown, fallback: string) => typeof value === "string" && 
 
 export default function ServiceDirectorySettings() {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const client = useQueryClient();
-  const [data, setData] = useState<DirectoryData>(TEMPLATE);
+  const [data, setData] = useState<DirectoryData>(BLUE_FLAME_TEMPLATE);
   const [saving, setSaving] = useState(false);
   const [pickFor, setPickFor] = useState<number | null>(null);
   const company = useQuery({
@@ -45,11 +47,15 @@ export default function ServiceDirectorySettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["service-directory-template"], staleTime: Infinity,
-    queryFn: async () => readServiceDirectoryCards(await (await fetch("/blueflame-site/index.html")).text()),
+    queryKey: ["service-directory-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults ? (bc.defaults.service_directory.items || []).map(item => item.cards || []) : readServiceDirectoryCards(await (await fetch("/blueflame-site/index.html")).text()),
   });
+  const own = bc.defaults?.service_directory;
   useEffect(() => {
     if (!company.data || !template.data) return;
+    const TEMPLATE: DirectoryData = own
+      ? { enabled: true, badge: own.badge || "", title: own.title || "", subtitle: own.subtitle || "", items: (own.items || []).map(item => ({ title: item.title || "", subtitle: item.subtitle || "", icon: "", cards: [] })) }
+      : BLUE_FLAME_TEMPLATE;
     const raw = company.data.service_directory;
     const saved = (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as WebsiteServiceDirectory;
     setData({
@@ -70,7 +76,7 @@ export default function ServiceDirectorySettings() {
         return { title: text(current?.title, item.title), subtitle: text(current?.subtitle, item.subtitle), icon: text(current?.icon, ""), cards };
       }),
     });
-  }, [company.data, template.data]);
+  }, [company.data, template.data, own]);
   const setCard = (i: number, j: number, patch: Partial<WebsiteDirectoryCard>) => setData(current => ({ ...current, items: current.items.map((item, x) => x !== i ? item : { ...item, cards: item.cards.map((c, y) => y === j ? { ...c, ...patch } : c) }) }));
   const lines = (v: string) => v.split("\n");
   const setItem = (index: number, patch: Partial<DirectoryData["items"][number]>) => setData(current => ({ ...current, items: current.items.map((item, i) => i === index ? { ...item, ...patch } : item) }));
@@ -85,7 +91,7 @@ export default function ServiceDirectorySettings() {
     } catch { toast.error("Could not save service directory"); }
     finally { setSaving(false); }
   };
-  if (company.isLoading || template.isLoading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (company.isLoading || template.isLoading || bc.loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (company.isError || !companyId) return <div className="space-y-4"><p className="text-destructive">Could not load company settings.</p><Button variant="outline" onClick={() => company.refetch()}>Retry</Button></div>;
   return <div className="space-y-8">
     <header><h1 className="text-2xl font-bold">Service Directory</h1><p className="text-muted-foreground">{company.data?.name}</p></header>

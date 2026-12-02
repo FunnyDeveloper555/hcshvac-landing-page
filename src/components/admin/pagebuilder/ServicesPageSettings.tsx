@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Save } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
+import { BEST_COMFORT_SERVICES_SECTIONS } from "@/lib/bestComfortSections";
 import { readServicesPage, SERVICES_SECTIONS, type ServicesSection, type WebsiteServicesPage } from "@/lib/blueFlameServicesPage";
 
 const str = (v: unknown, d = "") => (typeof v === "string" && v.trim() ? v : d);
@@ -16,7 +18,9 @@ const asObj = (raw: unknown) => (raw && typeof raw === "object" && !Array.isArra
 
 export default function ServicesPageSettings() {
   const { companyId, section } = useParams<{ companyId: string; section: string }>();
-  const def = SERVICES_SECTIONS.find(s => s.key === section);
+  const bc = useBestComfortDefaults(companyId);
+  const defs = bc.defaults ? BEST_COMFORT_SERVICES_SECTIONS : SERVICES_SECTIONS;
+  const def = defs.find(s => s.key === section);
   const client = useQueryClient();
   const [data, setData] = useState<ServicesSection | null>(null);
   const [saving, setSaving] = useState(false);
@@ -30,8 +34,8 @@ export default function ServicesPageSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["services-page-template"], staleTime: Infinity,
-    queryFn: async () => readServicesPage(await (await fetch("/blueflame-site/services.html")).text()),
+    queryKey: ["services-page-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults ? bc.defaults.services_page : readServicesPage(await (await fetch("/blueflame-site/services.html")).text()),
   });
 
   useEffect(() => {
@@ -76,8 +80,8 @@ export default function ServicesPageSettings() {
     finally { setSaving(false); }
   };
 
-  if (!def && companyId) return <Navigate to={`/admin/page-builder/company/${companyId}/services-page/page-heading`} replace />;
-  if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
+  if (!def && companyId && !bc.loading) return <Navigate to={`/admin/page-builder/company/${companyId}/services-page/page-heading`} replace />;
+  if (company.isError || template.isError || bc.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data || !def) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   return <div className="space-y-8">
@@ -85,6 +89,10 @@ export default function ServicesPageSettings() {
       <div><p className="text-sm text-muted-foreground">Service Page</p><h1 className="text-2xl font-bold">{def.title}</h1><p className="text-muted-foreground">{company.data?.name}</p></div>
       <div className="flex items-center gap-2"><Label htmlFor="sp-enabled">Show on website</Label><Switch id="sp-enabled" checked={data.enabled !== false} onCheckedChange={enabled => setData(d => d && ({ ...d, enabled }))} /></div>
     </header>
+
+    {bc.defaults && <nav className="flex flex-wrap gap-2" aria-label="Service Page sections">
+      {defs.map(d => <Button key={d.key} asChild size="sm" variant={d.key === def.key ? "default" : "outline"}><Link to={`/admin/page-builder/company/${companyId}/services-page/${d.key}`}>{d.title}</Link></Button>)}
+    </nav>}
 
     <section className="space-y-4">
       <h2 className="font-semibold">Section heading</h2>

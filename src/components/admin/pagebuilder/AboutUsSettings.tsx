@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { ImageIcon, Loader2, Save, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { readAboutUs, type WebsiteAboutUs } from "@/lib/blueFlameWebsite";
 
@@ -35,6 +36,7 @@ const sections: Record<string, { title: string; fields: (keyof F)[] }> = {
 
 export default function AboutUsSettings() {
   const { companyId, section } = useParams<{ companyId: string; section: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const currentSection = section ? sections[section] : undefined;
   const client = useQueryClient();
   const [data, setData] = useState<F | null>(null);
@@ -51,8 +53,8 @@ export default function AboutUsSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["about-us-template"], staleTime: Infinity,
-    queryFn: async () => readAboutUs(await (await fetch("/blueflame-site/about.html")).text()),
+    queryKey: ["about-us-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults ? bc.defaults.about_us : readAboutUs(await (await fetch("/blueflame-site/about.html")).text()),
   });
 
   useEffect(() => {
@@ -121,7 +123,7 @@ export default function AboutUsSettings() {
   };
 
   if (!currentSection && companyId) return <Navigate to={`/admin/page-builder/company/${companyId}/about-us/page-heading`} replace />;
-  if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
+  if (company.isError || template.isError || bc.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   const iconRow = (icon: string, kind: string, i: number, clear: () => void) => (

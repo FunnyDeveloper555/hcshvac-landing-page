@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { ImageIcon, Loader2, Save, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { readServiceGuides, type WebsiteServiceGuides } from "@/lib/blueFlameWebsite";
 
@@ -32,6 +33,7 @@ function IconPicker({ url, onPick, onClear, label }: { url: string; onPick: () =
 
 export default function ServiceGuidesSettings() {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const client = useQueryClient();
   const [data, setData] = useState<Guides | null>(null);
   const [saving, setSaving] = useState(false);
@@ -47,8 +49,8 @@ export default function ServiceGuidesSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["service-guides-template"], staleTime: Infinity,
-    queryFn: async () => readServiceGuides(await (await fetch("/blueflame-site/index.html")).text()),
+    queryKey: ["service-guides-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults ? bc.defaults.service_guides : readServiceGuides(await (await fetch("/blueflame-site/index.html")).text()),
   });
 
   useEffect(() => {
@@ -87,7 +89,7 @@ export default function ServiceGuidesSettings() {
     finally { setSaving(false); }
   };
 
-  if (company.isLoading || template.isLoading || (!data && !company.isError && !template.isError)) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (company.isLoading || template.isLoading || (!data && !company.isError && !template.isError || bc.isError)) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (company.isError || template.isError || !data) return <div className="space-y-4"><p className="text-destructive">Could not load service guides.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
 
   return <div className="space-y-8">

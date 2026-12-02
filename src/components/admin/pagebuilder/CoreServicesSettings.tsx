@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageIcon, Loader2, Save, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import type { WebsiteCoreServices } from "@/lib/blueFlameWebsite";
@@ -16,7 +17,7 @@ type CardData = { icon: string; title: string; text: string; bullets: string[]; 
 type Data = { badge: string; title: string; subtitle: string; cards: CardData[] };
 
 // Template content (from the uploaded website).
-const TEMPLATE: Data = {
+const BLUE_FLAME_TEMPLATE: Data = {
   badge: "Complete Climate Solutions",
   title: "Engineered for Chicago’s 100° Summers and -20° Blizzards",
   subtitle: "We don’t just fix HVAC units; we engineer home comfort systems designed to withstand Lake Michigan’s brutal winters and humid summer spikes.",
@@ -46,15 +47,22 @@ const or = (s: string | undefined, d: string) => (s && s.trim() ? s : d);
 
 const CoreServicesSettings = () => {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const [name, setName] = useState("");
   const [enabled, setEnabled] = useState(true);
-  const [data, setData] = useState<Data>(TEMPLATE);
+  const [data, setData] = useState<Data>(BLUE_FLAME_TEMPLATE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pickFor, setPickFor] = useState<number | null>(null);
 
+  const own = bc.defaults?.core_services;
+  const TEMPLATE: Data = own
+    ? { badge: own.badge || "", title: own.title || "", subtitle: own.subtitle || "", cards: (own.cards || []).map((c) => ({ icon: "", title: c.title || "", text: c.text || "", bullets: c.bullets || [], button_text: c.button_text || "", button_link: c.button_link || "" })) }
+    : BLUE_FLAME_TEMPLATE;
+
   useEffect(() => {
     if (!companyId) return setLoading(false);
+    if (bc.loading) return;
     supabase.from("companies").select("name, core_services").eq("id", companyId).single().then(({ data: row }) => {
       if (row) {
         setName(row.name || "");
@@ -79,7 +87,8 @@ const CoreServicesSettings = () => {
       }
       setLoading(false);
     });
-  }, [companyId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, bc.loading, bc.defaults]);
 
   const setCard = (i: number, patch: Partial<CardData>) =>
     setData((p) => ({ ...p, cards: p.cards.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));

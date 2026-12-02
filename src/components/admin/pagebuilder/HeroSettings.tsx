@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Save } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
-import type { WebsiteHero } from "@/lib/blueFlameWebsite";
+import { blueFlameHeroDefaults, type WebsiteHero } from "@/lib/blueFlameWebsite";
 
 type Hero = Required<Omit<WebsiteHero, "stats">> & { stats: { value: string; label: string }[] };
 
@@ -19,25 +20,25 @@ const EMPTY: Hero = {
 };
 
 // Template placeholders (from the uploaded website) — blank fields keep these on the site.
-const PH = {
-  badge: "Sub-Zero Winters • Humid Heatwaves",
-  headline: "Defeat the Extreme Chicago Weather with",
-  highlight: "Unmatched Comfort.",
-  lead: "From blizzard-grade furnace emergencies to high-efficiency whisper inverter AC installations, Best Comfort delivers 24/7 authentic, licensed craftsmanship across Chicagoland.",
-  cta1_text: "Explore High-Efficiency Systems →", cta1_link: "products.html",
-  cta2_text: "Schedule 24/7 Dispatch", cta2_link: "contact.html",
-  stats: [["24/7", "Emergency Response"], ["98.7%", "AFUE High Efficiency"], ["100%", "NATE-Certified Techs"]],
-};
+type Placeholders = typeof blueFlameHeroDefaults;
 
 const HeroSettings = () => {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const [name, setName] = useState("");
   const [hero, setHero] = useState<Hero>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // Each company's boxes start from the text of the website it actually uses.
+  const own = bc.defaults?.hero;
+  const PH: Placeholders = own
+    ? { ...blueFlameHeroDefaults, ...(own as Partial<Placeholders>), stats: EMPTY.stats.map((_, i) => [own.stats?.[i]?.value || "", own.stats?.[i]?.label || ""]) }
+    : blueFlameHeroDefaults;
+
   useEffect(() => {
     if (!companyId) return setLoading(false);
+    if (bc.loading) return;
     supabase.from("companies").select("name, hero").eq("id", companyId).single().then(({ data }) => {
       if (data) {
         setName(data.name || "");
@@ -54,7 +55,8 @@ const HeroSettings = () => {
       }
       setLoading(false);
     });
-  }, [companyId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, bc.loading, bc.defaults]);
 
   const set = (k: keyof Omit<Hero, "stats">, v: string) => setHero((p) => ({ ...p, [k]: v }));
   const setStat = (i: number, k: "value" | "label", v: string) =>
@@ -117,9 +119,9 @@ const HeroSettings = () => {
         <CardContent className="grid gap-4 md:grid-cols-3">
           {hero.stats.map((s, i) => (
             <div key={i} className="space-y-2 rounded-lg border p-3">
-              <Label>Number {i + 1}</Label>
+              <Label>{own ? "Highlight" : "Number"} {i + 1}</Label>
               <Input value={s.value} onChange={(e) => setStat(i, "value", e.target.value)} placeholder={PH.stats[i][0]} />
-              <Input value={s.label} onChange={(e) => setStat(i, "label", e.target.value)} placeholder={PH.stats[i][1]} />
+              {!own && <Input value={s.label} onChange={(e) => setStat(i, "label", e.target.value)} placeholder={PH.stats[i][1]} />}
             </div>
           ))}
         </CardContent>

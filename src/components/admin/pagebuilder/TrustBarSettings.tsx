@@ -8,10 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Save, ImageIcon, X } from "lucide-react";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import type { WebsiteTrustBar } from "@/lib/blueFlameWebsite";
 
-const PH = [
+const TEMPLATE_BADGES = [
   ["Licensed & Insured", "Fully compliant with Illinois code"],
   ["EPA & NATE Certified", "Top-tier master technicians"],
   ["Up to $2,000 Rebates", "ComEd & Nicor Gas certified partner"],
@@ -22,15 +23,20 @@ type Item = { title: string; text: string; icon: string };
 
 const TrustBarSettings = () => {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const [name, setName] = useState("");
   const [enabled, setEnabled] = useState(true);
-  const [items, setItems] = useState<Item[]>(PH.map(() => ({ title: "", text: "", icon: "" })));
+  const [items, setItems] = useState<Item[]>(TEMPLATE_BADGES.map(() => ({ title: "", text: "", icon: "" })));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pickFor, setPickFor] = useState<number | null>(null);
 
+  const own = bc.defaults?.trust_bar.items;
+  const PH = own ? own.map((it) => [it.title || "", it.text || ""]) : TEMPLATE_BADGES;
+
   useEffect(() => {
     if (!companyId) return setLoading(false);
+    if (bc.loading) return;
     supabase.from("companies").select("name, trust_bar").eq("id", companyId).single().then(({ data }) => {
       if (data) {
         setName(data.name || "");
@@ -40,7 +46,8 @@ const TrustBarSettings = () => {
       }
       setLoading(false);
     });
-  }, [companyId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, bc.loading, bc.defaults]);
 
   const setItem = (i: number, k: keyof Item, v: string) =>
     setItems((p) => p.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
@@ -90,8 +97,8 @@ const TrustBarSettings = () => {
                   </Button>
                 )}
               </div>
-              <Input value={it.title} onChange={(e) => setItem(i, "title", e.target.value)} placeholder={PH[i][0]} />
-              <Input value={it.text} onChange={(e) => setItem(i, "text", e.target.value)} placeholder={PH[i][1]} />
+              <Input value={it.title} onChange={(e) => setItem(i, "title", e.target.value)} placeholder={PH[i]?.[0]} />
+              {!own && <Input value={it.text} onChange={(e) => setItem(i, "text", e.target.value)} placeholder={PH[i][1]} />}
             </div>
           ))}
         </CardContent>

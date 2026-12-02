@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { ImageIcon, Loader2, Save, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { readAirQuality, type WebsiteAirQuality } from "@/lib/blueFlameWebsite";
 
@@ -32,6 +33,7 @@ const sections: Record<string, { title: string; fields: (keyof F)[] }> = {
 
 export default function AirQualitySettings() {
   const { companyId, section } = useParams<{ companyId: string; section: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const currentSection = section ? sections[section] : undefined;
   const client = useQueryClient();
   const [data, setData] = useState<F | null>(null);
@@ -98,6 +100,7 @@ export default function AirQualitySettings() {
   };
 
   if (!currentSection && companyId) return <Navigate to={`/admin/page-builder/company/${companyId}/air-quality/page-heading`} replace />;
+  if (bc.defaults) return <div className="space-y-2"><h1 className="text-2xl font-bold">Air Quality</h1><p className="text-muted-foreground">This company's website design has no Air Quality page, so there is nothing to edit here.</p></div>;
   if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 

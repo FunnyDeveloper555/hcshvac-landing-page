@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { ChevronDown, ChevronUp, ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { faqWanted, readFaq, type WebsiteFaq } from "@/lib/blueFlameWebsite";
 
@@ -18,6 +19,7 @@ const str = (v: unknown, d = "") => (typeof v === "string" && v.trim() ? v : d);
 
 export default function FaqSettings() {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const client = useQueryClient();
   const [data, setData] = useState<F | null>(null);
   const [saving, setSaving] = useState(false);
@@ -32,8 +34,8 @@ export default function FaqSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["faq-template"], staleTime: Infinity,
-    queryFn: async () => readFaq(await (await fetch("/blueflame-site/index.html")).text()),
+    queryKey: ["faq-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults ? bc.defaults.faq : readFaq(await (await fetch("/blueflame-site/index.html")).text()),
   });
 
   useEffect(() => {
@@ -80,7 +82,7 @@ export default function FaqSettings() {
     finally { setSaving(false); }
   };
 
-  if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
+  if (company.isError || template.isError || bc.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   return <div className="space-y-8">

@@ -7,6 +7,8 @@ export type ServicesSectionDef = {
   title: string;
   selector: string;
   hero?: boolean;
+  /** Where this section's badge, title and subtitle live, when the template differs from Blue Flame's. */
+  head?: { badge: string; title: string; subtitle: string };
   cardSelector?: string;
   cardLabel?: string;
   fields?: CardField[];
@@ -46,25 +48,32 @@ const ok = (s?: unknown) => (typeof s === "string" && s.trim() ? s.trim() : null
 function setText(doc: Document, el: Element | null | undefined, value?: unknown) {
   const v = ok(value);
   if (!el || !v) return;
-  const keep = Array.from(el.children).filter(c => c.tagName.toLowerCase() === "svg" || c.classList.contains("bullet-icon"));
+  const keep = Array.from(el.children).filter(c => c.tagName.toLowerCase() === "svg" || c.classList.contains("bullet-icon") || c.classList.contains("bullet-emoji"));
+  const bold = Array.from(el.children).some(c => c.tagName.toLowerCase() === "strong") ? v.match(/^([^:]{1,80}:)\s+(.+)$/s) : null;
   el.textContent = "";
   keep.forEach(k => el.appendChild(k));
-  el.appendChild(doc.createTextNode((keep.length ? " " : "") + v));
+  if (keep.length) el.appendChild(doc.createTextNode(" "));
+  if (bold) {
+    const strong = doc.createElement("strong");
+    strong.textContent = bold[1];
+    el.append(strong, doc.createTextNode(" " + bold[2]));
+  } else el.appendChild(doc.createTextNode(v));
 }
 
-function header(root: Element, hero?: boolean) {
+function header(root: Element, hero?: boolean, head?: ServicesSectionDef["head"]) {
+  if (head) return { badge: root.querySelector(head.badge), title: root.querySelector(head.title), subtitle: root.querySelector(head.subtitle) };
   return hero
     ? { badge: root.querySelector(".badge-pill"), title: root.querySelector("h1"), subtitle: root.querySelector("h1 + p") }
     : { badge: root.querySelector(".section-header .badge-pill"), title: root.querySelector(".section-header .section-title"), subtitle: root.querySelector(".section-header .section-subtitle") };
 }
 
-export function readServicesPage(html: string): WebsiteServicesPage {
+export function readServicesPage(html: string, defs: ServicesSectionDef[] = SERVICES_SECTIONS): WebsiteServicesPage {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const out: WebsiteServicesPage = {};
-  for (const def of SERVICES_SECTIONS) {
+  for (const def of defs) {
     const root = doc.querySelector(def.selector);
     if (!root) continue;
-    const h = header(root, def.hero);
+    const h = header(root, def.hero, def.head);
     const sec: ServicesSection = { badge: clean(h.badge?.textContent), title: clean(h.title?.textContent), subtitle: clean(h.subtitle?.textContent) };
     if (def.hero) sec.buttons = Array.from(root.querySelectorAll("a.btn")).map(a => clean(a.textContent));
     if (def.cardSelector && def.fields) {
@@ -80,16 +89,16 @@ export function readServicesPage(html: string): WebsiteServicesPage {
   return out;
 }
 
-export function applyServicesPage(html: string, cfg: WebsiteServicesPage | null | undefined): string {
+export function applyServicesPage(html: string, cfg: WebsiteServicesPage | null | undefined, defs: ServicesSectionDef[] = SERVICES_SECTIONS, onlyWith = "#sectorDirectory"): string {
   if (!cfg || typeof cfg !== "object") return html;
   const doc = new DOMParser().parseFromString(html, "text/html");
-  if (!doc.querySelector("#sectorDirectory")) return html; // only services.html
-  for (const def of SERVICES_SECTIONS) {
+  if (!doc.querySelector(onlyWith)) return html; // only services.html
+  for (const def of defs) {
     const s = cfg[def.key];
     const root = doc.querySelector(def.selector);
     if (!s || !root) continue;
     if (s.enabled === false) { root.remove(); continue; }
-    const h = header(root, def.hero);
+    const h = header(root, def.hero, def.head);
     setText(doc, h.badge, s.badge); setText(doc, h.title, s.title); setText(doc, h.subtitle, s.subtitle);
     if (def.hero) {
       const btns = root.querySelectorAll("a.btn");

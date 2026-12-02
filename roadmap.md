@@ -41,3 +41,6 @@
 # Best Comfort website
 - [x] Show real showing products from the Products module on Comfort Options and product pages; verified 519 products, category menu and detail page.
 - [x] Send quote and booking forms into the CRM as Best Comfort appointments flagged for staff; verified both test requests arrived, then removed them.
+- [x] Sync Page Builder sections (top header, hero, trust bar, core services, service directory, service guides, flagship, FAQ, footer, About Us, Service Page) to the Best Comfort website; verified on a test copy of the address with sample settings and in the editors.
+- [ ] Confirm which Best Comfort company (Joliet Office in use, or Chicago) controls the website — waiting on the user's answer.
+

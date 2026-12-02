@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { FileManagerPicker } from "@/components/admin/filemanager/FileManagerPicker";
 import { ImageIcon, Loader2, Save, X } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { readFlagship, type WebsiteFlagship } from "@/lib/blueFlameWebsite";
 
@@ -29,6 +30,7 @@ function Picker({ url, onPick, onClear, big }: { url: string; onPick: () => void
 
 export default function FlagshipSettings() {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const client = useQueryClient();
   const [data, setData] = useState<F | null>(null);
   const [saving, setSaving] = useState(false);
@@ -43,8 +45,8 @@ export default function FlagshipSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["flagship-template"], staleTime: Infinity,
-    queryFn: async () => readFlagship(await (await fetch("/blueflame-site/index.html")).text()),
+    queryKey: ["flagship-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults ? bc.defaults.flagship : readFlagship(await (await fetch("/blueflame-site/index.html")).text()),
   });
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function FlagshipSettings() {
     finally { setSaving(false); }
   };
 
-  if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
+  if (company.isError || template.isError || bc.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   const field = (k: TextKey, label: string, area = false) => <div className="space-y-2">
