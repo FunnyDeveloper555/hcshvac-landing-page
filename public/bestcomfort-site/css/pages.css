@@ -1220,7 +1220,8 @@
 }
 
 .pdp-modal-overlay.show,
-.pdp-modal-overlay.is-open {
+.pdp-modal-overlay.is-open,
+.pdp-modal-overlay.active {
   display: flex;
 }
 

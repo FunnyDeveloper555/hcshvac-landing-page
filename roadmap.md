@@ -37,3 +37,7 @@
 - [x] Phase 1: vendor ordering contacts/state/brand pickers; product WI= price, Replaced With link, vendor state filter.
 - [x] Phase 2: Bundle Maker proposal screen + Estimates list.
 - [ ] Phase 3: Task sourcing automation.
+
+# Best Comfort website
+- [x] Show real showing products from the Products module on Comfort Options and product pages; verified 519 products, category menu and detail page.
+- [x] Send quote and booking forms into the CRM as Best Comfort appointments flagged for staff; verified both test requests arrived, then removed them.

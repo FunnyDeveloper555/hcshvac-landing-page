@@ -7057,6 +7057,20 @@ export type Database = {
         }
         Returns: string
       }
+      submit_website_request: {
+        Args: {
+          _address?: string
+          _company_slug: string
+          _date?: string
+          _name: string
+          _phone: string
+          _product?: string
+          _request_type: string
+          _time?: string
+          _zip?: string
+        }
+        Returns: string
+      }
       work_item_prefix: { Args: { _company_id: string }; Returns: string }
     }
     Enums: {

@@ -3,6 +3,7 @@ import { applyServiceDirectory, type WebsiteServiceDirectory, applyServiceGuides
 import { applyHero, applyTopBar, applyTrustBar, type WebsiteTrustBar, applyCoreServices, type WebsiteCoreServices, blueFlameInPlacePage, rewriteBlueFlameAssets, type WebsiteTopBar, type WebsiteHero } from "./lib/blueFlameWebsite";
 
 import { bestComfortInPlacePage, rewriteBestComfortAssets } from "./lib/bestComfortWebsite";
+import { injectBestComfortForms, injectBestComfortProducts, toBestComfortProduct } from "./lib/bestComfortProducts";
 import { applyServicesPage, type WebsiteServicesPage } from "./lib/blueFlameServicesPage";
 import { injectBundles, injectProducts, toTemplateProduct, type ProductRow, type WebsiteBundle } from "./lib/blueFlameProducts";
 
@@ -60,9 +61,13 @@ if (blueFlamePage) {
   });
 } else if (bestComfortPage) {
   // Show the uploaded Best Comfort page at the clean address (e.g. "/" or "/about.html").
-  fetch(bestComfortPage).then((r) => r.text()).then((raw) => {
+  // Products come from the Products module; quote/booking forms send requests into the CRM.
+  const needsProducts = /\/(products|product-detail)\.html$/.test(bestComfortPage);
+  Promise.all([fetch(bestComfortPage).then((r) => r.text()), needsProducts ? loadProducts() : Promise.resolve(null)]).then(([raw, products]) => {
+    const withProducts = products ? injectBestComfortProducts(raw, products.map((p) => toBestComfortProduct(p))) : raw;
+    const html = injectBestComfortForms(withProducts, { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, company: "bestcomforthvac" });
     document.open();
-    document.write(rewriteBestComfortAssets(raw));
+    document.write(rewriteBestComfortAssets(html));
     document.close();
   });
 } else {

@@ -14,6 +14,8 @@
   let isDeliveryIncluded = true;
   let currentBasePrice = 3250;
   let currentBaseFinance = 59;
+  const fmtPrice = (n) => (n ? `$${Number(n).toLocaleString()}` : 'Call for Quote');
+  const fmtFinance = (n) => (n ? `$${n}/mo` : 'Ask about');
   let addonPriceAdd = 0;
   let addonFinanceAdd = 0;
   let selectedCapacityIndex = 0;
@@ -51,8 +53,8 @@
     currentProduct = products.find(p => p.id === productId) || products[0];
     if (!currentProduct) return;
 
-    currentBasePrice = currentProduct.price_from || 3250;
-    currentBaseFinance = currentProduct.monthly_financing || Math.max(12, Math.round(currentBasePrice / 60));
+    currentBasePrice = currentProduct.price_from || (window.BC_CATEGORY_TREE ? 0 : 3250);
+    currentBaseFinance = currentProduct.monthly_financing || (currentBasePrice ? Math.max(12, Math.round(currentBasePrice / 60)) : 0);
 
     // Page title and breadcrumbs
     document.title = `${currentProduct.name} | HVAC Specifications & Turnkey Install`;
@@ -254,8 +256,9 @@
     const heroFinanceEl = document.getElementById('pdpHeroFinance');
     const heroRebateEl = document.getElementById('pdpHeroRebate');
 
-    if (heroPriceEl) heroPriceEl.textContent = `$${currentBasePrice.toLocaleString()}`;
-    if (heroFinanceEl) heroFinanceEl.textContent = `$${currentBaseFinance}/mo`;
+    if (heroPriceEl) heroPriceEl.textContent = fmtPrice(currentBasePrice);
+    if (heroFinanceEl) heroFinanceEl.textContent = fmtFinance(currentBaseFinance);
+    if (heroFinanceEl && heroFinanceEl.nextSibling && heroFinanceEl.nextSibling.nodeType === 3) heroFinanceEl.nextSibling.textContent = currentBaseFinance ? ' (60 mo 0% APR) \u2022 ' : ' financing options \u2022 ';
     if (heroRebateEl) {
       heroRebateEl.textContent = currentProduct.rebateAmount 
         ? `Save $${currentProduct.rebateAmount} Instant Utility Rebate` 
@@ -463,9 +466,9 @@
     const financePriceEl = document.getElementById('pdpFinancePrice');
     const modalSummaryPrice = document.getElementById('pdpModalPrice');
 
-    if (totalPriceEl) totalPriceEl.textContent = `$${totalPrice.toLocaleString()}`;
-    if (financePriceEl) financePriceEl.textContent = `$${totalFinance}/mo`;
-    if (modalSummaryPrice) modalSummaryPrice.textContent = `$${totalPrice.toLocaleString()}`;
+    if (totalPriceEl) totalPriceEl.textContent = fmtPrice(totalPrice);
+    if (financePriceEl) financePriceEl.textContent = fmtFinance(totalFinance);
+    if (modalSummaryPrice) modalSummaryPrice.textContent = fmtPrice(totalPrice);
   }
 
   function getTabIcon(tabKey) {
@@ -750,8 +753,8 @@
     if (sub) {
       sub.innerHTML = `${getCurrentSelectedCapacityLabel()} &bull; ${currentProduct.efficiency || 'High Efficiency'}`;
     }
-    if (price) price.textContent = `$${currentBasePrice.toLocaleString()}`;
-    if (finance) finance.textContent = `$${currentBaseFinance}/mo`;
+    if (price) price.textContent = fmtPrice(currentBasePrice);
+    if (finance) finance.textContent = fmtFinance(currentBaseFinance);
   }
 
   function initFulfillment() {
@@ -887,6 +890,30 @@
         const dateVal = document.getElementById('pdpInputDate')?.value || 'Thursday, Oct 19';
         const phoneVal = document.getElementById('pdpInputPhone')?.value || '(773) 249-4733';
         const vendorName = currentProduct.vendor ? currentProduct.vendor.name : 'Best Comfort Heating & Cooling';
+        if (window.bcSubmitRequest && !bookingForm.dataset.sent) {
+          const btn = bookingForm.querySelector('button[type="submit"]');
+          const slot = document.getElementById('pdpInputSlot');
+          if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = 'Sending...'; }
+          window.bcSubmitRequest({
+            _request_type: 'booking',
+            _name: document.getElementById('pdpInputName')?.value || '',
+            _phone: document.getElementById('pdpInputPhone')?.value || '',
+            _address: document.getElementById('pdpInputAddress')?.value || '',
+            _product: `${currentProduct.name} (${getCurrentSelectedCapacityLabel()})`,
+            _date: document.getElementById('pdpInputDate')?.value || null,
+            _time: slot && slot.selectedIndex >= 0 ? slot.options[slot.selectedIndex].text : ''
+          }).then(() => {
+            if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label || btn.innerHTML; }
+            bookingForm.dataset.sent = '1';
+            bookingForm.requestSubmit ? bookingForm.requestSubmit() : bookingForm.dispatchEvent(new Event('submit', { cancelable: true }));
+            bookingForm.reset();
+          }).catch(() => {
+            if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label || btn.innerHTML; }
+            showToast('Sorry, we could not send your request. Please call us instead.', 'error');
+          });
+          return;
+        }
+        delete bookingForm.dataset.sent;
 
         closeModal();
         showToast(

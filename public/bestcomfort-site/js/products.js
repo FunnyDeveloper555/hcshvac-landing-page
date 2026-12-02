@@ -10,7 +10,7 @@ let currentPage = 1;
 const itemsPerPage = 6;
 let openBranches = new Set();
 
-const CATEGORY_META = {
+const CATEGORY_META = window.BC_CATEGORY_META || {
   'hvac-systems': { title: 'Complete HVAC Systems', icon: '#icon-shield' },
   'steam-boilers': { title: 'Steam Boilers', icon: '#icon-fire' },
   'hot-water-boilers': { title: 'Hot Water Boilers', icon: '#icon-droplet' },
@@ -20,7 +20,7 @@ const CATEGORY_META = {
   'controls': { title: 'Smart Controls & Automation', icon: '#icon-sliders' }
 };
 
-const CATEGORY_TREE_CONFIG = [
+const CATEGORY_TREE_CONFIG = window.BC_CATEGORY_TREE || [
   {
     id: 'node-cat-hvac-systems',
     category: 'hvac-systems',
@@ -115,7 +115,7 @@ const CATEGORY_TREE_CONFIG = [
 ];
 
 function formatBtuLabel(btuStr) {
-  if (!btuStr) return 'Standard Capacity';
+  if (!btuStr) return window.BC_CATEGORY_TREE ? 'All Sizes' : 'Standard Capacity';
   if (btuStr.includes('BTU')) {
     return btuStr.endsWith("'s") ? btuStr : `${btuStr}'s`;
   }
@@ -640,7 +640,7 @@ function renderCatalog() {
             <div class="product-pricing-bar">
               <div>
                 <span style="font-size:0.75rem; color:var(--text-muted); display:block;">Estimate:</span>
-                <span class="product-price-val">From ${priceFormatted}</span>
+                <span class="product-price-val">${p.price_from ? 'From ' : ''}${priceFormatted}</span>
               </div>
               ${rebateHtml}
             </div>
@@ -681,7 +681,7 @@ function renderCatalog() {
           <div class="product-pricing-bar">
             <div>
               <span style="font-size:0.75rem; color:var(--text-muted); display:block;">Estimate:</span>
-              <span class="product-price-val">From ${priceFormatted}</span>
+              <span class="product-price-val">${p.price_from ? 'From ' : ''}${priceFormatted}</span>
             </div>
             ${rebateHtml}
           </div>
@@ -946,6 +946,18 @@ function initQuoteModal() {
       const phone = document.getElementById('quotePhone')?.value || '';
       const zip = document.getElementById('quoteZip')?.value || '';
       const prod = document.getElementById('modalProductField')?.value || 'Boiler Equipment';
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (window.bcSubmitRequest && !form.dataset.sent) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.dataset.label = submitBtn.innerHTML; submitBtn.textContent = 'Sending...'; }
+        window.bcSubmitRequest({ _request_type: 'quote', _name: name, _phone: phone, _zip: zip, _product: prod })
+          .then(() => { form.dataset.sent = '1'; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); })
+          .catch(() => {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitBtn.dataset.label || 'Send'; }
+            alert('Sorry, we could not send your request. Please call us instead.');
+          });
+        return;
+      }
+      delete form.dataset.sent;
 
       form.innerHTML = `
         <div style="text-align:center; padding: 24px 10px;">
