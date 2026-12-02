@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { applyServiceDirectory, type WebsiteServiceDirectory, applyServiceGuides, type WebsiteServiceGuides, applyFlagship, type WebsiteFlagship, applyFaq, type WebsiteFaq, applyFooter, type WebsiteFooter, applyAboutUs, type WebsiteAboutUs, applyFinancing, type WebsiteFinancing, applyAirQuality, type WebsiteAirQuality } from "./lib/blueFlameWebsite";
 import { applyHero, applyTopBar, applyTrustBar, type WebsiteTrustBar, applyCoreServices, type WebsiteCoreServices, blueFlameInPlacePage, rewriteBlueFlameAssets, type WebsiteTopBar, type WebsiteHero } from "./lib/blueFlameWebsite";
 
-import { BEST_COMFORT_SLUG, bestComfortInPlacePage, rewriteBestComfortAssets } from "./lib/bestComfortWebsite";
+import { BEST_COMFORT_SETTINGS_SLUG, BEST_COMFORT_SLUG, bestComfortInPlacePage, rewriteBestComfortAssets } from "./lib/bestComfortWebsite";
 import { applyBestComfortSettings, BEST_COMFORT_SETTING_COLUMNS, type BestComfortSettings } from "./lib/bestComfortSections";
 import { injectBestComfortForms, injectBestComfortProducts, toBestComfortProduct } from "./lib/bestComfortProducts";
 import { applyServicesPage, type WebsiteServicesPage } from "./lib/blueFlameServicesPage";
@@ -54,7 +54,7 @@ async function loadSettings(): Promise<{ top_bar?: WebsiteTopBar; hero?: Website
 async function loadBestComfortSettings(): Promise<BestComfortSettings | null> {
   try {
     const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-    const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/companies?slug=eq.${BEST_COMFORT_SLUG}&select=${BEST_COMFORT_SETTING_COLUMNS}`;
+    const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/companies?slug=eq.${BEST_COMFORT_SETTINGS_SLUG}&select=${BEST_COMFORT_SETTING_COLUMNS}`;
     const rows = await (await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` } })).json();
     return rows?.[0] ?? null;
   } catch {

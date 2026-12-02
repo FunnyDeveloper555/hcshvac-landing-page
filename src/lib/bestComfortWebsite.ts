@@ -5,8 +5,11 @@ const websitePages = new Set(["index.html", "about.html", "contact.html", "produ
 
 const SITE = "/bestcomfort-site";
 
-/** The company whose Page Builder sections, products and form requests belong to this website. */
+/** The company that receives this website's quote and booking requests. */
 export const BEST_COMFORT_SLUG = "bestcomforthvac";
+
+/** The company whose Page Builder sections control this website (chosen by the owner). */
+export const BEST_COMFORT_SETTINGS_SLUG = "bestcomforthvacchicago";
 
 /** Outside Best Comfort's own address (e.g. the preview), the company path opens the uploaded site. */
 export function bestComfortWebsiteDestination(pathname: string): string | null {

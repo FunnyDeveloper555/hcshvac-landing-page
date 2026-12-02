@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Save } from "lucide-react";
+import { bestComfortOwnHero } from "@/lib/bestComfortSections";
 import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 import { blueFlameHeroDefaults, type WebsiteHero } from "@/lib/blueFlameWebsite";
@@ -42,7 +43,9 @@ const HeroSettings = () => {
     supabase.from("companies").select("name, hero").eq("id", companyId).single().then(({ data }) => {
       if (data) {
         setName(data.name || "");
-        const h = (data.hero && typeof data.hero === "object" ? data.hero : {}) as WebsiteHero;
+        const saved = (data.hero && typeof data.hero === "object" ? data.hero : {}) as WebsiteHero;
+        // On the Best Comfort website, Blue Flame sample text saved by the old editor is not this site's text.
+        const h = own ? bestComfortOwnHero(saved) : saved;
         const pick = (k: keyof Omit<Hero, "stats">) => ((h as Record<string, string>)[k] || "").trim() || (PH[k] as string);
         setHero({
           badge: pick("badge"), headline: pick("headline"), highlight: pick("highlight"), lead: pick("lead"),

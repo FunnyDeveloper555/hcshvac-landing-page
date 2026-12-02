@@ -114,7 +114,7 @@ export function readHero(doc: Document): WebsiteHero {
   };
 }
 /** Older saves stored Blue Flame's sample hero text on every company; that text was never typed for this site. */
-function ownHero(hero: WebsiteHero): WebsiteHero {
+export function bestComfortOwnHero(hero: WebsiteHero): WebsiteHero {
   const d = blueFlameHeroDefaults;
   const out: WebsiteHero = { ...hero };
   (["badge", "headline", "highlight", "lead", "cta1_text", "cta1_link", "cta2_text", "cta2_link"] as const).forEach(k => {
@@ -126,7 +126,7 @@ function ownHero(hero: WebsiteHero): WebsiteHero {
 function applyHero(doc: Document, saved?: WebsiteHero | null) {
   const root = doc.querySelector(".bc-hero-section");
   if (!saved || typeof saved !== "object" || !root) return;
-  const hero = ownHero(saved);
+  const hero = bestComfortOwnHero(saved);
   set(root.querySelector(".bc-hero-eyebrow"), hero.badge);
   const h1 = root.querySelector(".bc-hero-title");
   if (h1 && (ok(hero.headline) || ok(hero.highlight))) {

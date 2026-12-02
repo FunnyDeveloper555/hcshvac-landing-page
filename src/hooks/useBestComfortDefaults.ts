@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { BEST_COMFORT_SLUG } from "@/lib/bestComfortWebsite";
+import { BEST_COMFORT_SETTINGS_SLUG } from "@/lib/bestComfortWebsite";
 import { readBestComfortDefaults, type BestComfortDefaults } from "@/lib/bestComfortSections";
 
 const SITE = "/bestcomfort-site";
@@ -24,7 +24,7 @@ export function useBestComfortDefaults(companyId?: string): { loading: boolean; 
       return data.slug as string | null;
     },
   });
-  const uses = slug.data === BEST_COMFORT_SLUG;
+  const uses = slug.data === BEST_COMFORT_SETTINGS_SLUG;
   const defaults = useQuery({
     queryKey: ["bestcomfort-defaults"], enabled: uses, staleTime: Infinity,
     queryFn: async () => {
