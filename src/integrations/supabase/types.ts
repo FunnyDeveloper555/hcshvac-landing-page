@@ -921,6 +921,7 @@ export type Database = {
           is_active: boolean | null
           name: string
           updated_at: string | null
+          warranty_registration_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -930,6 +931,7 @@ export type Database = {
           is_active?: boolean | null
           name: string
           updated_at?: string | null
+          warranty_registration_url?: string | null
         }
         Update: {
           created_at?: string | null
@@ -938,6 +940,7 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           updated_at?: string | null
+          warranty_registration_url?: string | null
         }
         Relationships: []
       }
@@ -4095,6 +4098,144 @@ export type Database = {
         }
         Relationships: []
       }
+      installation_agreements: {
+        Row: {
+          agreement_number: string | null
+          appointment_id: string | null
+          closing_statement: string | null
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_city_state_zip: string | null
+          customer_email: string | null
+          customer_id: string | null
+          customer_name: string
+          customer_phone: string | null
+          customer_street: string | null
+          estimate_id: string | null
+          estimate_number: string | null
+          expected_completion_date: string | null
+          id: string
+          identifies_as: string | null
+          installers: NonNullable<Json>
+          manufacturers: NonNullable<Json>
+          multiple_suppliers: boolean
+          needs: NonNullable<Json>
+          public_token: string
+          rep_name: string | null
+          scope: string | null
+          sent_at: string | null
+          service_call_number: string | null
+          signed_at: string | null
+          signed_name: string | null
+          start_date: string | null
+          start_time: string | null
+          status: string
+          terms: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_number?: string | null
+          appointment_id?: string | null
+          closing_statement?: string | null
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_city_state_zip?: string | null
+          customer_email?: string | null
+          customer_id?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          customer_street?: string | null
+          estimate_id?: string | null
+          estimate_number?: string | null
+          expected_completion_date?: string | null
+          id?: string
+          identifies_as?: string | null
+          installers?: NonNullable<Json>
+          manufacturers?: NonNullable<Json>
+          multiple_suppliers?: boolean
+          needs?: NonNullable<Json>
+          public_token?: string
+          rep_name?: string | null
+          scope?: string | null
+          sent_at?: string | null
+          service_call_number?: string | null
+          signed_at?: string | null
+          signed_name?: string | null
+          start_date?: string | null
+          start_time?: string | null
+          status?: string
+          terms?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agreement_number?: string | null
+          appointment_id?: string | null
+          closing_statement?: string | null
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_city_state_zip?: string | null
+          customer_email?: string | null
+          customer_id?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          customer_street?: string | null
+          estimate_id?: string | null
+          estimate_number?: string | null
+          expected_completion_date?: string | null
+          id?: string
+          identifies_as?: string | null
+          installers?: NonNullable<Json>
+          manufacturers?: NonNullable<Json>
+          multiple_suppliers?: boolean
+          needs?: NonNullable<Json>
+          public_token?: string
+          rep_name?: string | null
+          scope?: string | null
+          sent_at?: string | null
+          service_call_number?: string | null
+          signed_at?: string | null
+          signed_name?: string | null
+          start_date?: string | null
+          start_time?: string | null
+          status?: string
+          terms?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "installation_agreements_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installation_agreements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installation_agreements_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "installation_agreements_estimate_id_fkey"
+            columns: ["estimate_id"]
+            isOneToOne: false
+            referencedRelation: "product_estimates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       installation_jobs: {
         Row: {
           appointment_id: string | null
@@ -6980,6 +7121,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_installation_agreement: { Args: { _token: string }; Returns: Json }
       get_public_employees: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -7041,6 +7183,10 @@ export type Database = {
       recalc_cart_totals: { Args: { _cart_id: string }; Returns: undefined }
       respond_task_quote: {
         Args: { _decision: string; _token: string }
+        Returns: string
+      }
+      sign_installation_agreement: {
+        Args: { _identifies_as?: string; _name: string; _token: string }
         Returns: string
       }
       submit_appointment_request: {

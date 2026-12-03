@@ -1,0 +1,162 @@
+// New Installation Agreement: shared shapes, option lists and the rules that turn an
+// agreement into its installation appointment. Used by the admin form, the customer
+// signing page and the printed document.
+
+export interface AgreementPerson { id: string; name: string; email?: string | null; phone?: string | null }
+export interface AgreementManufacturer { name: string; warranty_url?: string | null }
+
+export interface InstallationAgreement {
+  id?: string;
+  agreement_number?: string | null;
+  company_id?: string | null;
+  customer_id?: string | null;
+  estimate_id?: string | null;
+  estimate_number?: string | null;
+  service_call_number?: string | null;
+  appointment_id?: string | null;
+  customer_name: string;
+  customer_phone?: string | null;
+  customer_email?: string | null;
+  customer_street?: string | null;
+  customer_city_state_zip?: string | null;
+  identifies_as?: string | null;
+  start_date?: string | null;
+  start_time?: string | null;
+  expected_completion_date?: string | null;
+  multiple_suppliers: boolean;
+  installers: AgreementPerson[];
+  needs: string[];
+  manufacturers: AgreementManufacturer[];
+  scope?: string | null;
+  terms?: string | null;
+  closing_statement?: string | null;
+  rep_name?: string | null;
+  status?: "draft" | "sent" | "signed";
+  public_token?: string;
+  sent_at?: string | null;
+  signed_at?: string | null;
+  signed_name?: string | null;
+  created_at?: string;
+}
+
+export const IDENTIFIES_AS = [
+  "Property Owner",
+  "Contractor",
+  "Power of Attorney",
+  "Authorized to Make Physical Changes to the Location Stated Above",
+];
+
+export const DEFAULT_NEEDS = [
+  "Clear the work area",
+  "Clear a path to the equipment",
+  "Equipment may be placed in the driveway",
+  "Driveway access for the installation truck",
+  "Adult (18+) on site during the installation",
+  "Pets secured during the installation",
+  "Access to the electrical panel",
+  "Old equipment hauled away",
+];
+
+export const INSTALL_VISIT_TYPE = "New Installation";
+
+export const emptyAgreement = (): InstallationAgreement => ({
+  customer_name: "", multiple_suppliers: false, installers: [], needs: [], manufacturers: [],
+  identifies_as: IDENTIFIES_AS[0], status: "draft",
+});
+
+/** Template colours per company website (from the uploaded form set); primary_color is the fallback. */
+const THEMES: Record<string, { brand: string; accent: string }> = {
+  affordablehvacsservices: { brand: "#15803d", accent: "#ca8a04" },
+  bestcomforthvac: { brand: "#0f766e", accent: "#e11d48" },
+  bestcomforthvacchicago: { brand: "#18181b", accent: "#ef4444" },
+  blueflameheatingcooling: { brand: "#1d4ed8", accent: "#38bdf8" },
+  completeheatingcooling: { brand: "#334155", accent: "#f97316" },
+  jerrysheatingcooling: { brand: "#0b2545", accent: "#c8102e" },
+  pozitivehvac: { brand: "#047857", accent: "#06b6d4" },
+  repairsboilers: { brand: "#991b1b", accent: "#d97706" },
+  waterhotagain: { brand: "#0284c7", accent: "#ea580c" },
+};
+export const agreementTheme = (slug?: string | null, primary?: string | null) =>
+  THEMES[slug || ""] || { brand: /^#[0-9a-f]{6}$/i.test(primary || "") ? primary! : "#0b2545", accent: "#c8102e" };
+
+export const customerSnapshot = (c: any) => {
+  // The installation address is the ship-to location; bill-to is the fallback.
+  const k = c?.ship_to_address ? "ship_to" : "bill_to";
+  const name = [c?.[`${k}_first_name`] || c?.bill_to_first_name, c?.[`${k}_last_name`] || c?.bill_to_last_name].filter(Boolean).join(" ")
+    || c?.[`${k}_business_name`] || c?.bill_to_business_name || "";
+  return {
+    customer_id: c?.id || null,
+    customer_name: name,
+    customer_phone: c?.phone || null,
+    customer_email: c?.email || null,
+    customer_street: [c?.[`${k}_address`], c?.[`${k}_suite_number`]].filter(Boolean).join(" ") || null,
+    customer_city_state_zip: [c?.[`${k}_city`], [c?.[`${k}_state`], c?.[`${k}_zip_code`]].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null,
+  };
+};
+
+/** Every product snapshot inside a saved estimate (single products and bundle slots). */
+const estimateProducts = (data: any): any[] => {
+  const out: any[] = [];
+  const slot = (s: any) => { if (s?.product) out.push(s.product); (s?.comesWith || []).forEach((p: any) => p && out.push(p)); };
+  for (const l of Array.isArray(data?.lines) ? data.lines : []) {
+    if (l?.product) out.push(l.product);
+    const it = l?.items;
+    if (it) {
+      [it.furnace, it.condenser, it.coil, it.wh40, it.wh50].forEach(slot);
+      [...(it.comfort || []), ...(it.addons || [])].forEach((p: any) => p && out.push(p));
+    }
+  }
+  return out;
+};
+
+/** Manufacturer names used in an estimate, without duplicates, in first-seen order. */
+export function manufacturersFromEstimate(data: any): string[] {
+  const seen = new Map<string, string>();
+  for (const p of estimateProducts(data)) {
+    const b = String(p?.brand || p?.brand_name || "").trim();
+    if (b && !seen.has(b.toLowerCase())) seen.set(b.toLowerCase(), b);
+  }
+  return [...seen.values()];
+}
+
+export const scopeFromEstimate = (data: any): string =>
+  (Array.isArray(data?.lines) ? data.lines : []).map((l: any) => [l?.qty > 1 ? `${l.qty} ×` : "", l?.title].filter(Boolean).join(" ")).filter(Boolean).join("\n");
+
+/** What is still missing before the agreement can be sent to the customer. */
+export function sendBlockers(a: InstallationAgreement): string[] {
+  const m: string[] = [];
+  if (!a.company_id) m.push("Choose the company");
+  if (!a.customer_name.trim()) m.push("Select the customer");
+  if (!a.customer_email?.trim()) m.push("The customer needs an email address");
+  if (!a.start_date) m.push("Set the installation date");
+  if (!a.start_time) m.push("Set the installation time");
+  if (a.start_date && a.expected_completion_date && a.expected_completion_date < a.start_date) m.push("Expected completion cannot be before the start date");
+  return m;
+}
+
+/** The appointment built from the agreement's tentative start; installers may still be empty. */
+export function agreementAppointment(a: InstallationAgreement) {
+  const notes = [
+    `New Installation Agreement ${a.agreement_number || ""}`.trim(),
+    a.estimate_number ? `Estimate ${a.estimate_number}` : "",
+    a.service_call_number ? `Service call ${a.service_call_number}` : "",
+    a.expected_completion_date ? `Expected completion ${a.expected_completion_date}` : "",
+    a.installers.length ? "" : "Installers not assigned yet",
+  ].filter(Boolean).join(" · ");
+  return {
+    company_id: a.company_id || null,
+    customer_name: a.customer_name,
+    customer_email: a.customer_email || null,
+    customer_phone: a.customer_phone || "",
+    customer_address: [a.customer_street, a.customer_city_state_zip].filter(Boolean).join(", ") || null,
+    scheduled_date: a.start_date as string,
+    scheduled_time: a.start_time as string,
+    visit_type: INSTALL_VISIT_TYPE,
+    notes,
+    assigned_team: a.installers.map((i) => ({ id: i.id, name: i.name, email: i.email || "", phone: i.phone || "" })),
+    assigned_employee_id: a.installers[0]?.id || null,
+  };
+}
+
+export const formatLongDate = (d?: string | null) =>
+  d ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";

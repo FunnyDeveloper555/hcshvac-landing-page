@@ -372,6 +372,13 @@
       "when": 1796176849100,
       "tag": "0052_website_request_longer_time_label",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796318328673,
+      "tag": "0053_installation_agreements",
+      "breakpoints": true
     }
   ]
 }
