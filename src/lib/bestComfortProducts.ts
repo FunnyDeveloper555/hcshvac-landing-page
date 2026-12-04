@@ -65,7 +65,7 @@ export function bestComfortCapacity(r: BestComfortRow): string {
 }
 
 /** Customer-facing specification rows only — internal cost/vendor details never reach the website. */
-const PUBLIC_SPECS: [string, string][] = [
+export const PUBLIC_SPECS: [string, string][] = [
   ["series_number", "Series Number"], ["afue", "Efficiency (AFUE)"], ["input_btu_s", "Heating Input BTU"],
   ["output_btu_s", "Heating Output BTU"], ["btu_s", "Cooling Capacity BTU"], ["tonnage", "Capacity (Tons)"],
   ["stages", "Gas Valve Stages"], ["blower_type", "Blower Motor Type"], ["blower_speed_type", "Blower Speed Type"],

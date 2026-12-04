@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Boxes, Loader2, Mail, Package, Printer, Save, Trash2, Wrench } from "lucide-react";
+import { Boxes, FileText, Loader2, Mail, Package, Save, Trash2, Wrench } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { estimateDeposit } from "@/lib/estimateDocument";
 import { estimateValidUntil } from "@/lib/bundleMath";
 import {
   BundleItems, EstimateLine, PACKAGE_LABELS, PackageKey, bundleTotals, emptyBundleItems, estimateTotals,
@@ -40,6 +42,8 @@ export default function EstimateBuilder() {
   const [lines, setLines] = useState<EstimateLine[]>([]);
   const [discount, setDiscount] = useState(0);
   const [totalFinance, setTotalFinance] = useState<PickedPlan[]>([]);
+  const [deposit, setDeposit] = useState("");
+  const [warrantyText, setWarrantyText] = useState("");
   const [emailing, setEmailing] = useState(false);
   const [bundleOpen, setBundleOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
@@ -67,6 +71,7 @@ export default function EstimateBuilder() {
       setEstimateNumber(data.estimate_number || ""); setCompanyId(data.company_id || "");
       setCustomer(d.customer || null); setEstDate(d.estDate || estDate); setRep(d.rep || rep); setSiteProfile(d.siteProfile || "");
       setLines(legacyEstimateLines(d)); setDiscount(Number(d.discount || 0)); setTotalFinance(Array.isArray(d.totalFinance) ? d.totalFinance : []);
+      setDeposit(d.deposit == null ? "" : String(d.deposit)); setWarrantyText(d.warrantyText || "");
     });
   }, [estId]);
 
@@ -126,7 +131,7 @@ export default function EstimateBuilder() {
       const row = {
         estimate_number: number, company_id: companyId || null, customer_id: customer?.id || null,
         total_our_cost: totals.ourCost, total_listed: totals.total,
-        data: { customer, estDate, rep, siteProfile, lines, discount, totalFinance },
+        data: { customer, estDate, rep, siteProfile, lines, discount, totalFinance, deposit: deposit === "" ? null : Number(deposit), warrantyText },
       };
       const res = estId
         ? await supabase.from("product_estimates").update(row as any).eq("id", estId).select().single()
@@ -135,10 +140,20 @@ export default function EstimateBuilder() {
       setEstimateNumber(number);
       if (!estId) setParams({ id: res.data.id });
       toast({ title: "Estimate saved", description: number });
+      savedId.current = res.data.id;
       return number;
     } catch (e: any) {
       toast({ title: "Could not save", description: e.message, variant: "destructive" });
     } finally { setSaving(false); }
+  };
+
+  const savedId = useRef<string | null>(estId);
+  /** Saves first so the form always shows what is on screen, then opens the printable Estimate Form. */
+  const openForm = async () => {
+    const tab = window.open("", "_blank");
+    const ok = await save();
+    if (ok && savedId.current) { if (tab) tab.location.href = `/estimate-form/${savedId.current}`; else window.location.href = `/estimate-form/${savedId.current}`; }
+    else tab?.close();
   };
 
   const emailEstimate = async () => {
@@ -185,7 +200,7 @@ export default function EstimateBuilder() {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h2 className="text-3xl font-bold">Estimate</h2>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4 mr-2" />Print / PDF</Button>
+          <Button variant="outline" onClick={openForm} disabled={saving}><FileText className="h-4 w-4 mr-2" />Estimate Form / Print</Button>
           <Button variant="outline" onClick={emailEstimate} disabled={emailing || saving}>{emailing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}Email Estimate</Button>
           <Button onClick={save} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}Save Estimate</Button>
         </div>
@@ -297,6 +312,12 @@ export default function EstimateBuilder() {
             <div className="flex justify-between text-muted-foreground print:hidden"><span>Our cost</span><span>{money(totals.ourCost)}</span></div>
             <div className="pt-1 print:hidden"><FinanceButton amount={totals.total} label="Finance the total" title={`Estimate ${estimateNumber || ""} total`} selected={totalFinance} onSelectedChange={setTotalFinance} /></div>
             <FinanceSummary amount={totals.total} plans={totalFinance} />
+            <div className="flex items-center justify-between gap-2 print:hidden"><span>Deposit to schedule ($)</span>
+              <Input className="h-8 w-28" type="number" step="0.01" min={0} value={deposit} placeholder={String(estimateDeposit(totals.total))} onChange={(e) => setDeposit(e.target.value)} /></div>
+          </div>
+          <div className="print:hidden">
+            <Label>Warranty statement on the Estimate Form (optional)</Label>
+            <Textarea rows={2} value={warrantyText} onChange={(e) => setWarrantyText(e.target.value)} placeholder="e.g. the parts and labor coverage your company provides on this installation" />
           </div>
         </CardContent>
       </Card>

@@ -11,6 +11,7 @@ import ServiceDetail from "./pages/ServiceDetail";
 import BookingForm from "./pages/BookingForm";
 import QuoteApproval from "./pages/QuoteApproval";
 import InstallationAgreement from "./pages/InstallationAgreement";
+import EstimateForm from "./pages/EstimateForm";
 import HireApplicationForm from "./pages/HireApplicationForm";
 import CompanyLanding from "./pages/CompanyLanding";
 import Products from "./pages/Products";
@@ -63,6 +64,7 @@ const App = () => (
             <Route path="/book/:token" element={<BookingForm />} />
             <Route path="/quote/:token" element={<QuoteApproval />} />
             <Route path="/agreement/:token" element={<InstallationAgreement />} />
+            <Route path="/estimate-form/:id" element={<EstimateForm />} />
             <Route path="/applicant" element={<ApplicantPortal />} />
             <Route path="/applicant/set-password" element={<ApplicantSetPassword />} />
             <Route path="/auth" element={<Auth />} />
@@ -81,6 +83,7 @@ const App = () => (
             <Route path="/book/:token" element={<BookingForm />} />
             <Route path="/quote/:token" element={<QuoteApproval />} />
             <Route path="/agreement/:token" element={<InstallationAgreement />} />
+            <Route path="/estimate-form/:id" element={<EstimateForm />} />
             <Route path="/apply/:token" element={<HireApplicationForm />} />
             <Route path="/company/:slug" element={<CompanyLanding />} />
             <Route path="/company/:slug/:massSlug" element={<CompanyLanding />} />

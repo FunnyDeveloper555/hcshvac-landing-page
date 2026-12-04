@@ -19,9 +19,9 @@ export default function EstimatesList() {
         <Button onClick={() => navigate("/admin/products/estimate")}><Plus className="h-4 w-4 mr-2" />New Estimate</Button>
       </div>
       <table className="w-full text-sm border rounded-md">
-        <thead><tr className="border-b text-left bg-muted/50"><th className="p-2">Estimate #</th><th>Customer</th><th>Date</th><th className="text-right">Our Cost</th><th className="text-right p-2">Total</th></tr></thead>
+        <thead><tr className="border-b text-left bg-muted/50"><th className="p-2">Estimate #</th><th>Customer</th><th>Date</th><th className="text-right">Our Cost</th><th className="text-right p-2">Total</th><th className="p-2">Form</th></tr></thead>
         <tbody>
-          {isLoading ? <tr><td className="p-3" colSpan={5}>Loading…</td></tr> : data.length === 0 ? <tr><td className="p-3 text-muted-foreground" colSpan={5}>No estimates yet.</td></tr> :
+          {isLoading ? <tr><td className="p-3" colSpan={6}>Loading…</td></tr> : data.length === 0 ? <tr><td className="p-3 text-muted-foreground" colSpan={6}>No estimates yet.</td></tr> :
             data.map((e: any) => (
               <tr key={e.id} className="border-b cursor-pointer hover:bg-muted" onClick={() => navigate(`/admin/products/estimate?id=${e.id}`)}>
                 <td className="p-2 font-medium">{e.estimate_number}</td>
@@ -29,6 +29,7 @@ export default function EstimatesList() {
                 <td>{e.data?.estDate || e.created_at.slice(0, 10)}</td>
                 <td className="text-right">{money(e.total_our_cost)}</td>
                 <td className="text-right p-2">{money(e.total_listed)}</td>
+                <td className="p-2"><a className="text-primary underline" href={`/estimate-form/${e.id}`} target="_blank" rel="noopener noreferrer" onClick={(ev) => ev.stopPropagation()}>Estimate Form</a></td>
               </tr>
             ))}
         </tbody>
