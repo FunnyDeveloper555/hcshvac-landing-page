@@ -44,3 +44,11 @@
 - [x] Sync Page Builder sections (top header, hero, trust bar, core services, service directory, service guides, flagship, FAQ, footer, About Us, Service Page) to the Best Comfort website; verified on a test copy of the address with sample settings and in the editors.
 - [x] Website sections are controlled by Best Comfort HVAC Chicago (user's choice); form requests still go to the Joliet Office company.
 
+
+# On-site appointment workflow (client PDFs Dec 2026)
+- [x] Phase 1: Start Appointment button with the 13-document menu on appointment rows.
+- [x] Phase 2: Service Repair Estimate (single items, 2/3-part bundles, maintenance), Parts Filter with six categories and spec sub-menu, customer document and email.
+- [x] Phase 3: Vendor price & availability texts/emails with a private response page at /ticket/SPA/…; answers show on the estimate. Real vendor send not exercised.
+- [x] Phase 4: Agreement We Will / First Year lists, automatic Bid number, date and time stamps, opening from an appointment.
+- [ ] Build the nine remaining field documents in the menu (waits on the user choosing which comes next).
+- [ ] Repair parts are not in the Products list yet (waits on the client's parts data), so the Parts Filter finds no catalog matches.
