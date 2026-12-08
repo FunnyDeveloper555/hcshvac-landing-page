@@ -22,6 +22,7 @@ import { usePendingSubmissions } from "@/hooks/usePendingSubmissions";
 import { pendingSubmissionIds } from "@/lib/submissionAlerts";
 import { PendingSubmissionDot } from "../PendingSubmissionDot";
 import { CloseAppointmentDialog, CancelAppointmentDialog } from "./CloseAppointmentDialog";
+import StartAppointmentMenu from "./StartAppointmentMenu";
 
 type AppointmentStatus = "open" | "closed" | "cancelled";
 type AppointmentType = "residential" | "commercial" | "non_profit" | "church" | "school" | "government" | "other";
@@ -654,6 +655,7 @@ export default function AppointmentsList() {
                           <WeInstalledButton appt={appointment} />
                           {appointment.status === "open" && (
                             <>
+                              <StartAppointmentMenu appointmentId={appointment.id} />
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -785,6 +787,7 @@ export default function AppointmentsList() {
                   <WeInstalledButton appt={appointment} small />
                   {appointment.status === "open" && (
                     <>
+                      <StartAppointmentMenu appointmentId={appointment.id} small />
                       <Button
                         size="sm"
                         variant="outline"

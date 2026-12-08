@@ -4102,6 +4102,7 @@ export type Database = {
         Row: {
           agreement_number: string | null
           appointment_id: string | null
+          bid_number: string | null
           closing_statement: string | null
           company_id: string | null
           created_at: string
@@ -4115,6 +4116,7 @@ export type Database = {
           estimate_id: string | null
           estimate_number: string | null
           expected_completion_date: string | null
+          first_year: NonNullable<Json>
           id: string
           identifies_as: string | null
           installers: NonNullable<Json>
@@ -4133,11 +4135,13 @@ export type Database = {
           status: string
           terms: string | null
           updated_at: string
+          we_will: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           agreement_number?: string | null
           appointment_id?: string | null
+          bid_number?: string | null
           closing_statement?: string | null
           company_id?: string | null
           created_at?: string
@@ -4151,6 +4155,7 @@ export type Database = {
           estimate_id?: string | null
           estimate_number?: string | null
           expected_completion_date?: string | null
+          first_year?: NonNullable<Json>
           id?: string
           identifies_as?: string | null
           installers?: NonNullable<Json>
@@ -4169,10 +4174,12 @@ export type Database = {
           status?: string
           terms?: string | null
           updated_at?: string
+          we_will?: NonNullable<Json>
         }
         Update: {
           agreement_number?: string | null
           appointment_id?: string | null
+          bid_number?: string | null
           closing_statement?: string | null
           company_id?: string | null
           created_at?: string
@@ -4186,6 +4193,7 @@ export type Database = {
           estimate_id?: string | null
           estimate_number?: string | null
           expected_completion_date?: string | null
+          first_year?: NonNullable<Json>
           id?: string
           identifies_as?: string | null
           installers?: NonNullable<Json>
@@ -4204,6 +4212,7 @@ export type Database = {
           status?: string
           terms?: string | null
           updated_at?: string
+          we_will?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -6061,6 +6070,95 @@ export type Database = {
           },
         ]
       }
+      service_estimates: {
+        Row: {
+          appointment_id: string | null
+          chosen_option: string | null
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          customer: NonNullable<Json>
+          customer_id: string | null
+          customer_notes: string | null
+          deposit: number | null
+          equipment: NonNullable<Json>
+          estimate_number: string | null
+          header: NonNullable<Json>
+          id: string
+          internal: NonNullable<Json>
+          options: NonNullable<Json>
+          public_token: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          chosen_option?: string | null
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          customer_notes?: string | null
+          deposit?: number | null
+          equipment?: NonNullable<Json>
+          estimate_number?: string | null
+          header?: NonNullable<Json>
+          id?: string
+          internal?: NonNullable<Json>
+          options?: NonNullable<Json>
+          public_token?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          chosen_option?: string | null
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          customer_notes?: string | null
+          deposit?: number | null
+          equipment?: NonNullable<Json>
+          estimate_number?: string | null
+          header?: NonNullable<Json>
+          id?: string
+          internal?: NonNullable<Json>
+          options?: NonNullable<Json>
+          public_token?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_estimates_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_estimates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_estimates_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_terms: {
         Row: {
           applies_to: string
@@ -6414,6 +6512,89 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sourcing_requests: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          line_id: string | null
+          part: NonNullable<Json>
+          requester: NonNullable<Json>
+          responded_at: string | null
+          response: Json | null
+          sent_at: string | null
+          sent_via: string | null
+          service_estimate_id: string | null
+          status: string
+          ticket: NonNullable<Json>
+          token: string
+          vendor_id: string | null
+          vendor_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          line_id?: string | null
+          part?: NonNullable<Json>
+          requester?: NonNullable<Json>
+          responded_at?: string | null
+          response?: Json | null
+          sent_at?: string | null
+          sent_via?: string | null
+          service_estimate_id?: string | null
+          status?: string
+          ticket?: NonNullable<Json>
+          token?: string
+          vendor_id?: string | null
+          vendor_name: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          line_id?: string | null
+          part?: NonNullable<Json>
+          requester?: NonNullable<Json>
+          responded_at?: string | null
+          response?: Json | null
+          sent_at?: string | null
+          sent_via?: string | null
+          service_estimate_id?: string | null
+          status?: string
+          ticket?: NonNullable<Json>
+          token?: string
+          vendor_id?: string | null
+          vendor_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sourcing_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sourcing_requests_service_estimate_id_fkey"
+            columns: ["service_estimate_id"]
+            isOneToOne: false
+            referencedRelation: "service_estimates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sourcing_requests_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
         ]
@@ -6870,6 +7051,57 @@ export type Database = {
           },
         ]
       }
+      vendor_locations: {
+        Row: {
+          city: string | null
+          created_at: string
+          email: string | null
+          id: string
+          manager: string | null
+          name: string
+          phone: string | null
+          sort_order: number
+          state: string | null
+          vendor_id: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          manager?: string | null
+          name: string
+          phone?: string | null
+          sort_order?: number
+          state?: string | null
+          vendor_id: string
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          manager?: string | null
+          name?: string
+          phone?: string | null
+          sort_order?: number
+          state?: string | null
+          vendor_id?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_locations_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vendors: {
         Row: {
           created_at: string
@@ -7132,6 +7364,7 @@ export type Database = {
           state: string
         }[]
       }
+      get_service_estimate: { Args: { _token: string }; Returns: Json }
       get_task_quote: {
         Args: { _token: string }
         Returns: {

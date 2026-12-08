@@ -119,6 +119,8 @@ import ScreenPopsSMS from "@/components/admin/screenpops/ScreenPopsSMS";
 import InstallationsAdd from "@/components/admin/installations/InstallationsAdd";
 import InstallationsList from "@/components/admin/installations/InstallationsList";
 import InstallationAgreementForm from "@/components/admin/installations/InstallationAgreementForm";
+import ServiceEstimateForm from "@/components/admin/service/ServiceEstimateForm";
+import ServiceEstimatesList from "@/components/admin/service/ServiceEstimatesList";
 import InstallationAgreementsList from "@/components/admin/installations/InstallationAgreementsList";
 import InventoryAdd from "@/components/admin/inventory/InventoryAdd";
 import InventoryList from "@/components/admin/inventory/InventoryList";
@@ -344,6 +346,8 @@ const Admin = () => {
               <Route path="/installations/list" element={<InstallationsList />} />
               <Route path="/installations/agreements/new" element={<InstallationAgreementForm />} />
               <Route path="/installations/agreements" element={<InstallationAgreementsList />} />
+              <Route path="/service-estimates/new" element={<ServiceEstimateForm />} />
+              <Route path="/service-estimates" element={<ServiceEstimatesList />} />
               <Route path="/inventory/add" element={<InventoryAdd />} />
               <Route path="/inventory/receiving" element={<InventoryList mode="receiving" />} />
               <Route path="/inventory/history" element={<InventoryList mode="history" />} />

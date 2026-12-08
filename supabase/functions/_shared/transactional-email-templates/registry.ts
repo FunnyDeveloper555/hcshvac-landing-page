@@ -27,10 +27,14 @@ import { template as bookingSubmissionAlert } from './booking-submission-alert.t
 import { template as chatUnrepliedAlert } from './chat-unreplied-alert.tsx'
 import { template as customerEstimate } from './customer-estimate.tsx'
 import { template as installationAgreement } from './installation-agreement.tsx'
+import { template as sourcingPaRequest } from './sourcing-pa-request.tsx'
+import { template as serviceRepairEstimate } from './service-repair-estimate.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'customer-estimate': customerEstimate,
   'installation-agreement': installationAgreement,
+  'sourcing-pa-request': sourcingPaRequest,
+  'service-repair-estimate': serviceRepairEstimate,
   'application-received': applicationReceived,
   'interview-invite': interviewInvite,
   'next-steps-required': nextStepsRequired,

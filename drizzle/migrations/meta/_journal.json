@@ -379,6 +379,13 @@
       "when": 1796318328673,
       "tag": "0053_installation_agreements",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796699455485,
+      "tag": "0054_service_estimates_sourcing_portal",
+      "breakpoints": true
     }
   ]
 }

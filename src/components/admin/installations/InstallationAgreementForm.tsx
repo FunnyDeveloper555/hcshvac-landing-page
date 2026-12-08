@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,9 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Copy, ExternalLink, Loader2, Plus, Printer, Save, Send, X } from "lucide-react";
 import { timeSlotsWith } from "@/lib/timeSlots";
 import {
-  DEFAULT_NEEDS, IDENTIFIES_AS, InstallationAgreement, agreementAppointment, customerSnapshot, emptyAgreement,
-  formatLongDate, manufacturersFromEstimate, scopeFromEstimate, sendBlockers,
+  DEFAULT_FIRST_YEAR, DEFAULT_NEEDS, DEFAULT_WE_WILL, IDENTIFIES_AS, InstallationAgreement, agreementAppointment, customerSnapshot, emptyAgreement,
+  formatLongDate, formatStamp, manufacturersFromEstimate, scopeFromEstimate, sendBlockers,
 } from "@/lib/installationAgreement";
+import { customerForAppointment } from "@/lib/appointmentCustomer";
 
 const DEFAULT_CLOSING = "Thank you for choosing us. Please review and sign this agreement so we can confirm your installation date.";
 const STATUS_LABEL: Record<string, string> = { draft: "Draft", sent: "Sent — waiting for signature", signed: "Signed" };
@@ -27,6 +28,8 @@ export default function InstallationAgreementForm() {
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const editId = params.get("edit");
+  const appointmentId = params.get("appointment");
+  const started = useRef(false);
   const [a, setA] = useState<InstallationAgreement>({ ...emptyAgreement(), closing_statement: DEFAULT_CLOSING });
   const [custQ, setCustQ] = useState("");
   const [brandQ, setBrandQ] = useState("");
@@ -58,7 +61,13 @@ export default function InstallationAgreementForm() {
     },
   });
   useEffect(() => {
-    if (loaded) setA({ ...emptyAgreement(), ...loaded, installers: loaded.installers || [], needs: loaded.needs || [], manufacturers: loaded.manufacturers || [] });
+    if (!loaded) return;
+    // Drafts saved before these lists existed start with every commitment ticked.
+    const legacy = loaded.status === "draft" && !(loaded.we_will || []).length && !(loaded.first_year || []).length;
+    setA({
+      ...emptyAgreement(), ...loaded, installers: loaded.installers || [], needs: loaded.needs || [], manufacturers: loaded.manufacturers || [],
+      we_will: legacy ? [...DEFAULT_WE_WILL] : loaded.we_will || [], first_year: legacy ? [...DEFAULT_FIRST_YEAR] : loaded.first_year || [],
+    });
   }, [loaded]);
 
   useEffect(() => {
@@ -120,26 +129,26 @@ export default function InstallationAgreementForm() {
   const allNeeds = useMemo(() => [...DEFAULT_NEEDS, ...a.needs.filter((n) => !DEFAULT_NEEDS.includes(n))], [a.needs]);
   const company: any = companies.find((c: any) => c.id === a.company_id);
 
-  const persist = async (): Promise<any> => {
+  const persist = async (src: InstallationAgreement = a): Promise<any> => {
     const row = {
-      company_id: a.company_id || null, customer_id: a.customer_id || null, estimate_id: a.estimate_id || null,
-      estimate_number: a.estimate_number?.trim() || null, service_call_number: a.service_call_number?.trim() || null,
-      customer_name: a.customer_name.trim(), customer_phone: a.customer_phone || null, customer_email: a.customer_email?.trim() || null,
-      customer_street: a.customer_street || null, customer_city_state_zip: a.customer_city_state_zip || null,
-      identifies_as: a.identifies_as || null, start_date: a.start_date || null, start_time: a.start_time || null,
-      expected_completion_date: a.expected_completion_date || null, multiple_suppliers: a.multiple_suppliers,
-      installers: a.installers, needs: a.needs, manufacturers: a.manufacturers,
-      scope: a.scope || null, terms: a.terms || null, closing_statement: a.closing_statement || null, rep_name: a.rep_name || null,
+      company_id: src.company_id || null, customer_id: src.customer_id || null, estimate_id: src.estimate_id || null,
+      estimate_number: src.estimate_number?.trim() || null, service_call_number: src.service_call_number?.trim() || null,
+      customer_name: src.customer_name.trim(), customer_phone: src.customer_phone || null, customer_email: src.customer_email?.trim() || null,
+      customer_street: src.customer_street || null, customer_city_state_zip: src.customer_city_state_zip || null,
+      identifies_as: src.identifies_as || null, start_date: src.start_date || null, start_time: src.start_time || null,
+      expected_completion_date: src.expected_completion_date || null, multiple_suppliers: src.multiple_suppliers,
+      installers: src.installers, needs: src.needs, we_will: src.we_will, first_year: src.first_year, manufacturers: src.manufacturers,
+      scope: src.scope || null, terms: src.terms || null, closing_statement: src.closing_statement || null, rep_name: src.rep_name || null,
     };
     let res;
-    if (a.id) res = await supabase.from("installation_agreements" as any).update(row).eq("id", a.id).select().single();
+    if (src.id) res = await supabase.from("installation_agreements" as any).update(row).eq("id", src.id).select().single();
     else {
       const { data: u } = await supabase.auth.getUser();
       res = await supabase.from("installation_agreements" as any).insert({ ...row, created_by: u.user?.id || null }).select().single();
     }
     if (res.error) throw res.error;
     // Remember warranty links on the brand so the next agreement pre-fills them (admins only; ignored otherwise).
-    await Promise.all(a.manufacturers.filter((m) => m.warranty_url && m.warranty_url !== brandUrl(m.name)).map((m) => {
+    await Promise.all(src.manufacturers.filter((m) => m.warranty_url && m.warranty_url !== brandUrl(m.name)).map((m) => {
       const b: any = brands.find((x: any) => x.name.toLowerCase() === m.name.toLowerCase());
       return b ? supabase.from("brands").update({ warranty_registration_url: m.warranty_url } as any).eq("id", b.id) : null;
     }));
@@ -151,12 +160,32 @@ export default function InstallationAgreementForm() {
     return saved;
   };
 
+  // Opened from an appointment: fill in the customer and create the draft so the Bid number exists right away.
+  useEffect(() => {
+    if (editId || !appointmentId || started.current) return;
+    started.current = true;
+    (async () => {
+      const { data: appt } = await supabase.from("appointments").select("*").eq("id", appointmentId).maybeSingle();
+      if (!appt) return toast({ title: "That appointment could not be found", variant: "destructive" });
+      const cust = await customerForAppointment(appt);
+      const snap = cust ? customerSnapshot(cust) : { customer_id: null, customer_name: "", customer_phone: null, customer_email: null, customer_street: null, customer_city_state_zip: null };
+      const next: InstallationAgreement = {
+        ...a, ...snap, company_id: appt.company_id || cust?.company_id || null,
+        customer_name: appt.customer_name || snap.customer_name, customer_phone: appt.customer_phone || snap.customer_phone,
+        customer_email: appt.customer_email || snap.customer_email, customer_street: snap.customer_street || appt.customer_address || null,
+        service_call_number: (appt as any).appointment_number || null,
+      };
+      setA(next);
+      try { await persist(next); } catch (e: any) { toast({ title: "Could not create the draft", description: e.message, variant: "destructive" }); }
+    })();
+  }, [appointmentId, editId]);
+
   const save = useMutation({
     mutationFn: async () => {
       if (!a.customer_name.trim()) throw new Error("Select the customer first");
-      return persist();
+      return persist(a);
     },
-    onSuccess: (s) => toast({ title: "Agreement saved", description: s.agreement_number }),
+    onSuccess: (s) => toast({ title: "Agreement saved", description: `${s.agreement_number} · ${formatStamp(s.updated_at)}` }),
     onError: (e: any) => toast({ title: "Could not save", description: e.message, variant: "destructive" }),
   });
 
@@ -223,9 +252,15 @@ export default function InstallationAgreementForm() {
         <div>
           <h1 className="text-2xl font-bold">New Installation Agreement</h1>
           <p className="text-sm text-muted-foreground">The contract agreement before we start the work and accept the deposit.</p>
+          <p className="text-xs font-medium text-muted-foreground">
+            {a.created_at
+              ? `Created ${formatStamp(a.created_at)} · Last saved ${formatStamp(a.updated_at || a.created_at)}${a.sent_at ? ` · Sent ${formatStamp(a.sent_at)}` : ""}${a.signed_at ? ` · Signed ${formatStamp(a.signed_at)}` : ""}`
+              : "Not saved yet — the Bid ID # and the date and time stamp are added on the first save."}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {a.agreement_number && <Badge variant="outline">Agreement ID # {a.agreement_number}</Badge>}
+          {a.bid_number && <Badge variant="outline">Bid ID # {a.bid_number}</Badge>}
           <Badge variant={signed ? "default" : "secondary"}>{STATUS_LABEL[a.status || "draft"]}</Badge>
           <Button variant="outline" size="sm" asChild><Link to="/admin/installations/agreements">All agreements</Link></Button>
         </div>
@@ -277,10 +312,11 @@ export default function InstallationAgreementForm() {
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="agr-est">Bid/Estimate ID #</Label>
+                <Label htmlFor="agr-est">Estimate ID # (optional — link a saved estimate)</Label>
                 <Input id="agr-est" list="agr-est-list" value={a.estimate_number || ""} maxLength={60} onChange={(e) => pickEstimate(e.target.value)} placeholder={estimates.length ? "Pick this customer's estimate or type a number" : "Type the estimate number"} />
                 <datalist id="agr-est-list">{estimates.map((e: any) => <option key={e.id} value={e.estimate_number} />)}</datalist>
                 {a.estimate_id && <p className="text-xs text-muted-foreground">Linked to the saved estimate — its manufacturers and items were added below.</p>}
+                <p className="text-xs text-muted-foreground">Bid ID # {a.bid_number || "is generated on the first save"} — this agreement is the bid.</p>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="agr-svc">Service Call ID # (original reason for visit)</Label>
@@ -389,6 +425,22 @@ export default function InstallationAgreementForm() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          {([["we_will", "We Will", DEFAULT_WE_WILL], ["first_year", "First Year", DEFAULT_FIRST_YEAR]] as const).map(([key, title, items]) => (
+            <Card key={key}>
+              <CardHeader className="pb-2"><CardTitle className="text-base">{title}</CardTitle></CardHeader>
+              <CardContent className="space-y-2">
+                {[...items, ...a[key].filter((x) => !items.includes(x))].map((n) => (
+                  <label key={n} className="flex items-center gap-2 text-sm">
+                    <Checkbox checked={a[key].includes(n)} onCheckedChange={(v) => set({ [key]: v === true ? [...a[key], n] : a[key].filter((x) => x !== n) })} />
+                    {n}
+                  </label>
+                ))}
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
         <Card>

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { InstallationAgreement, agreementTheme, formatLongDate } from "@/lib/installationAgreement";
+import { InstallationAgreement, agreementTheme, formatLongDate, formatStamp } from "@/lib/installationAgreement";
 
 export interface AgreementCompany {
   name?: string | null; slug?: string | null; logo_url?: string | null; phone?: string | null;
@@ -46,9 +46,11 @@ export default function AgreementDocument({ agreement: a, company }: { agreement
           <span style={{ display: "inline-block", padding: "3px 8px", fontSize: 12, fontWeight: 700, borderRadius: 5, background: theme.accent, color: "#fff" }}>New Installation Agreement</span>
           <div style={{ marginTop: 12 }}>
             Agreement ID # {a.agreement_number || "—"}<br />
-            {a.estimate_number && <>Bid/Estimate ID # {a.estimate_number}<br /></>}
+            {a.bid_number && <>Bid ID # {a.bid_number}<br /></>}
+            {a.estimate_number && <>Estimate ID # {a.estimate_number}<br /></>}
             {a.service_call_number && <>Service Call ID # {a.service_call_number}<br /></>}
-            Date {docDate}
+            Date {docDate}<br />
+            {a.sent_at ? `Sent ${formatStamp(a.sent_at)}` : `Saved ${formatStamp(a.updated_at || a.created_at || new Date().toISOString())}`}
           </div>
         </div>
       </div>
@@ -103,6 +105,17 @@ export default function AgreementDocument({ agreement: a, company }: { agreement
         </div>
       </>)}
 
+      {([["We will", a.we_will], ["Included in your first year", a.first_year]] as const).map(([title, items]) => (items || []).length > 0 && (
+        <div key={title} style={{ breakInside: "avoid" }}>
+          <h5 style={h5}>{title}</h5>
+          <div style={{ ...card, height: "auto" }}>
+            <div style={{ ...cardBody, display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 16 }}>
+              {items.map((n) => <Box key={n}>{n}</Box>)}
+            </div>
+          </div>
+        </div>
+      ))}
+
       {a.manufacturers.length > 0 && (<>
         <h5 style={h5}>Equipment manufacturers &amp; warranty registration</h5>
         <div style={{ ...card, height: "auto" }}>
@@ -138,8 +151,8 @@ export default function AgreementDocument({ agreement: a, company }: { agreement
             <div style={{ fontSize: 13, color: muted }}>{s.who}</div>
           </div>
           <div>
-            <div style={{ borderBottom: "2px solid #000", height: 42, display: "flex", alignItems: "flex-end", paddingBottom: 2 }}>{s.date ? new Date(s.date).toLocaleDateString("en-US") : ""}</div>
-            <div style={{ fontSize: 13, color: muted }}>Date</div>
+            <div style={{ borderBottom: "2px solid #000", height: 42, display: "flex", alignItems: "flex-end", paddingBottom: 2 }}>{formatStamp(s.date)}</div>
+            <div style={{ fontSize: 13, color: muted }}>Date and time</div>
           </div>
         </div>
       ))}

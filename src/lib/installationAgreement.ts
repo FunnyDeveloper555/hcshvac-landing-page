@@ -12,6 +12,8 @@ export interface InstallationAgreement {
   customer_id?: string | null;
   estimate_id?: string | null;
   estimate_number?: string | null;
+  /** Generated when the agreement is created: this agreement is the bid. */
+  bid_number?: string | null;
   service_call_number?: string | null;
   appointment_id?: string | null;
   customer_name: string;
@@ -26,6 +28,8 @@ export interface InstallationAgreement {
   multiple_suppliers: boolean;
   installers: AgreementPerson[];
   needs: string[];
+  we_will: string[];
+  first_year: string[];
   manufacturers: AgreementManufacturer[];
   scope?: string | null;
   terms?: string | null;
@@ -37,6 +41,7 @@ export interface InstallationAgreement {
   signed_at?: string | null;
   signed_name?: string | null;
   created_at?: string;
+  updated_at?: string;
 }
 
 export const IDENTIFIES_AS = [
@@ -57,10 +62,38 @@ export const DEFAULT_NEEDS = [
   "Old equipment hauled away",
 ];
 
+/** What the company commits to on every installation; ticked by default, staff can untick. */
+export const DEFAULT_WE_WILL = [
+  "Haul Away All Existing Equipment",
+  "Assist you in registering your New Equipment with the Manufacturer",
+  "Walk through each item and provide you with a full functionality introduction",
+  "Gas Leak Check each connection",
+  "Carbon Monoxide Check each section",
+  "Seal all Internal to External Openings",
+];
+
+/** First-year follow-up included with the installation; ticked by default, staff can untick. */
+export const DEFAULT_FIRST_YEAR = [
+  "No Charge First Revisit Maintenance Service",
+  "Recheck all Gas Connections",
+  "Recheck all Carbon Monoxide Exhaust Connections",
+  "Re-Inspect All Internal to External Openings made",
+  "Reinspect the AC Pad for Level",
+  "Recheck all Refrigerant Levels and Top off if needed",
+  "Reinspect all Weld Connections made in the field application",
+  "Inspect and report on the Comfort Accessories Needs and Current Conditions",
+  "Check Amp Draw on all Motors &/or Pumps",
+];
+
+/** Date and time stamp shown on the form and printed on the agreement. */
+export const formatStamp = (d?: string | null) =>
+  d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "";
+
 export const INSTALL_VISIT_TYPE = "New Installation";
 
 export const emptyAgreement = (): InstallationAgreement => ({
   customer_name: "", multiple_suppliers: false, installers: [], needs: [], manufacturers: [],
+  we_will: [...DEFAULT_WE_WILL], first_year: [...DEFAULT_FIRST_YEAR],
   identifies_as: IDENTIFIES_AS[0], status: "draft",
 });
 
@@ -138,6 +171,7 @@ export function sendBlockers(a: InstallationAgreement): string[] {
 export function agreementAppointment(a: InstallationAgreement) {
   const notes = [
     `New Installation Agreement ${a.agreement_number || ""}`.trim(),
+    a.bid_number ? `Bid ${a.bid_number}` : "",
     a.estimate_number ? `Estimate ${a.estimate_number}` : "",
     a.service_call_number ? `Service call ${a.service_call_number}` : "",
     a.expected_completion_date ? `Expected completion ${a.expected_completion_date}` : "",

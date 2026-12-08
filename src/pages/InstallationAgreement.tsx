@@ -48,7 +48,7 @@ export default function InstallationAgreement() {
     </div>
   );
 
-  const agreement = { ...data, installers: data.installers || [], needs: data.needs || [], manufacturers: data.manufacturers || [] };
+  const agreement = { ...data, installers: data.installers || [], needs: data.needs || [], we_will: data.we_will || [], first_year: data.first_year || [], manufacturers: data.manufacturers || [] };
   const printOnly = params.get("print") === "1";
 
   return (

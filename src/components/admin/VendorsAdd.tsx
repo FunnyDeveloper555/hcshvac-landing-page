@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import VendorLocations from "./VendorLocations";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -566,6 +567,7 @@ const VendorsAdd = () => {
           </div>
         </form>
       </Form>
+      {isEditing && editId && <VendorLocations vendorId={editId} />}
     </div>
   );
 };

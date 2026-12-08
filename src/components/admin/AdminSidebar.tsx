@@ -93,6 +93,7 @@ const staticMenuItems: MenuItem[] = [
       { title: "Closed", url: "/admin/appointments/closed", icon: FolderClosed },
       { title: "Tickets", url: "/admin/tickets/list", icon: List },
       { title: "Tasks", url: "/admin/tasks/list", icon: List },
+      { title: "Service Repair Estimates", url: "/admin/service-estimates", icon: List },
       { title: "Tickets & Tasks Board", url: "/admin/work-items/board", icon: ClipboardList },
       { title: "Calendar", url: "/admin/appointments/calendar", icon: Calendar },
       { title: "Diagnostic Fees", url: "/admin/diagnostic-fees", icon: Stethoscope },
