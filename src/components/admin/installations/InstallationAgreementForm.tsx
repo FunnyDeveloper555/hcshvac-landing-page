@@ -31,7 +31,6 @@ export default function InstallationAgreementForm() {
   const appointmentId = params.get("appointment");
   const started = useRef(false);
   const [a, setA] = useState<InstallationAgreement>({ ...emptyAgreement(), closing_statement: DEFAULT_CLOSING });
-  const [custQ, setCustQ] = useState("");
   const [brandQ, setBrandQ] = useState("");
   const [newNeed, setNewNeed] = useState("");
   const set = (patch: Partial<InstallationAgreement>) => setA((p) => ({ ...p, ...patch }));
@@ -79,18 +78,6 @@ export default function InstallationAgreementForm() {
       if (n) setA((p) => (p.rep_name ? p : { ...p, rep_name: n }));
     });
   }, [editId]);
-
-  const term = custQ.trim().replace(/[%,()]/g, "");
-  const { data: custRes = [] } = useQuery({
-    queryKey: ["agreement-customer-search", term, a.company_id],
-    enabled: term.length >= 2,
-    queryFn: async () => {
-      let q = supabase.from("customer_registrations").select("*")
-        .or(`bill_to_first_name.ilike.%${term}%,bill_to_last_name.ilike.%${term}%,ship_to_last_name.ilike.%${term}%,account_number.ilike.%${term}%,phone.ilike.%${term}%,bill_to_business_name.ilike.%${term}%`).limit(8);
-      if (a.company_id) q = q.eq("company_id", a.company_id);
-      return (await q).data || [];
-    },
-  });
 
   const { data: estimates = [] } = useQuery({
     queryKey: ["agreement-estimates", a.customer_id],
@@ -283,24 +270,6 @@ export default function InstallationAgreementForm() {
                   <SelectTrigger aria-label="Company"><SelectValue placeholder="Choose the company" /></SelectTrigger>
                   <SelectContent>{companies.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
                 </Select>
-              </div>
-              <div className="relative space-y-1">
-                <Label htmlFor="agr-cust-search">Select customer</Label>
-                <Input id="agr-cust-search" value={custQ} onChange={(e) => setCustQ(e.target.value)} placeholder="Search by name, phone or account #" autoComplete="off" />
-                {custRes.length > 0 && (
-                  <div className="absolute z-20 mt-1 w-full rounded-md border bg-popover shadow">
-                    {custRes.map((c: any) => {
-                      const s = customerSnapshot(c);
-                      return (
-                        <button key={c.id} type="button" className="block w-full px-3 py-1.5 text-left text-sm hover:bg-muted"
-                          onClick={() => { set({ ...s, company_id: a.company_id || c.company_id || null, estimate_id: null }); setCustQ(""); }}>
-                          <span className="font-medium">{s.customer_name || "(no name)"}</span>
-                          <span className="text-muted-foreground"> · {[c.account_number, s.customer_phone, s.customer_street].filter(Boolean).join(" · ")}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-3">
