@@ -33,7 +33,13 @@ export default function InstallationAgreementForm() {
   const [a, setA] = useState<InstallationAgreement>({ ...emptyAgreement(), closing_statement: DEFAULT_CLOSING });
   const [brandQ, setBrandQ] = useState("");
   const [newNeed, setNewNeed] = useState("");
+  const [newCommitments, setNewCommitments] = useState({ we_will: "", first_year: "" });
   const set = (patch: Partial<InstallationAgreement>) => setA((p) => ({ ...p, ...patch }));
+  const addCommitment = (key: "we_will" | "first_year") => {
+    const option = newCommitments[key].trim();
+    if (option) setA((p) => p[key].includes(option) ? p : { ...p, [key]: [...p[key], option] });
+    setNewCommitments((p) => ({ ...p, [key]: "" }));
+  };
   const signed = a.status === "signed";
 
   const { data: companies = [] } = useQuery({
@@ -407,6 +413,15 @@ export default function InstallationAgreementForm() {
                     {n}
                   </label>
                 ))}
+                <div className="flex gap-2 pt-1">
+                  <Input value={newCommitments[key]} maxLength={120}
+                    onChange={(e) => setNewCommitments((p) => ({ ...p, [key]: e.target.value }))}
+                    placeholder="Add another option" aria-label={`Add another ${title} option`}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCommitment(key); } }} />
+                  <Button type="button" variant="outline" size="sm" aria-label={`Add ${title} option`} onClick={() => addCommitment(key)}>
+                    <Plus className="mr-1 h-4 w-4" />Add
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
