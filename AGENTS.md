@@ -42,4 +42,4 @@
 - The printable Estimate Form (/estimate-form/:id, staff-only via product_estimates RLS) renders EstimateDocument from estimateDocModel() in src/lib/estimateDocument.ts, which reads only the shared PUBLIC_SPECS whitelist so costs/vendors never print; deposit defaults to half the total unless staff type one.
 - Field documents start from StartAppointmentMenu; `?appointment=` forms prefill and save a draft at once.
 - service_estimates: `options` is customer-safe, `internal` holds costs; rules in src/lib/serviceEstimate.ts. Vendor P&A goes only through tokened sourcing-pa-send/-respond.
-- Parts Filter lists live in estimate_part_options (usePartsMatrix); service_estimates.kind picks list, number and titles on the shared form.
+- Parts Filter lists: estimate_part_options (usePartsMatrix); service_estimates.kind picks list, number, titles.
