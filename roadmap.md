@@ -54,5 +54,5 @@
 - [ ] Repair parts are not in the Products list yet (waits on the client's parts data), so the Parts Filter finds no catalog matches.
 
 # Installation agreement warranty additions
-- [ ] Add editable warranty guidelines and separate cancellation/electronic-parts sections to saved agreements and customer documents.
-- [ ] Verify agreement save, reload and print preview without changing existing customer records.
+- [x] Add editable warranty guidelines and separate cancellation/electronic-parts sections to saved agreements and customer documents.
+- [x] Verify agreement save, reload and print preview without changing existing customer records.
