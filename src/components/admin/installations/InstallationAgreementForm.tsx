@@ -15,7 +15,7 @@ import { Copy, ExternalLink, Loader2, Plus, Printer, Save, Send, X } from "lucid
 import { timeSlotsWith } from "@/lib/timeSlots";
 import {
   DEFAULT_FIRST_YEAR, DEFAULT_NEEDS, DEFAULT_WE_WILL, IDENTIFIES_AS, InstallationAgreement, agreementAppointment, customerSnapshot, emptyAgreement,
-  formatLongDate, formatStamp, manufacturersFromEstimate, scopeFromEstimate, sendBlockers,
+  agreementGuidelines, agreementThankYou, formatLongDate, formatStamp, manufacturersFromEstimate, scopeFromEstimate, sendBlockers,
 } from "@/lib/installationAgreement";
 import { customerForAppointment } from "@/lib/appointmentCustomer";
 
@@ -72,6 +72,7 @@ export default function InstallationAgreementForm() {
     setA({
       ...emptyAgreement(), ...loaded, installers: loaded.installers || [], needs: loaded.needs || [], manufacturers: loaded.manufacturers || [],
       we_will: legacy ? [...DEFAULT_WE_WILL] : loaded.we_will || [], first_year: legacy ? [...DEFAULT_FIRST_YEAR] : loaded.first_year || [],
+      guidelines: agreementGuidelines(loaded),
     });
   }, [loaded]);
 
@@ -132,6 +133,7 @@ export default function InstallationAgreementForm() {
       expected_completion_date: src.expected_completion_date || null, multiple_suppliers: src.multiple_suppliers,
       installers: src.installers, needs: src.needs, we_will: src.we_will, first_year: src.first_year, manufacturers: src.manufacturers,
       scope: src.scope || null, terms: src.terms || null, closing_statement: src.closing_statement || null, rep_name: src.rep_name || null,
+      guidelines: src.guidelines || null,
     };
     let res;
     if (src.id) res = await supabase.from("installation_agreements" as any).update(row).eq("id", src.id).select().single();
@@ -426,6 +428,29 @@ export default function InstallationAgreementForm() {
             </Card>
           ))}
         </div>
+
+        {a.guidelines && <>
+          <p className="text-sm font-medium">{agreementThankYou(company?.name)}</p>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base">Please review your installation Warranty Guidelines.</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              {([["coverage", "1. Parts and labor warranty"], ["maintenance", "2. Annual Cleaning and Inspection"], ["exclusions", "3. Warranty is Voided"]] as const).map(([key, title]) => (
+                <div key={key} className="space-y-1">
+                  <Label htmlFor={`agr-${key}`}>{title}</Label>
+                  <Textarea id={`agr-${key}`} rows={3} maxLength={4000} value={a.guidelines?.[key] || ""}
+                    onChange={(e) => set({ guidelines: { ...a.guidelines, [key]: e.target.value } as NonNullable<InstallationAgreement["guidelines"]> })} />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          {([["cancellation", "4. Service/Installation Agreement"], ["electronic_parts", "5. Electronic Parts"]] as const).map(([key, title]) => (
+            <Card key={key}>
+              <CardHeader className="pb-2"><CardTitle className="text-base"><Label htmlFor={`agr-${key}`}>{title}</Label></CardTitle></CardHeader>
+              <CardContent><Textarea id={`agr-${key}`} rows={3} maxLength={4000} value={a.guidelines?.[key] || ""}
+                onChange={(e) => set({ guidelines: { ...a.guidelines, [key]: e.target.value } as NonNullable<InstallationAgreement["guidelines"]> })} /></CardContent>
+            </Card>
+          ))}
+        </>}
 
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-base">Scope, terms and closing statements</CardTitle></CardHeader>

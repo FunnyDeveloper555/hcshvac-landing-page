@@ -4117,6 +4117,7 @@ export type Database = {
           estimate_number: string | null
           expected_completion_date: string | null
           first_year: NonNullable<Json>
+          guidelines: Json | null
           id: string
           identifies_as: string | null
           installers: NonNullable<Json>
@@ -4156,6 +4157,7 @@ export type Database = {
           estimate_number?: string | null
           expected_completion_date?: string | null
           first_year?: NonNullable<Json>
+          guidelines?: Json | null
           id?: string
           identifies_as?: string | null
           installers?: NonNullable<Json>
@@ -4194,6 +4196,7 @@ export type Database = {
           estimate_number?: string | null
           expected_completion_date?: string | null
           first_year?: NonNullable<Json>
+          guidelines?: Json | null
           id?: string
           identifies_as?: string | null
           installers?: NonNullable<Json>

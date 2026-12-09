@@ -5,6 +5,21 @@
 export interface AgreementPerson { id: string; name: string; email?: string | null; phone?: string | null }
 export interface AgreementManufacturer { name: string; warranty_url?: string | null }
 
+export const DEFAULT_GUIDELINES = {
+  coverage: "All new Furnace, Air Conditioner and Coil installations are accompanied by a 10 Year parts and 10 Year Labor warranty, conditional to the following terms.",
+  maintenance: "Warranties: Requires annual “Cleaning and Inspection”. Records of the performed service must be kept during the warranty duration.",
+  exclusions: "Warranty is Voided: Water or Flood Damage, Fire non-related to the equipment, Negligence/Neglect, Misuse, Direct or Non Direct Physical Damage, or Power Surge Non-Related to the equipment, Removal or Physical Changes made to the equipment by any other company or person.",
+  cancellation: "Equipment is custom to each location serviced. Equipment is ordered immediately at time of contract signing. Cancellation of an installation requires a return of the equipment ordered back to the supplier location. There is a 20% restocking fee applied from the supplier on all equipment returned, plus delivery charges (generally $75.00) applied. This fee is assessed to the amount of this contract.",
+  electronic_parts: "Electronic parts cannot be returned. Electronic parts can only be exchanged. Any electronic parts agreed upon for order are now property of the above named contract.",
+};
+export type AgreementGuidelines = typeof DEFAULT_GUIDELINES;
+export function agreementGuidelines(a: Pick<InstallationAgreement, "status" | "guidelines">): AgreementGuidelines | null {
+  if (!a.guidelines && a.status === "signed") return null;
+  return { ...DEFAULT_GUIDELINES, ...a.guidelines };
+}
+export const agreementThankYou = (name?: string | null) =>
+  `Thank you for Choosing ${/best comfort/i.test(name || "") ? "Best Comfort Heating and Cooling" : name || "our company"}, a service company of “Home Comfort Suppliers”.`;
+
 export interface InstallationAgreement {
   id?: string;
   agreement_number?: string | null;
@@ -34,6 +49,7 @@ export interface InstallationAgreement {
   scope?: string | null;
   terms?: string | null;
   closing_statement?: string | null;
+  guidelines?: AgreementGuidelines | null;
   rep_name?: string | null;
   status?: "draft" | "sent" | "signed";
   public_token?: string;
@@ -94,6 +110,7 @@ export const INSTALL_VISIT_TYPE = "New Installation";
 export const emptyAgreement = (): InstallationAgreement => ({
   customer_name: "", multiple_suppliers: false, installers: [], needs: [], manufacturers: [],
   we_will: [...DEFAULT_WE_WILL], first_year: [...DEFAULT_FIRST_YEAR],
+  guidelines: { ...DEFAULT_GUIDELINES },
   identifies_as: IDENTIFIES_AS[0], status: "draft",
 });
 

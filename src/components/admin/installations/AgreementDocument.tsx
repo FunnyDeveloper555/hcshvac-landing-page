@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { InstallationAgreement, agreementTheme, formatLongDate, formatStamp } from "@/lib/installationAgreement";
+import { InstallationAgreement, agreementThankYou, agreementTheme, formatLongDate, formatStamp } from "@/lib/installationAgreement";
 
 export interface AgreementCompany {
   name?: string | null; slug?: string | null; logo_url?: string | null; phone?: string | null;
@@ -129,6 +129,21 @@ export default function AgreementDocument({ agreement: a, company }: { agreement
           </div>
         </div>
       </>)}
+
+      {a.guidelines && <>
+        <p className="mt-4 text-sm font-medium">{agreementThankYou(company?.name)}</p>
+        <h5 style={h5}>Please review your installation Warranty Guidelines.</h5>
+        <div className="rounded border border-border p-3 text-sm whitespace-pre-line">
+          {([a.guidelines.coverage, a.guidelines.maintenance, a.guidelines.exclusions]).map((text, i) => (
+            <p key={i} className="mb-2 last:mb-0">{i + 1}. {text}</p>
+          ))}
+        </div>
+        {([["4. Service/Installation Agreement", a.guidelines.cancellation], ["5. Electronic Parts", a.guidelines.electronic_parts]] as const).map(([title, text]) => (
+          <div key={title} className="mt-4 rounded border border-border p-3 text-sm whitespace-pre-line" style={{ breakInside: "avoid" }}>
+            <h5 className="mb-2 font-semibold">{title}</h5><p>{text}</p>
+          </div>
+        ))}
+      </>}
 
       {a.terms && (<>
         <h5 style={h5}>Terms</h5>

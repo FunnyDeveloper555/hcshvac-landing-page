@@ -52,3 +52,7 @@
 - [x] Phase 4: Agreement We Will / First Year lists, automatic Bid number, date and time stamps, opening from an appointment.
 - [ ] Build the nine remaining field documents in the menu (waits on the user choosing which comes next).
 - [ ] Repair parts are not in the Products list yet (waits on the client's parts data), so the Parts Filter finds no catalog matches.
+
+# Installation agreement warranty additions
+- [ ] Add editable warranty guidelines and separate cancellation/electronic-parts sections to saved agreements and customer documents.
+- [ ] Verify agreement save, reload and print preview without changing existing customer records.
