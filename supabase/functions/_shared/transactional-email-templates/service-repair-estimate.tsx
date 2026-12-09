@@ -4,6 +4,7 @@ import type { TemplateEntry } from './registry.ts'
 
 interface Opt { title: string; items: string[]; total: string }
 interface Props {
+  kind?: string
   customerName?: string; companyName?: string; companyPhone?: string; estimateNumber?: string
   ticketNumber?: string; providedBy?: string; options?: Opt[]; deposit?: string; link?: string
 }
@@ -14,17 +15,18 @@ const small = { fontSize: '13px', color: '#4b5563', margin: '2px 0' }
 const ServiceRepairEstimate = (p: Props) => {
   const company = p.companyName || 'Home Comfort Suppliers Inc.'
   const options = p.options || []
+  const install = p.kind === 'installation'
   return (
     <Html lang="en" dir="ltr">
       <Head />
-      <Preview>Your service repair estimate from {company}</Preview>
+      <Preview>Your {install ? 'installation' : 'service repair'} estimate from {company}</Preview>
       <Body style={{ backgroundColor: '#ffffff', fontFamily: 'Arial, Helvetica, sans-serif' }}>
         <Container style={{ maxWidth: '600px', margin: '0 auto', padding: '32px 24px' }}>
-          <Heading style={{ fontSize: '22px', color: '#0c2340', margin: '0 0 16px' }}>Service Repair Estimate {p.estimateNumber || ''}</Heading>
+          <Heading style={{ fontSize: '22px', color: '#0c2340', margin: '0 0 16px' }}>{install ? 'Installation Estimate' : 'Service Repair Estimate'} {p.estimateNumber || ''}</Heading>
           <Text style={text}>{p.customerName ? `Hi ${p.customerName},` : 'Hi there,'}</Text>
           <Text style={text}>
-            {company} has prepared your repair estimate{p.providedBy ? `, provided by ${p.providedBy}` : ''}.
-            {options.length > 1 ? ' You have a choice of repair options:' : ''}
+            {company} has prepared your {install ? 'installation' : 'repair'} estimate{p.providedBy ? `, provided by ${p.providedBy}` : ''}.
+            {options.length > 1 ? ' You have a choice of options:' : ''}
           </Text>
           {options.map((o, i) => (
             <React.Fragment key={i}>
@@ -53,7 +55,7 @@ const ServiceRepairEstimate = (p: Props) => {
 
 export const template = {
   component: ServiceRepairEstimate,
-  subject: (d: Record<string, any>) => `Your service repair estimate${d?.estimateNumber ? ` ${d.estimateNumber}` : ''} — ${d?.companyName || 'Home Comfort Suppliers Inc.'}`,
+  subject: (d: Record<string, any>) => `Your ${d?.kind === 'installation' ? 'installation' : 'service repair'} estimate${d?.estimateNumber ? ` ${d.estimateNumber}` : ''} — ${d?.companyName || 'Home Comfort Suppliers Inc.'}`,
   displayName: 'Service Repair Estimate',
   previewData: {
     customerName: 'Dean Hambry', companyName: 'Best Comfort HVAC', companyPhone: '(815) 555-0100', estimateNumber: 'BCJ-SRE260001', providedBy: 'Trey D.',

@@ -3480,6 +3480,40 @@ export type Database = {
           },
         ]
       }
+      estimate_part_options: {
+        Row: {
+          category: string
+          category_order: number
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          category_order?: number
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          category_order?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       file_folders: {
         Row: {
           created_at: string
@@ -6089,6 +6123,7 @@ export type Database = {
           header: NonNullable<Json>
           id: string
           internal: NonNullable<Json>
+          kind: string
           options: NonNullable<Json>
           public_token: string
           sent_at: string | null
@@ -6111,6 +6146,7 @@ export type Database = {
           header?: NonNullable<Json>
           id?: string
           internal?: NonNullable<Json>
+          kind?: string
           options?: NonNullable<Json>
           public_token?: string
           sent_at?: string | null
@@ -6132,6 +6168,7 @@ export type Database = {
           header?: NonNullable<Json>
           id?: string
           internal?: NonNullable<Json>
+          kind?: string
           options?: NonNullable<Json>
           public_token?: string
           sent_at?: string | null

@@ -56,3 +56,9 @@
 # Installation agreement warranty additions
 - [x] Add editable warranty guidelines and separate cancellation/electronic-parts sections to saved agreements and customer documents.
 - [x] Verify agreement save, reload and print preview without changing existing customer records.
+
+# Estimate updates (client PDF, 3 pages)
+- [x] Red-to-green item slots and the bundle counter on estimates; verified in the app.
+- [x] Installation Estimate from Start Appointment with its own number and materials list; verified in the app.
+- [x] Staff editor for the Parts Filter columns under Services → Estimate Parts Lists; verified add, rename, remove.
+- [ ] Tag purchases back to Series number and supplier; brand choice loading tagged suppliers (waits on parts being in the Products list).

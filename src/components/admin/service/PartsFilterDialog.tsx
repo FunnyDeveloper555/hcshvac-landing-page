@@ -11,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ArrowLeft, Loader2, Plus, Send } from "lucide-react";
 import { toast } from "sonner";
 import {
-  EstimateEquipment, EstimateLine, LineInternal, PARTS_MATRIX, SourcingPart, money, specFiltersFor, specSummary,
+  EstimateEquipment, EstimateLine, LineInternal, PartsCategory, SourcingPart, money, specFiltersFor, specSummary,
 } from "@/lib/serviceEstimate";
 
 interface VendorCost { vendor_id: string; name: string; cost: number | null; date?: string | null; sku?: string }
@@ -20,8 +20,10 @@ const asNum = (v: unknown) => { const n = Number(String(v ?? "").replace(/[$,\s]
 
 /** Parts Filter: pick the part type, narrow it by its specifications, then add it to the estimate or ask vendors for price & availability. */
 export default function PartsFilterDialog({
-  open, onOpenChange, line, equipment, ensureSaved, onApply, onSent,
+  open, onOpenChange, line, equipment, matrix, ensureSaved, onApply, onSent,
 }: {
+  /** The columns of part types to choose from. */
+  matrix: PartsCategory[];
   open: boolean;
   onOpenChange: (o: boolean) => void;
   line: EstimateLine | null;
@@ -156,7 +158,7 @@ export default function PartsFilterDialog({
         {!partType ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {PARTS_MATRIX.map((c) => (
+              {matrix.map((c) => (
                 <div key={c.category} className="rounded-md border p-2">
                   <div className="mb-2 text-sm font-semibold">{c.category}</div>
                   <div className="flex flex-col gap-1">

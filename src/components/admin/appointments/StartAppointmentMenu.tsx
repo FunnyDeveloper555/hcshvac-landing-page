@@ -8,7 +8,7 @@ import { ChevronDown, Play } from "lucide-react";
 /** The documents a technician can start from an appointment. `to` is missing for forms that are not built yet. */
 export const START_DOCUMENTS: { label: string; to?: (appointmentId: string) => string }[] = [
   { label: "New Service Repair Estimate", to: (id) => `/admin/service-estimates/new?appointment=${id}` },
-  { label: "New Installation Estimate", to: () => "/admin/products/estimate" },
+  { label: "New Installation Estimate", to: (id) => `/admin/service-estimates/new?appointment=${id}&kind=installation` },
   { label: "Field Service Report" },
   { label: "Estimate Form", to: () => "/admin/products/estimates" },
   { label: "New Installation Agreement", to: (id) => `/admin/installations/agreements/new?appointment=${id}` },

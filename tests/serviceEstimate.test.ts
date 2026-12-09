@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  PARTS_MATRIX, cleanOptions, estimateSummary, lineLabels, lineTotal, newOption, optionTotal, blankLine, specSummary,
+  PARTS_MATRIX, INSTALLATION_MATRIX, estimateSendBlockers, groupPartOptions, optionProgress, progressText, cleanOptions, estimateSummary, lineLabels, lineTotal, newOption, optionTotal, blankLine, specSummary,
 } from "../src/lib/serviceEstimate";
 
 describe("service repair estimate money rules", () => {
@@ -53,5 +53,39 @@ describe("parts filter", () => {
   });
   it("describes picked specifications in filter order", () => {
     expect(specSummary("Capacitor (Start)", { design: "Round", mfd: "45" })).toBe("45 MFD · Round");
+  });
+});
+
+describe("bundle slots and progress", () => {
+  it("counts 2 added and 1 remaining on a 3-part bundle, and ignores the labor line", () => {
+    const o = newOption("bundle3");
+    o.lines[0].name = "Capacitor"; o.lines[1].name = "Flame Sensor";
+    expect(optionProgress(o)).toEqual({ slots: 3, added: 2, remaining: 1 });
+    expect(progressText(o)).toBe("2 items have been added, 1 selection remaining");
+  });
+
+  it("will not send a bundle with an unfilled slot", () => {
+    const o = newOption("bundle2");
+    o.bundle_price = 389; o.lines[0].name = "Capacitor";
+    const blockers = estimateSendBlockers({ customer: { email: "a@b.com" }, options: [o] });
+    expect(blockers).toEqual(["Option 1 still needs 1 selection"]);
+    o.lines[1].name = "Ignitor";
+    expect(estimateSendBlockers({ customer: { email: "a@b.com" }, options: [o] })).toEqual([]);
+  });
+});
+
+describe("parts lists", () => {
+  it("gives installation estimates line sets and ground materials under Air Conditioning", () => {
+    const ac = INSTALLATION_MATRIX.find((c) => c.category === "Air Conditioning")!.parts;
+    ['Line Set 3/8"', 'Line Set 3/4"', 'Line Set 7/8"', "Tubing Insulation", "Pea Gravel (Bag)", "Crushed Stone (Bag)", "Sand (Bag)"].forEach((p) => expect(ac).toContain(p));
+    expect(ac).not.toContain("R410a Freon");
+    expect(PARTS_MATRIX[0].parts).toContain("R410a Freon");
+  });
+
+  it("groups saved options into columns in the saved order", () => {
+    const row = (category: string, category_order: number, name: string, sort_order: number) => ({ id: name, kind: "repair", category, category_order, name, sort_order });
+    const g = groupPartOptions([row("Furnace", 2, "Gas Valve", 2), row("Air Conditioning", 1, "Compressor", 1), row("Furnace", 2, "Capacitor", 1)]);
+    expect(g.map((c) => c.category)).toEqual(["Air Conditioning", "Furnace"]);
+    expect(g[1].parts).toEqual(["Capacitor", "Gas Valve"]);
   });
 });

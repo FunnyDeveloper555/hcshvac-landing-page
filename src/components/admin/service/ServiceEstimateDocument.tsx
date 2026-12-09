@@ -59,7 +59,7 @@ export default function ServiceEstimateDocument({ estimate: e, company }: { esti
           </div>
         </div>
         <div style={{ textAlign: "right", fontSize: 12.5, whiteSpace: "nowrap" }}>
-          <span style={{ display: "inline-block", padding: "3px 8px", fontSize: 12, fontWeight: 700, borderRadius: 5, background: theme.accent }}>Service Repair Estimate</span>
+          <span style={{ display: "inline-block", padding: "3px 8px", fontSize: 12, fontWeight: 700, borderRadius: 5, background: theme.accent }}>{(e as any).kind === "installation" ? "Installation Estimate" : "Service Repair Estimate"}</span>
           <div style={{ marginTop: 10 }}>
             Estimate # {e.estimate_number || "—"}<br />
             {e.sent_at ? <>Sent {stamp(e.sent_at)}</> : <>Saved {stamp(e.updated_at || e.created_at)}</>}

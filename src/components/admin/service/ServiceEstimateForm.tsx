@@ -11,17 +11,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ExternalLink, Loader2, Mail, Plus, Save, Search, Trash2 } from "lucide-react";
+import { CheckCircle2, CircleAlert, ExternalLink, Loader2, Mail, Plus, Save, Search, Trash2 } from "lucide-react";
+import { usePartsMatrix } from "@/hooks/usePartsMatrix";
 import PartsFilterDialog from "./PartsFilterDialog";
 import { customerForAppointment, shipBillBlocks } from "@/lib/appointmentCustomer";
 import {
   EstimateCustomer, EstimateEquipment, EstimateHeader, EstimateInternal, EstimateLine, EstimateOption, FINANCIAL_TERMS, LineInternal,
-  MODE_LABEL, OptionMode, PARTS_MATRIX, SourcingResponse, blankLine, cleanOptions, estimateSendBlockers, estimateSummary, isBundle,
+  MODE_LABEL, OptionMode, EstimateKind, KIND_LABEL, kindOf, optionProgress, progressText, slotFilled, SourcingResponse, blankLine, cleanOptions, estimateSendBlockers, estimateSummary, isBundle,
   lineLabels, lineTotal, money, newOption, optionTotal, responseSummary,
 } from "@/lib/serviceEstimate";
 
 interface Row {
-  id?: string; estimate_number?: string | null; company_id?: string | null; appointment_id?: string | null; customer_id?: string | null;
+  id?: string; kind?: EstimateKind; estimate_number?: string | null; company_id?: string | null; appointment_id?: string | null; customer_id?: string | null;
   customer: EstimateCustomer; header: EstimateHeader; equipment: EstimateEquipment; options: EstimateOption[];
   chosen_option?: string | null; deposit?: number | null; customer_notes?: string | null; internal: EstimateInternal;
   status?: string; public_token?: string; sent_at?: string | null; created_at?: string; updated_at?: string;
@@ -50,7 +51,9 @@ export default function ServiceEstimateForm() {
   const [params, setParams] = useSearchParams();
   const editId = params.get("edit");
   const appointmentId = params.get("appointment");
-  const [e, setE] = useState<Row>(empty);
+  const [e, setE] = useState<Row>(() => ({ ...empty(), kind: kindOf(params.get("kind")) }));
+  const kind = kindOf(e.kind);
+  const { matrix } = usePartsMatrix(kind);
   const [filterLine, setFilterLine] = useState<{ optionId: string; line: EstimateLine } | null>(null);
   const started = useRef(false);
   const latest = useRef(e);
@@ -66,7 +69,7 @@ export default function ServiceEstimateForm() {
     },
   });
   useEffect(() => {
-    if (loaded) setE({ ...empty(), ...loaded, customer: loaded.customer || {}, header: loaded.header || {}, equipment: loaded.equipment || {}, options: loaded.options || [], internal: loaded.internal || {} });
+    if (loaded) setE({ ...empty(), ...loaded, kind: kindOf(loaded.kind), customer: loaded.customer || {}, header: loaded.header || {}, equipment: loaded.equipment || {}, options: loaded.options || [], internal: loaded.internal || {} });
   }, [loaded]);
 
   const { data: company } = useQuery({
@@ -96,7 +99,7 @@ export default function ServiceEstimateForm() {
     if (cur.id) res = await supabase.from("service_estimates" as any).update(row as any).eq("id", cur.id).select().single();
     else {
       const { data: u } = await supabase.auth.getUser();
-      res = await supabase.from("service_estimates" as any).insert({ ...row, created_by: u.user?.id || null } as any).select().single();
+      res = await supabase.from("service_estimates" as any).insert({ ...row, kind: kindOf(cur.kind), created_by: u.user?.id || null } as any).select().single();
     }
     if (res.error) throw res.error;
     const saved: any = res.data;
@@ -122,11 +125,11 @@ export default function ServiceEstimateForm() {
           ? await supabase.from("installation_records").select("id", { count: "exact", head: true }).eq("customer_id", cust.id)
           : { count: 0 };
         const next: Row = {
-          ...empty(), company_id: appt.company_id, appointment_id: appt.id, customer_id: cust?.id || null,
+          ...empty(), kind: kindOf(params.get("kind")), company_id: appt.company_id, appointment_id: appt.id, customer_id: cust?.id || null,
           customer: { name: appt.customer_name, account_number: cust?.account_number || "", phone: appt.customer_phone || cust?.phone || "", email: appt.customer_email || cust?.email || "", ...blocks },
           header: {
             date: new Date().toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }).replace(/\//g, "-"),
-            ticket_number: (appt as any).appointment_number || "", ticket_type: appt.visit_type || "Service/Repair", financial_terms: "C.O.D",
+            ticket_number: (appt as any).appointment_number || "", ticket_type: appt.visit_type || (kindOf(params.get("kind")) === "installation" ? "New Installation" : "Service/Repair"), financial_terms: "C.O.D",
             location_type: titleCase(appt.appointment_type), provided_by: await staffName(), we_installed: count ? "Yes - See BIOS" : "No",
           },
         };
@@ -157,7 +160,7 @@ export default function ServiceEstimateForm() {
           templateName: "service-repair-estimate", recipientEmail: cur.customer.email, idempotencyKey: `sre-${saved.id}-${Date.now()}`,
           fromEmail: company?.company_email_primary || "master@hcshvac.com", fromName: company?.name || "HCS Inc.",
           templateData: {
-            customerName: cur.customer.name, companyName: company?.name, companyPhone: company?.company_phone,
+            kind: kindOf(cur.kind), customerName: cur.customer.name, companyName: company?.name, companyPhone: company?.company_phone,
             estimateNumber: saved.estimate_number, ticketNumber: cur.header.ticket_number, providedBy: cur.header.provided_by,
             options: cleanOptions(cur.options).map((o) => ({
               title: MODE_LABEL[o.mode],
@@ -209,7 +212,7 @@ export default function ServiceEstimateForm() {
     <div className="compact-form space-y-4 pb-20">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">New Service Repair Estimate</h1>
+          <h1 className="text-2xl font-bold">New {KIND_LABEL[kind]}</h1>
           <p className="text-sm text-muted-foreground">
             {e.created_at ? `Created ${stamp(e.created_at)} · Last saved ${stamp(e.updated_at)}${e.sent_at ? ` · Sent ${stamp(e.sent_at)}` : ""}` : "Not saved yet"}
           </p>
@@ -217,7 +220,7 @@ export default function ServiceEstimateForm() {
         <div className="flex flex-wrap items-center gap-2">
           {e.estimate_number && <Badge variant="outline">Estimate # {e.estimate_number}</Badge>}
           <Badge variant={e.status === "sent" ? "default" : "secondary"}>{e.status === "sent" ? "Sent" : "Draft"}</Badge>
-          <Button variant="outline" size="sm" asChild><Link to="/admin/service-estimates">All repair estimates</Link></Button>
+          <Button variant="outline" size="sm" asChild><Link to="/admin/service-estimates">All estimates</Link></Button>
         </div>
       </div>
 
@@ -273,7 +276,7 @@ export default function ServiceEstimateForm() {
             <Label>Equipment type</Label>
             <Select value={e.equipment.category || ""} onValueChange={(v) => setEquip({ category: v })}>
               <SelectTrigger aria-label="Equipment type"><SelectValue placeholder="Choose" /></SelectTrigger>
-              <SelectContent>{PARTS_MATRIX.map((c) => <SelectItem key={c.category} value={c.category}>{c.category}</SelectItem>)}</SelectContent>
+              <SelectContent>{matrix.map((c) => <SelectItem key={c.category} value={c.category}>{c.category}</SelectItem>)}</SelectContent>
             </Select>
           </div>
         </CardContent>
@@ -298,12 +301,23 @@ export default function ServiceEstimateForm() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
+              {isBundle(o.mode) && (() => {
+                const pr = optionProgress(o);
+                return (
+                  <div role="status" data-testid="bundle-progress"
+                    className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${pr.remaining ? "border-destructive/50 bg-destructive/10 text-destructive" : "border-success/50 bg-success/10 text-success"}`}>
+                    {pr.remaining ? <CircleAlert className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                    {progressText(o)}
+                  </div>
+                );
+              })()}
               {o.lines.map((l) => {
                 const lab = lineLabels(o, l);
                 const lineReqs = requests.filter((r) => r.line_id === l.id);
                 const priv = e.internal.lines?.[l.id];
                 return (
-                  <div key={l.id} className="rounded-md border p-2">
+                  <div key={l.id} data-slot={l.labor ? "labor" : slotFilled(l) ? "filled" : "needed"}
+                    className={`rounded-md border p-2 ${l.labor ? "" : slotFilled(l) ? "border-l-4 border-success/60 border-l-success" : "border-l-4 border-destructive/60 border-l-destructive bg-destructive/5"}`}>
                     <div className="grid grid-cols-12 items-end gap-2">
                       <div className="col-span-3 md:col-span-1">
                         <Label className="text-xs">QTY</Label>
@@ -335,11 +349,14 @@ export default function ServiceEstimateForm() {
                     </div>
                     {!l.labor && (
                       <div className="mt-2 flex flex-wrap items-center gap-3">
+                        {slotFilled(l)
+                          ? <Badge className="bg-success text-success-foreground hover:bg-success"><CheckCircle2 className="mr-1 h-3.5 w-3.5" />Selected</Badge>
+                          : <Badge variant="destructive"><CircleAlert className="mr-1 h-3.5 w-3.5" />Needs a selection</Badge>}
                         <label className="flex items-center gap-1.5 text-sm" title="Special order part">
                           <Checkbox checked={l.special_order} onCheckedChange={(c) => setLine(o.id, l.id, { special_order: !!c })} /> S/O
                         </label>
                         <Button type="button" size="sm" variant="outline" onClick={() => setFilterLine({ optionId: o.id, line: l })}>
-                          <Search className="mr-1 h-4 w-4" /> Parts Filter / Vendor P&amp;A
+                          <Search className="mr-1 h-4 w-4" /> {kind === "installation" ? "Materials & Parts Filter" : "Parts Filter"} / Vendor P&amp;A
                         </Button>
                         {l.specs && <span className="text-xs text-muted-foreground">{[l.part_type, l.specs].filter(Boolean).join(" · ")}</span>}
                         <div className="ml-auto flex items-center gap-2">
@@ -450,6 +467,7 @@ export default function ServiceEstimateForm() {
         onOpenChange={(o) => { if (!o) setFilterLine(null); }}
         line={filterLine?.line || null}
         equipment={e.equipment}
+        matrix={matrix}
         ensureSaved={async () => { try { return (await persist()).id as string; } catch (err) { toast.error((err as Error).message); return null; } }}
         onApply={(patch, internal) => {
           if (!filterLine) return;

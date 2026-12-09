@@ -2,6 +2,9 @@
 // Used by the admin form, the customer document and the vendor price & availability flow.
 
 export type OptionMode = "individual" | "bundle2" | "bundle3" | "maintenance";
+export type EstimateKind = "repair" | "installation";
+export const KIND_LABEL: Record<EstimateKind, string> = { repair: "Service Repair Estimate", installation: "Installation Estimate" };
+export const kindOf = (v?: string | null): EstimateKind => (v === "installation" ? "installation" : "repair");
 
 export interface EstimateLine {
   id: string;
@@ -109,12 +112,31 @@ export const cleanOptions = (options: EstimateOption[]): EstimateOption[] =>
     })),
   }));
 
+/** A slot is filled (green) once it names an item; until then it is still needed (red). */
+export const slotFilled = (l: EstimateLine) => !!l.name.trim();
+
+/** How many item slots an option has, how many are filled and how many are still to pick. Labor is not a slot. */
+export function optionProgress(o: EstimateOption) {
+  const slots = o.lines.filter((l) => !l.labor);
+  const added = slots.filter(slotFilled).length;
+  return { slots: slots.length, added, remaining: slots.length - added };
+}
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** "2 items have been added, 1 selection remaining" */
+export function progressText(o: EstimateOption) {
+  const p = optionProgress(o);
+  const added = `${plural(p.added, "item has", "items have")} been added`;
+  return p.remaining ? `${added}, ${plural(p.remaining, "selection", "selections")} remaining` : `${added} — complete`;
+}
+
 export function estimateSendBlockers(e: { customer: EstimateCustomer; options: EstimateOption[] }): string[] {
   const m: string[] = [];
   if (!e.customer.email?.trim()) m.push("The customer needs an email address");
   if (!e.options.length) m.push("Add at least one estimate option");
   e.options.forEach((o, i) => {
+    const left = optionProgress(o).remaining;
     if (!o.lines.some((l) => !l.labor && l.name.trim())) m.push(`Option ${i + 1} has no item`);
+    else if ((o.mode === "bundle2" || o.mode === "bundle3") && left > 0) m.push(`Option ${i + 1} still needs ${left} selection${left === 1 ? "" : "s"}`);
     else if (optionTotal(o) <= 0) m.push(`Option ${i + 1} has no price`);
   });
   return m;
@@ -122,7 +144,10 @@ export function estimateSendBlockers(e: { customer: EstimateCustomer; options: E
 
 // ---------- Parts filter ----------
 
-export const PARTS_MATRIX: { category: string; parts: string[] }[] = [
+export interface PartsCategory { category: string; parts: string[] }
+
+/** Built-in repair list from the client's drawing; staff edit the live copy under Services → Estimate Parts Lists. */
+export const PARTS_MATRIX: PartsCategory[] = [
   { category: "Air Conditioning", parts: [
     "Capacitor (Start)", "Capacitor (Start/Run)", "Breaker (Electrical Panel)", "Fan Motor",
     "Reversing Valve", "Heating Element", "Filter Dryer", "Compressor",
@@ -148,6 +173,28 @@ export const PARTS_MATRIX: { category: string; parts: string[] }[] = [
   { category: "Air Quality Equipment/Parts", parts: ["Furnace Filter", "Humidifier Filter", "U.V Bulb", "Humidifier", "U.V Light", "Thermostat/s", "Dehumidifier"] },
 ];
 
+const INSTALL_AC_SWAPS: Record<string, string> = {
+  "R410a Freon": 'Line Set 3/8"', "R32": 'Line Set 3/4"', "R454b": 'Line Set 7/8"', "Refrigerant (Other)": "Tubing Insulation",
+  "Contactor Relay": "Pea Gravel (Bag)", "Control Board": "Crushed Stone (Bag)", "Timer Board": "Sand (Bag)",
+};
+/** Installation estimates use the same columns with line sets, insulation and ground materials under Air Conditioning. */
+export const INSTALLATION_MATRIX: PartsCategory[] = PARTS_MATRIX.map((c) =>
+  c.category === "Air Conditioning" ? { ...c, parts: c.parts.map((p) => INSTALL_AC_SWAPS[p] || p) } : c);
+
+export const defaultMatrix = (kind: EstimateKind) => (kind === "installation" ? INSTALLATION_MATRIX : PARTS_MATRIX);
+
+export interface PartOptionRow { id: string; kind: string; category: string; category_order: number; name: string; sort_order: number }
+/** Saved rows grouped into columns, in the order staff set. */
+export function groupPartOptions(rows: PartOptionRow[]): (PartsCategory & { order: number; rows: PartOptionRow[] })[] {
+  const out: (PartsCategory & { order: number; rows: PartOptionRow[] })[] = [];
+  [...rows].sort((a, b) => a.category_order - b.category_order || a.sort_order - b.sort_order || a.name.localeCompare(b.name)).forEach((r) => {
+    let c = out.find((x) => x.category === r.category);
+    if (!c) { c = { category: r.category, parts: [], order: r.category_order, rows: [] }; out.push(c); }
+    c.parts.push(r.name); c.rows.push(r);
+  });
+  return out;
+}
+
 export const EQUIPMENT_BRANDS = [
   "American Standard/Trane", "Amana/Goodman", "Bryant/Carrier/ICP", "Ducane/Lennox",
   "Evcon/York", "Frigidaire", "Heil (Carrier, ICP Family)", "Lennox",
@@ -171,7 +218,7 @@ export function specFiltersFor(part: string): SpecFilter[] {
     { key: "rpm", label: "RPM's", options: ["1380", "1550"], suffix: " RPM" },
     { key: "equipment_brand", label: "Equipment Brand", options: EQUIPMENT_BRANDS },
   ];
-  if (/freon|r32|r454b|refrigerant|pad|bracket|brick|filter|bulb/.test(p)) return [];
+  if (/freon|r32|r454b|refrigerant|pad|bracket|brick|filter|bulb|line set|insulation|gravel|stone|sand/.test(p)) return [];
   return [
     { key: "voltage", label: "Voltage", options: VOLTAGES },
     { key: "equipment_brand", label: "Equipment Brand", options: EQUIPMENT_BRANDS },

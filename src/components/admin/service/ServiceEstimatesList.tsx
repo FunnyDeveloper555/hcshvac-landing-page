@@ -17,7 +17,7 @@ export default function ServiceEstimatesList() {
     queryKey: ["service-estimates", page], staleTime: 30000,
     queryFn: async () => {
       const { data, count, error } = await supabase.from("service_estimates" as any)
-        .select("id, estimate_number, customer, header, options, chosen_option, deposit, status, sent_at, updated_at, public_token, companies(name)", { count: "exact" })
+        .select("id, kind, estimate_number, customer, header, options, chosen_option, deposit, status, sent_at, updated_at, public_token, companies(name)", { count: "exact" })
         .order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
       if (error) throw error;
       return { rows: (data as any[]) || [], count: count || 0 };
@@ -29,7 +29,7 @@ export default function ServiceEstimatesList() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Service Repair Estimates</h1>
+        <h1 className="text-2xl font-bold">Repair &amp; Installation Estimates</h1>
         <p className="text-sm text-muted-foreground">Start a new one from an appointment with the Start Appointment button.</p>
       </div>
       <Card>
@@ -38,15 +38,16 @@ export default function ServiceEstimatesList() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Estimate #</TableHead><TableHead>Customer</TableHead><TableHead>Company</TableHead><TableHead>Ticket</TableHead>
+                  <TableHead>Estimate #</TableHead><TableHead>Kind</TableHead><TableHead>Customer</TableHead><TableHead>Company</TableHead><TableHead>Ticket</TableHead>
                   <TableHead className="text-right">Total</TableHead><TableHead>Status</TableHead><TableHead>Last saved</TableHead><TableHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data?.rows.length === 0 && <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No service repair estimates yet.</TableCell></TableRow>}
+                {data?.rows.length === 0 && <TableRow><TableCell colSpan={9} className="py-8 text-center text-muted-foreground">No estimates yet.</TableCell></TableRow>}
                 {data?.rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.estimate_number}</TableCell>
+                    <TableCell>{r.kind === "installation" ? "Installation" : "Repair"}</TableCell>
                     <TableCell>{r.customer?.name || r.customer?.ship_to?.name || "—"}</TableCell>
                     <TableCell>{r.companies?.name || "—"}</TableCell>
                     <TableCell>{r.header?.ticket_number || "—"}</TableCell>

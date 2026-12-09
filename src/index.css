@@ -21,6 +21,8 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 4 90% 58%;
     --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 33%;
+    --success-foreground: 0 0% 100%;
     --pending-submission: 4 90% 97%;
     --pending-submission-hover: 4 90% 94%;
     --submission-warning: 43 96% 48%;
@@ -63,6 +65,8 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 4 90% 58%;
     --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 33%;
+    --success-foreground: 0 0% 100%;
     --pending-submission: 4 60% 15%;
     --pending-submission-hover: 4 60% 19%;
     --submission-warning: 43 96% 56%;

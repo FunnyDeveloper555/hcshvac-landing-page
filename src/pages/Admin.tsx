@@ -121,6 +121,7 @@ import InstallationsList from "@/components/admin/installations/InstallationsLis
 import InstallationAgreementForm from "@/components/admin/installations/InstallationAgreementForm";
 import ServiceEstimateForm from "@/components/admin/service/ServiceEstimateForm";
 import ServiceEstimatesList from "@/components/admin/service/ServiceEstimatesList";
+import PartsListsEditor from "@/components/admin/service/PartsListsEditor";
 import InstallationAgreementsList from "@/components/admin/installations/InstallationAgreementsList";
 import InventoryAdd from "@/components/admin/inventory/InventoryAdd";
 import InventoryList from "@/components/admin/inventory/InventoryList";
@@ -214,6 +215,7 @@ const Admin = () => {
               <Route path="/images/list" element={<HeroImagesList />} />
               <Route path="/services/add" element={<ServicesAdd />} />
               <Route path="/services/list" element={<ServicesList />} />
+              <Route path="/services/parts-lists" element={<PartsListsEditor />} />
               <Route path="/services/terms" element={<ServiceTermsList />} />
               <Route path="/services/terms/add" element={<ServiceTermsAdd />} />
               <Route path="/companies/add" element={<CompaniesAdd />} />
