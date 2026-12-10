@@ -400,6 +400,13 @@
       "when": 1796849337350,
       "tag": "0056_estimate_part_options_installation_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796918695090,
+      "tag": "0057_service_estimate_customer_approval",
+      "breakpoints": true
     }
   ]
 }

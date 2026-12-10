@@ -142,6 +142,18 @@ export function estimateSendBlockers(e: { customer: EstimateCustomer; options: E
   return m;
 }
 
+/** What still stops a customer approving online: an option picked (when there is a choice), a full name and the agreement tick. */
+export function approvalProblem(a: { options: EstimateOption[]; optionId?: string | null; name: string; agreed: boolean }): string | null {
+  if (!a.options.length) return "This estimate has nothing to approve yet";
+  if (a.options.length > 1 && !a.options.some((o) => o.id === a.optionId)) return "Choose the option you want";
+  if (a.name.trim().length < 2) return "Type your full name";
+  if (!a.agreed) return "Tick the box to authorize the work";
+  return null;
+}
+
+/** Badge wording for an estimate's status. */
+export const statusLabel = (s?: string | null) => (s === "approved" ? "Approved" : s === "sent" ? "Sent" : "Draft");
+
 // ---------- Parts filter ----------
 
 export interface PartsCategory { category: string; parts: string[] }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -95,7 +95,11 @@ export default function CustomerHistory() {
         ...msgs.map((m: any) => ({ id: m.id, at: m.created_at, dir: m.direction === "inbound" ? "Received" : "Sent", who: m.sender_name, body: m.body, src: "Chat" })),
         ...(smsRes.data || []).map((s: any) => ({ id: s.id, at: s.created_at, dir: "Sent", who: "System", body: s.message, src: `Appointment ${s.kind || ""}`.trim(), status: s.status })),
       ].sort((a, b) => (a.at < b.at ? 1 : -1));
-      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts };
+      const { data: estimates } = await supabase.from("service_estimates" as any)
+        .select("id, kind, estimate_number, status, sent_at, approved_at, approved_name, updated_at")
+        .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
+        .order("updated_at", { ascending: false }).limit(100);
+      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [] };
     },
   });
 
@@ -196,6 +200,7 @@ export default function CustomerHistory() {
                     <TabsTrigger value="emails">Sent Emails ({hist?.emails.length || 0})</TabsTrigger>
                     <TabsTrigger value="calls">Call Logs ({hist?.calls.length || 0})</TabsTrigger>
                     <TabsTrigger value="texts">Text Messages ({hist?.texts.length || 0})</TabsTrigger>
+                    <TabsTrigger value="estimates">Estimates ({hist?.estimates.length || 0})</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="appointments" className="space-y-2">
@@ -210,6 +215,24 @@ export default function CustomerHistory() {
                         {a.visit_summary_notes && <div className="mt-1">Summary: {a.visit_summary_notes}</div>}
                         <AppointmentAttachments paths={Array.isArray(a.closure_photos) ? a.closure_photos.filter((path: unknown): path is string => typeof path === "string") : []} />
                         {a.cancellation_reason && <div className="mt-1">Cancelled: {a.cancellation_reason}</div>}
+                      </div>
+                    ))}
+                  </TabsContent>
+
+                  <TabsContent value="estimates" className="space-y-2">
+                    {!hist?.estimates.length && <Empty text="No estimates" />}
+                    {hist?.estimates.map((x: any) => (
+                      <div key={x.id} className="border rounded p-3 text-sm flex justify-between gap-2">
+                        <div>
+                          <Link to={`/admin/service-estimates/new?edit=${x.id}`} className="font-medium underline-offset-2 hover:underline">
+                            {x.estimate_number} · {x.kind === "installation" ? "Installation Estimate" : "Service Repair Estimate"}
+                          </Link>
+                          <div className="text-muted-foreground">
+                            {x.status === "approved" ? `Approved online by ${x.approved_name} · ${fmt(x.approved_at)}`
+                              : x.status === "sent" ? `Emailed to the customer · ${fmt(x.sent_at)}` : `Draft · saved ${fmt(x.updated_at)}`}
+                          </div>
+                        </div>
+                        <Badge variant={x.status === "draft" ? "secondary" : "default"}>{x.status}</Badge>
                       </div>
                     ))}
                   </TabsContent>

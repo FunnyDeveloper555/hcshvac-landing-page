@@ -6110,6 +6110,8 @@ export type Database = {
       service_estimates: {
         Row: {
           appointment_id: string | null
+          approved_at: string | null
+          approved_name: string | null
           chosen_option: string | null
           company_id: string | null
           created_at: string
@@ -6133,6 +6135,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           appointment_id?: string | null
+          approved_at?: string | null
+          approved_name?: string | null
           chosen_option?: string | null
           company_id?: string | null
           created_at?: string
@@ -6155,6 +6159,8 @@ export type Database = {
         }
         Update: {
           appointment_id?: string | null
+          approved_at?: string | null
+          approved_name?: string | null
           chosen_option?: string | null
           company_id?: string | null
           created_at?: string
@@ -7257,6 +7263,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_service_estimate: {
+        Args: { _name: string; _option?: string; _token: string }
+        Returns: string
+      }
       auto_close_past_appointments: {
         Args: Record<PropertyKey, never>
         Returns: number

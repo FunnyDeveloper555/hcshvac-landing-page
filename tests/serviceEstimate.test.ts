@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PARTS_MATRIX, INSTALLATION_MATRIX, estimateSendBlockers, groupPartOptions, optionProgress, progressText, cleanOptions, estimateSummary, lineLabels, lineTotal, newOption, optionTotal, blankLine, specSummary,
+  approvalProblem,
 } from "../src/lib/serviceEstimate";
 
 describe("service repair estimate money rules", () => {
@@ -87,5 +88,25 @@ describe("parts lists", () => {
     const g = groupPartOptions([row("Furnace", 2, "Gas Valve", 2), row("Air Conditioning", 1, "Compressor", 1), row("Furnace", 2, "Capacitor", 1)]);
     expect(g.map((c) => c.category)).toEqual(["Air Conditioning", "Furnace"]);
     expect(g[1].parts).toEqual(["Capacitor", "Gas Valve"]);
+  });
+});
+
+describe("customer online approval", () => {
+  const one = [newOption("individual")];
+  const two = [newOption("individual"), newOption("bundle2")];
+
+  it("makes the customer choose when there is more than one option", () => {
+    expect(approvalProblem({ options: two, optionId: null, name: "Jane Doe", agreed: true })).toBe("Choose the option you want");
+    expect(approvalProblem({ options: two, optionId: "not-an-option", name: "Jane Doe", agreed: true })).toBe("Choose the option you want");
+    expect(approvalProblem({ options: two, optionId: two[1].id, name: "Jane Doe", agreed: true })).toBeNull();
+  });
+
+  it("needs no choice when there is only one option", () => {
+    expect(approvalProblem({ options: one, optionId: null, name: "Jane Doe", agreed: true })).toBeNull();
+  });
+
+  it("needs a typed full name and the authorization tick", () => {
+    expect(approvalProblem({ options: one, name: " J ", agreed: true })).toBe("Type your full name");
+    expect(approvalProblem({ options: one, name: "Jane Doe", agreed: false })).toBe("Tick the box to authorize the work");
   });
 });

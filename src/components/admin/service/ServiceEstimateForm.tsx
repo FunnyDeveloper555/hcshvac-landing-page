@@ -18,14 +18,14 @@ import { customerForAppointment, shipBillBlocks } from "@/lib/appointmentCustome
 import {
   EstimateCustomer, EstimateEquipment, EstimateHeader, EstimateInternal, EstimateLine, EstimateOption, FINANCIAL_TERMS, LineInternal,
   MODE_LABEL, OptionMode, EstimateKind, KIND_LABEL, kindOf, optionProgress, progressText, slotFilled, SourcingResponse, blankLine, cleanOptions, estimateSendBlockers, estimateSummary, isBundle,
-  lineLabels, lineTotal, money, newOption, optionTotal, responseSummary,
+  lineLabels, lineTotal, money, newOption, optionTotal, responseSummary, statusLabel,
 } from "@/lib/serviceEstimate";
 
 interface Row {
   id?: string; kind?: EstimateKind; estimate_number?: string | null; company_id?: string | null; appointment_id?: string | null; customer_id?: string | null;
   customer: EstimateCustomer; header: EstimateHeader; equipment: EstimateEquipment; options: EstimateOption[];
   chosen_option?: string | null; deposit?: number | null; customer_notes?: string | null; internal: EstimateInternal;
-  status?: string; public_token?: string; sent_at?: string | null; created_at?: string; updated_at?: string;
+  status?: string; public_token?: string; sent_at?: string | null; approved_at?: string | null; approved_name?: string | null; created_at?: string; updated_at?: string;
 }
 const empty = (): Row => ({ customer: {}, header: { financial_terms: "C.O.D" }, equipment: {}, options: [newOption("individual")], internal: {}, status: "draft" });
 const stamp = (d?: string | null) => (d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "");
@@ -173,9 +173,9 @@ export default function ServiceEstimateForm() {
         },
       });
       if (error) throw new Error(`Saved, but the email could not be sent: ${error.message}`);
-      const { data: after, error: upErr } = await supabase.from("service_estimates" as any).update({ status: "sent", sent_at: new Date().toISOString() } as any).eq("id", saved.id).select().single();
+      const { data: after, error: upErr } = await supabase.from("service_estimates" as any).update({ status: "sent", sent_at: new Date().toISOString(), approved_at: null, approved_name: null } as any).eq("id", saved.id).select().single();
       if (upErr) throw upErr;
-      setE((p) => ({ ...p, status: (after as any).status, sent_at: (after as any).sent_at, updated_at: (after as any).updated_at }));
+      setE((p) => ({ ...p, status: (after as any).status, sent_at: (after as any).sent_at, approved_at: null, approved_name: null, updated_at: (after as any).updated_at }));
       return after as any;
     },
     onSuccess: (s) => toast.success(`${s.estimate_number} emailed to ${latest.current.customer.email} · ${stamp(s.sent_at)}`),
@@ -219,10 +219,21 @@ export default function ServiceEstimateForm() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {e.estimate_number && <Badge variant="outline">Estimate # {e.estimate_number}</Badge>}
-          <Badge variant={e.status === "sent" ? "default" : "secondary"}>{e.status === "sent" ? "Sent" : "Draft"}</Badge>
+          <Badge className={e.status === "approved" ? "bg-success text-success-foreground hover:bg-success" : ""} variant={e.status === "draft" || !e.status ? "secondary" : "default"}>{statusLabel(e.status)}</Badge>
           <Button variant="outline" size="sm" asChild><Link to="/admin/service-estimates">All estimates</Link></Button>
         </div>
       </div>
+
+      {e.status === "approved" && (
+        <div role="status" data-testid="approval-banner" className="flex items-start gap-2 rounded-md border border-success/50 bg-success/10 px-3 py-2 text-sm text-success">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <b>Approved online by {e.approved_name} · {stamp(e.approved_at)}</b>
+            {e.options.length > 1 && e.chosen_option && <> — chose option {e.options.findIndex((o) => o.id === e.chosen_option) + 1}</>}
+            <div className="text-xs">The customer approved the estimate as it was then. If you change it, use Email Again so they can approve the new version.</div>
+          </div>
+        </div>
+      )}
 
       <Card>
         <CardContent className="space-y-3 pt-4">
@@ -458,7 +469,7 @@ export default function ServiceEstimateForm() {
           {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save as Draft
         </Button>
         <Button disabled={busy} onClick={() => send.mutate()}>
-          {send.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}{e.status === "sent" ? "Email Again" : "Email to Customer"}
+          {send.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}{e.status === "sent" || e.status === "approved" ? "Email Again" : "Email to Customer"}
         </Button>
       </div>
 
