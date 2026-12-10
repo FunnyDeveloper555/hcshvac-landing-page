@@ -40,6 +40,6 @@
 - Form Maker product editors (ConfiguredProductEditor) keep the same upper tabs as the legacy ProductsAdd editor; the layout fields are the Properties tab and productTabsPatch() saves the Summary/Repair Tags/Promotional's fields, so a configured type never loses those sections.
 - New Installation Agreements live in public.installation_agreements; send rules and the appointment built from the tentative start are only in src/lib/installationAgreement.ts, customers read/sign through the token RPCs (get_/sign_installation_agreement) on /agreement/:token, and AgreementDocument is the one printable layout shared by admin print and the customer page.
 - The printable Estimate Form (/estimate-form/:id, staff-only via product_estimates RLS) renders EstimateDocument from estimateDocModel() in src/lib/estimateDocument.ts, which reads only the shared PUBLIC_SPECS whitelist so costs/vendors never print; deposit defaults to half the total unless staff type one.
-- Field documents start from StartAppointmentMenu; `?appointment=` prefills and saves a draft.
+- Field docs start at StartAppointmentMenu; `?appointment=` prefills + saves a draft.
 - service_estimates: `options`/`field` customer-safe, `internal` staff-only; rules in src/lib/serviceEstimate.ts. Vendor P&A only via tokened sourcing-pa-*. Customer approval: approve_service_estimate; re-send clears it.
 - Parts Filter lists: estimate_part_options (usePartsMatrix), per service_estimates.kind.
