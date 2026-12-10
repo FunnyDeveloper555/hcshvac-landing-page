@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2 } from "lucide-react";
-import { EstimateOption, estimateSummary, money, statusLabel } from "@/lib/serviceEstimate";
+import { EstimateOption, estimateSummary, fieldCharges, money, statusLabel } from "@/lib/serviceEstimate";
 
 const PAGE = 20;
 
@@ -17,7 +17,7 @@ export default function ServiceEstimatesList() {
     queryKey: ["service-estimates", page], staleTime: 30000,
     queryFn: async () => {
       const { data, count, error } = await supabase.from("service_estimates" as any)
-        .select("id, kind, estimate_number, customer, header, options, chosen_option, deposit, status, sent_at, approved_at, approved_name, updated_at, public_token, companies(name)", { count: "exact" })
+        .select("id, kind, estimate_number, customer, header, options, field, chosen_option, deposit, status, sent_at, approved_at, approved_name, updated_at, public_token, companies(name)", { count: "exact" })
         .order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
       if (error) throw error;
       return { rows: (data as any[]) || [], count: count || 0 };
@@ -51,7 +51,7 @@ export default function ServiceEstimatesList() {
                     <TableCell>{r.customer?.name || r.customer?.ship_to?.name || "—"}</TableCell>
                     <TableCell>{r.companies?.name || "—"}</TableCell>
                     <TableCell>{r.header?.ticket_number || "—"}</TableCell>
-                    <TableCell className="text-right">{money(estimateSummary((r.options || []) as EstimateOption[], r.chosen_option, r.deposit).total)}</TableCell>
+                    <TableCell className="text-right">{money(estimateSummary((r.options || []) as EstimateOption[], r.chosen_option, r.deposit, fieldCharges(r.field).total).total)}</TableCell>
                     <TableCell>
                       <Badge className={r.status === "approved" ? "bg-success text-success-foreground hover:bg-success" : ""} variant={r.status === "draft" ? "secondary" : "default"}>{statusLabel(r.status)}</Badge>
                       {r.status === "approved" && <div className="mt-1 text-xs text-muted-foreground">{r.approved_name} · {new Date(r.approved_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div>}

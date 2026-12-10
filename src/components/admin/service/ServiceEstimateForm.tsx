@@ -14,20 +14,22 @@ import { toast } from "sonner";
 import { CheckCircle2, CircleAlert, ExternalLink, Loader2, Mail, Plus, Save, Search, Trash2 } from "lucide-react";
 import { usePartsMatrix } from "@/hooks/usePartsMatrix";
 import PartsFilterDialog from "./PartsFilterDialog";
+import FieldServiceSections from "./FieldServiceSections";
 import { customerForAppointment, shipBillBlocks } from "@/lib/appointmentCustomer";
 import {
   EstimateCustomer, EstimateEquipment, EstimateHeader, EstimateInternal, EstimateLine, EstimateOption, FINANCIAL_TERMS, LineInternal,
   MODE_LABEL, OptionMode, EstimateKind, KIND_LABEL, kindOf, optionProgress, progressText, slotFilled, SourcingResponse, blankLine, cleanOptions, estimateSendBlockers, estimateSummary, isBundle,
   lineLabels, lineTotal, money, newOption, optionTotal, responseSummary, statusLabel,
+  EstimateField, PAYMENT_TERMS, fieldCharges, termsDeposit,
 } from "@/lib/serviceEstimate";
 
 interface Row {
   id?: string; kind?: EstimateKind; estimate_number?: string | null; company_id?: string | null; appointment_id?: string | null; customer_id?: string | null;
   customer: EstimateCustomer; header: EstimateHeader; equipment: EstimateEquipment; options: EstimateOption[];
-  chosen_option?: string | null; deposit?: number | null; customer_notes?: string | null; internal: EstimateInternal;
+  chosen_option?: string | null; deposit?: number | null; customer_notes?: string | null; internal: EstimateInternal; field: EstimateField;
   status?: string; public_token?: string; sent_at?: string | null; approved_at?: string | null; approved_name?: string | null; created_at?: string; updated_at?: string;
 }
-const empty = (): Row => ({ customer: {}, header: { financial_terms: "C.O.D" }, equipment: {}, options: [newOption("individual")], internal: {}, status: "draft" });
+const empty = (): Row => ({ customer: {}, header: { financial_terms: "C.O.D" }, equipment: {}, options: [newOption("individual")], internal: {}, field: {}, status: "draft" });
 const stamp = (d?: string | null) => (d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "");
 const titleCase = (s?: string | null) => (s || "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const MODES: OptionMode[] = ["individual", "bundle2", "bundle3", "maintenance"];
@@ -69,7 +71,7 @@ export default function ServiceEstimateForm() {
     },
   });
   useEffect(() => {
-    if (loaded) setE({ ...empty(), ...loaded, kind: kindOf(loaded.kind), customer: loaded.customer || {}, header: loaded.header || {}, equipment: loaded.equipment || {}, options: loaded.options || [], internal: loaded.internal || {} });
+    if (loaded) setE({ ...empty(), ...loaded, kind: kindOf(loaded.kind), customer: loaded.customer || {}, header: loaded.header || {}, equipment: loaded.equipment || {}, options: loaded.options || [], internal: loaded.internal || {}, field: loaded.field || {} });
   }, [loaded]);
 
   const { data: company } = useQuery({
@@ -93,7 +95,7 @@ export default function ServiceEstimateForm() {
     const row = {
       company_id: cur.company_id || null, appointment_id: cur.appointment_id || null, customer_id: cur.customer_id || null,
       customer: cur.customer, header: cur.header, equipment: cur.equipment, options: cleanOptions(cur.options),
-      chosen_option: cur.chosen_option || null, deposit: cur.deposit ?? null, customer_notes: cur.customer_notes?.trim() || null, internal: cur.internal,
+      chosen_option: cur.chosen_option || null, deposit: cur.deposit ?? null, customer_notes: cur.customer_notes?.trim() || null, internal: cur.internal, field: cur.field || {},
     };
     let res;
     if (cur.id) res = await supabase.from("service_estimates" as any).update(row as any).eq("id", cur.id).select().single();
@@ -154,7 +156,8 @@ export default function ServiceEstimateForm() {
       if (missing.length) throw new Error(missing.join(". "));
       const saved = await persist();
       const cur = latest.current;
-      const sum = estimateSummary(cur.options, cur.chosen_option, cur.deposit);
+      const extras = fieldCharges(cur.field).total;
+      const sum = estimateSummary(cur.options, cur.chosen_option, cur.deposit, extras);
       const { error } = await supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: "service-repair-estimate", recipientEmail: cur.customer.email, idempotencyKey: `sre-${saved.id}-${Date.now()}`,
@@ -165,7 +168,7 @@ export default function ServiceEstimateForm() {
             options: cleanOptions(cur.options).map((o) => ({
               title: MODE_LABEL[o.mode],
               items: o.lines.filter((l) => l.name).map((l) => l.labor ? l.description : `${l.qty} × ${l.name}${l.description ? ` — ${l.description}` : ""}${isBundle(o.mode) ? " (included)" : ""}`),
-              total: money(optionTotal(o)),
+              total: money(optionTotal(o) + extras),
             })),
             deposit: sum.deposit > 0 ? money(sum.deposit) : undefined,
             link: `${window.location.origin}/service-estimate/${saved.public_token}`,
@@ -191,7 +194,9 @@ export default function ServiceEstimateForm() {
   const setHead = (patch: Partial<EstimateHeader>) => setE((p) => ({ ...p, header: { ...p.header, ...patch } }));
   const setEquip = (patch: Partial<EstimateEquipment>) => setE((p) => ({ ...p, equipment: { ...p.equipment, ...patch } }));
 
-  const sum = estimateSummary(e.options, e.chosen_option, e.deposit);
+  const charges = fieldCharges(e.field);
+  const sum = estimateSummary(e.options, e.chosen_option, e.deposit, charges.total);
+  const setField = (patch: Partial<EstimateField>) => setE((p) => ({ ...p, field: { ...p.field, ...patch } }));
   const busy = save.isPending || send.isPending;
   const link = e.public_token ? `/service-estimate/${e.public_token}` : "";
 
@@ -292,6 +297,9 @@ export default function ServiceEstimateForm() {
           </div>
         </CardContent>
       </Card>
+
+      <FieldServiceSections field={e.field} onChange={setField} report={e.internal.report || {}}
+        onReport={(patch) => setE((p) => ({ ...p, internal: { ...p.internal, report: { ...(p.internal.report || {}), ...patch } } }))} />
 
       {e.options.map((o, i) => (
         <div key={o.id} className="space-y-2">
@@ -450,7 +458,17 @@ export default function ServiceEstimateForm() {
         </Card>
         <Card>
           <CardContent className="space-y-2 pt-4 text-sm">
-            <div className="flex items-center justify-between"><span>Summary Total</span><b>{money(sum.total)}</b></div>
+            {charges.lines.map((l) => (
+              <div key={l.label} className="flex items-center justify-between text-muted-foreground"><span>{l.label}</span><span>{money(l.amount)}</span></div>
+            ))}
+            <div className="flex items-center justify-between"><span>Summary Total</span><b data-testid="summary-total">{money(sum.total)}</b></div>
+            <div className="flex items-center justify-between gap-3">
+              <Label>Deposit terms of payment</Label>
+              <Select value={e.field.terms || ""} onValueChange={(v) => setE((p) => ({ ...p, field: { ...p.field, terms: v }, deposit: termsDeposit(sum.total, v) }))}>
+                <SelectTrigger aria-label="Deposit terms of payment" className="w-32"><SelectValue placeholder="Choose" /></SelectTrigger>
+                <SelectContent>{PAYMENT_TERMS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="sre-deposit">Deposit Amount</Label>
               <Input id="sre-deposit" className="w-32 text-right" inputMode="decimal" value={e.deposit ?? ""} placeholder="0.00"

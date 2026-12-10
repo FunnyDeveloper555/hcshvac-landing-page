@@ -407,6 +407,13 @@
       "when": 1796918695090,
       "tag": "0057_service_estimate_customer_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796936788701,
+      "tag": "0058_service_estimate_field_sections",
+      "breakpoints": true
     }
   ]
 }

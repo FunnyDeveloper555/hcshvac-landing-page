@@ -110,3 +110,52 @@ describe("customer online approval", () => {
     expect(approvalProblem({ options: one, name: "Jane Doe", agreed: false })).toBe("Tick the box to authorize the work");
   });
 });
+
+import { fieldCharges, fieldProblems, fieldSections, termsDeposit } from "../src/lib/serviceEstimate";
+
+describe("field form sections", () => {
+  it("opens nothing until a nature of visit is picked", () => {
+    expect(Object.values(fieldSections({})).some(Boolean)).toBe(false);
+  });
+
+  it("shows heating specs for Heating, cooling specs for Cooling and both for Heating and Cooling", () => {
+    expect(fieldSections({ nature: "heating" })).toMatchObject({ heating: true, cooling: false, refrigerant: false });
+    expect(fieldSections({ nature: "cooling" })).toMatchObject({ heating: false, cooling: true, refrigerant: true });
+    expect(fieldSections({ nature: "both" })).toMatchObject({ heating: true, cooling: true, refrigerant: true });
+  });
+
+  it("an inspection report opens only the report", () => {
+    expect(fieldSections({ nature: "inspection" })).toEqual({ heating: false, cooling: false, condemn: false, refrigerant: false, inspection: true, charges: false });
+  });
+
+  it("charges refrigerant by the pound and labor by the hour, plus the service call and diagnostic fee", () => {
+    const c = fieldCharges({ nature: "cooling", refrigerant: { added: true, type: "R410a", lbs: 3, price_per_lb: 95 }, labor_hours: 2, labor_rate: 135, service_call: 49, diagnostic_fee: 85 });
+    expect(c.lines.map((l) => l.amount)).toEqual([285, 270, 49, 85]);
+    expect(c.total).toBe(689);
+  });
+
+  it("does not charge refrigerant that was not added or that belongs to a hidden section", () => {
+    expect(fieldCharges({ nature: "cooling", refrigerant: { added: false, lbs: 3, price_per_lb: 95 } }).total).toBe(0);
+    expect(fieldCharges({ nature: "heating", refrigerant: { added: true, lbs: 3, price_per_lb: 95 } }).total).toBe(0);
+  });
+
+  it("adds the extra charges to the chosen option in the summary", () => {
+    const o = newOption("individual");
+    o.lines = [blankLine({ name: "Capacitor", qty: 1, price: 100 })];
+    expect(estimateSummary([o], o.id, 50, 85)).toMatchObject({ total: 185, deposit: 50, balance: 135 });
+  });
+
+  it("works out the deposit from the payment terms", () => {
+    expect(termsDeposit(2350, "100")).toBe(2350);
+    expect(termsDeposit(2350, "50")).toBe(1175);
+    expect(termsDeposit(900, "33")).toBe(300);
+    expect(termsDeposit(900, "")).toBeNull();
+  });
+
+  it("needs a statement to condemn equipment and pounds when refrigerant is added", () => {
+    expect(fieldProblems({ nature: "heating", condemn: { yes: true } })).toEqual(["Write the basis for condemning the equipment"]);
+    expect(fieldProblems({ nature: "heating", condemn: { yes: true, statement: "Cracked heat exchanger" } })).toEqual([]);
+    expect(fieldProblems({ nature: "cooling", refrigerant: { added: true } })).toEqual(["Enter the pounds of refrigerant added"]);
+    expect(fieldProblems({ nature: "heating", condemn: { yes: false } })).toEqual([]);
+  });
+});

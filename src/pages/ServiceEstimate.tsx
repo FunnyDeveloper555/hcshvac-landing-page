@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle2, Loader2, Printer } from "lucide-react";
 import ServiceEstimateDocument from "@/components/admin/service/ServiceEstimateDocument";
-import { EstimateOption, MODE_LABEL, approvalProblem, estimateSummary, kindOf, money, optionTotal } from "@/lib/serviceEstimate";
+import { EstimateOption, MODE_LABEL, approvalProblem, estimateSummary, fieldCharges, kindOf, money, optionTotal } from "@/lib/serviceEstimate";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -53,7 +53,8 @@ export default function ServiceEstimate() {
   const what = kindOf(data.kind) === "installation" ? "installation estimate" : "service repair estimate";
   // While the customer is still choosing, the document and its summary follow the option they tapped.
   const estimate = { ...data, customer: data.customer || {}, header: data.header || {}, equipment: data.equipment || {}, options, chosen_option: approved ? data.chosen_option : optionId };
-  const sum = estimateSummary(options, optionId, data.deposit);
+  const extras = fieldCharges(data.field).total;
+  const sum = estimateSummary(options, optionId, data.deposit, extras);
 
   return (
     <div className="min-h-screen bg-muted/40 py-6 print:bg-white print:py-0">
@@ -91,7 +92,7 @@ export default function ServiceEstimate() {
                   <label key={o.id} className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm ${optionId === o.id ? "border-primary bg-primary/5" : ""}`}>
                     <input type="radio" name="estimate-option" className="h-4 w-4 shrink-0" checked={optionId === o.id} onChange={() => setPicked(o.id)} />
                     <span className="flex-1"><b>Option {i + 1}</b> — {MODE_LABEL[o.mode]}</span>
-                    <span className="font-semibold">{money(optionTotal(o))}</span>
+                    <span className="font-semibold">{money(optionTotal(o) + extras)}</span>
                   </label>
                 ))}
               </fieldset>

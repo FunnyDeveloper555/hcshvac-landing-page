@@ -6122,6 +6122,7 @@ export type Database = {
           deposit: number | null
           equipment: NonNullable<Json>
           estimate_number: string | null
+          field: NonNullable<Json>
           header: NonNullable<Json>
           id: string
           internal: NonNullable<Json>
@@ -6147,6 +6148,7 @@ export type Database = {
           deposit?: number | null
           equipment?: NonNullable<Json>
           estimate_number?: string | null
+          field?: NonNullable<Json>
           header?: NonNullable<Json>
           id?: string
           internal?: NonNullable<Json>
@@ -6171,6 +6173,7 @@ export type Database = {
           deposit?: number | null
           equipment?: NonNullable<Json>
           estimate_number?: string | null
+          field?: NonNullable<Json>
           header?: NonNullable<Json>
           id?: string
           internal?: NonNullable<Json>

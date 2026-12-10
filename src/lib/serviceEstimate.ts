@@ -32,7 +32,10 @@ export interface EstimateOption {
 
 /** Staff-only details per line id; saved apart from the customer-safe options. */
 export interface LineInternal { our_cost?: number | null; vendor?: string; noted_at?: string }
-export interface EstimateInternal { lines?: Record<string, LineInternal> }
+export type ReportType = "job_notes" | "field" | "escalation" | "transfer";
+/** Technician Field Notes from the paper pad; staff-only, never sent to the customer. */
+export interface TechReport { type?: ReportType | ""; notes?: string; to?: string; reason?: string; next_step?: string }
+export interface EstimateInternal { lines?: Record<string, LineInternal>; report?: TechReport }
 
 export interface EstimateCustomer {
   name?: string; account_number?: string; phone?: string; email?: string;
@@ -91,9 +94,9 @@ export function lineLabels(o: EstimateOption, l: EstimateLine): { price: string;
 }
 
 /** Summary box: the chosen option (the first one until one is picked), deposit, balance and final due. */
-export function estimateSummary(options: EstimateOption[], chosenId?: string | null, deposit?: number | null) {
+export function estimateSummary(options: EstimateOption[], chosenId?: string | null, deposit?: number | null, extras = 0) {
   const chosen = options.find((o) => o.id === chosenId) || options[0];
-  const total = chosen ? optionTotal(chosen) : 0;
+  const total = cents((chosen ? optionTotal(chosen) : 0) + Math.max(0, num(extras)));
   const dep = cents(Math.min(total, Math.max(0, num(deposit))));
   const balance = cents(total - dep);
   return { chosenId: chosen?.id || null, total, deposit: dep, balance, finalDue: balance };
@@ -129,8 +132,8 @@ export function progressText(o: EstimateOption) {
   return p.remaining ? `${added}, ${plural(p.remaining, "selection", "selections")} remaining` : `${added} — complete`;
 }
 
-export function estimateSendBlockers(e: { customer: EstimateCustomer; options: EstimateOption[] }): string[] {
-  const m: string[] = [];
+export function estimateSendBlockers(e: { customer: EstimateCustomer; options: EstimateOption[]; field?: EstimateField | null }): string[] {
+  const m: string[] = [...fieldProblems(e.field)];
   if (!e.customer.email?.trim()) m.push("The customer needs an email address");
   if (!e.options.length) m.push("Add at least one estimate option");
   e.options.forEach((o, i) => {
@@ -153,6 +156,114 @@ export function approvalProblem(a: { options: EstimateOption[]; optionId?: strin
 
 /** Badge wording for an estimate's status. */
 export const statusLabel = (s?: string | null) => (s === "approved" ? "Approved" : s === "sent" ? "Sent" : "Draft");
+
+// ---------- Field service sections (from the paper field forms) ----------
+// Each section shows, prints and charges only when the technician's choices call for it.
+
+export type VisitNature = "heating" | "cooling" | "both" | "estimate" | "inspection" | "warranty";
+export const VISIT_NATURES: { value: VisitNature; label: string }[] = [
+  { value: "heating", label: "Heating System" }, { value: "cooling", label: "Cooling System" },
+  { value: "both", label: "Heating and Cooling" }, { value: "estimate", label: "Estimate" },
+  { value: "inspection", label: "Inspection Report" }, { value: "warranty", label: "Warranty Service" },
+];
+export const natureLabel = (v?: string | null) => VISIT_NATURES.find((n) => n.value === v)?.label || "";
+
+export const HEATING_SPECS: [string, string][] = [
+  ["existing_width", "Existing Width"], ["required_width", "Required Width"], ["btu", "BTU's"], ["flow", "Poise/Flow"],
+  ["afue", "AFUE %"], ["stages", "Stages"], ["blower", "Blower Size"], ["location", "Location"], ["voltage", "Voltage"], ["brand", "Brand"],
+];
+export const COOLING_SPECS: [string, string][] = [
+  ["seer", "SEER"], ["tons", "Tons"], ["coil", "Coil"], ["freon", "Freon"], ["line_set", "Line Set"], ["voltage", "Voltage"], ["brand", "Brand"],
+];
+/** What a technician must stay conscious of; ticked as the basis when equipment is condemned. */
+export const HAZARDS = ["Fire", "Flood", "Electrical", "Carbon Monoxide", "Structural Integrity", "Environmental", "Gas Leak"];
+export const REFRIGERANTS = ["R22", "R410a", "R32", "R454b", "Other"];
+export const PAYMENT_TERMS: { value: string; label: string; pct: number }[] = [
+  { value: "100", label: "100%", pct: 100 }, { value: "50", label: "50% & 50%", pct: 50 }, { value: "33", label: "33%'s", pct: 100 / 3 },
+];
+export const termsLabel = (v?: string | null) => PAYMENT_TERMS.find((t) => t.value === v)?.label || "";
+export const REPORT_TYPES: { value: ReportType; label: string }[] = [
+  { value: "job_notes", label: "Job Notes" }, { value: "field", label: "Field Report" },
+  { value: "escalation", label: "Escalation Report" }, { value: "transfer", label: "Transfer Report" },
+];
+
+export interface EstimateField {
+  nature?: VisitNature | "";
+  visit_date?: string; return_date?: string;
+  heating?: Record<string, string>; cooling?: Record<string, string>;
+  condemn?: { yes?: boolean; hazards?: string[]; statement?: string };
+  refrigerant?: { added?: boolean; type?: string; lbs?: number | null; price_per_lb?: number | null; leak?: boolean };
+  labor_hours?: number | null; labor_rate?: number | null;
+  service_call?: number | null; diagnostic_fee?: number | null;
+  terms?: string;
+  report_basis?: string; report?: string;
+}
+
+/** Which sections the chosen nature of visit opens. Nothing shows until a nature is picked. */
+export function fieldSections(f?: EstimateField | null) {
+  const n = f?.nature || "";
+  return {
+    heating: n === "heating" || n === "both" || n === "estimate" || n === "warranty",
+    cooling: n === "cooling" || n === "both" || n === "estimate" || n === "warranty",
+    condemn: !!n && n !== "inspection",
+    refrigerant: n === "cooling" || n === "both" || n === "warranty",
+    inspection: n === "inspection",
+    charges: !!n && n !== "inspection",
+  };
+}
+
+/** Charges added on top of whichever option is chosen: refrigerant by the pound, hourly labor, service call and diagnostic fee. */
+export function fieldCharges(f?: EstimateField | null): { lines: { label: string; amount: number }[]; total: number } {
+  const show = fieldSections(f);
+  const lines: { label: string; amount: number }[] = [];
+  const add = (label: string, amount: number) => { if (amount > 0) lines.push({ label, amount: cents(amount) }); };
+  const r = f?.refrigerant;
+  if (show.refrigerant && r?.added) add(`${r.type || "Refrigerant"} — ${num(r.lbs)} lbs @ ${money(num(r.price_per_lb))} per lb`, Math.max(0, num(r.lbs)) * Math.max(0, num(r.price_per_lb)));
+  if (show.charges) {
+    add(`Labor — ${num(f?.labor_hours)} hrs @ ${money(num(f?.labor_rate))} per hour`, Math.max(0, num(f?.labor_hours)) * Math.max(0, num(f?.labor_rate)));
+    add("Service Call", num(f?.service_call));
+    add("Diagnostic Fee", num(f?.diagnostic_fee));
+  }
+  return { lines, total: cents(lines.reduce((t, l) => t + l.amount, 0)) };
+}
+
+/** Deposit the chosen payment terms ask for: 100% is the whole total, 50% half, 33%'s a third. */
+export function termsDeposit(total: number, terms?: string | null): number | null {
+  const t = PAYMENT_TERMS.find((x) => x.value === terms);
+  return t ? cents(Math.max(0, num(total)) * t.pct / 100) : null;
+}
+
+/** What must be filled in before a section that was opened can go to the customer. */
+export function fieldProblems(f?: EstimateField | null): string[] {
+  const show = fieldSections(f);
+  const m: string[] = [];
+  if (show.condemn && f?.condemn?.yes && !f.condemn.statement?.trim()) m.push("Write the basis for condemning the equipment");
+  if (show.refrigerant && f?.refrigerant?.added && !(num(f.refrigerant.lbs) > 0)) m.push("Enter the pounds of refrigerant added");
+  if (show.inspection && !f?.report?.trim()) m.push("Write the inspection report");
+  return m;
+}
+
+/** The filled-in specs of a group, in the paper form's order. */
+export const filledSpecs = (defs: [string, string][], values?: Record<string, string>) =>
+  defs.filter(([k]) => values?.[k]?.trim()).map(([k, label]) => [label, values![k].trim()] as [string, string]);
+
+/** The client's own disclosure wording, printed only when the matching section is used. */
+export const CONDEMN_DISCLOSURE = {
+  title: "Condemning of your System/s",
+  intro: "{company} may have elected to “Condemn” your current heating or cooling system. The technician that has opted this action will thoroughly explain to you, the equipment owner, the formal basis of their decision.",
+  points: [
+    "Holds a License, Bond, and Insurance",
+    "Legally liable as the last professional service agent for the continual operation of your equipment",
+    "Obligated by law to perform only service set by the manufacturer’s intended purpose and guideline",
+    "Obligated by law to ensure safety, manufacturer’s set specifications, licensed guidelines, insurance guidelines, and State and Federal regulations are followed",
+  ],
+  close: "{company} cannot and will not compromise the safety or integrity of the owner’s equipment, or reputation of the company, for short term or long term insufficient solutions.",
+};
+export const LEAK_DISCLOSURE = {
+  title: "Leak within a Central Cooling System",
+  intro: "Leaks within your cooling system can be hard to find. When a system is suspected of a leak the field technician must perform a basic leak determination inspection, attempt to find the leak in any obvious locations, and pressure test the system to time out the leak size and loss of volume.",
+  two_lb: "2 lbs of Freon dispensing: for systems that generally require 10 lbs of Freon or less. This can be installed only one time on a system where the leak is believed repaired, or where further proof is needed that there is a leak and not a low initial charge. A service tech is not allowed to return and continue to charge a system they know or suspect to leak.",
+};
 
 // ---------- Parts filter ----------
 
