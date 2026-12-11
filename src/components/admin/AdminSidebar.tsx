@@ -117,6 +117,7 @@ const staticMenuItems: MenuItem[] = [
       { title: "We Installed History", url: "/admin/installations/list", icon: List },
       { title: "New Installation Agreement", url: "/admin/installations/agreements/new", icon: Plus },
       { title: "Installation Agreements", url: "/admin/installations/agreements", icon: List },
+      { title: "Installation Receipts", url: "/admin/installations/receipts", icon: FileCheck },
     ]
   },
   {

@@ -1,0 +1,22 @@
+.installation-receipt-sheet {
+  --receipt-paper: 0 0% 100%;
+  --receipt-ink: 215 28% 17%;
+  --receipt-muted: 215 16% 42%;
+  --receipt-border: 214 20% 87%;
+  --receipt-panel: 210 20% 98%;
+  --receipt-brand: hsl(var(--primary));
+  width: 210mm; max-width: 100%; min-height: 297mm; padding: 14mm;
+  color: hsl(var(--receipt-ink)); background: hsl(var(--receipt-paper));
+  font-family: Roboto, system-ui, sans-serif; font-size: 14px; line-height: 1.45;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.installation-receipt-sheet header { margin: -14mm -14mm 20px; padding: 12mm 14mm 18px; background: var(--receipt-brand); color: hsl(var(--receipt-paper)); }
+.installation-receipt-sheet h2 { color: var(--receipt-brand); }
+.installation-receipt-sheet .receipt-box { border: 1px solid hsl(var(--receipt-border)); border-radius: 5px; overflow-wrap: anywhere; }
+.installation-receipt-sheet .receipt-box-title { border-bottom: 1px solid hsl(var(--receipt-border)); background: hsl(var(--receipt-panel)); padding: 7px 12px; font-weight: 600; }
+.installation-receipt-sheet .receipt-label { color: hsl(var(--receipt-muted)); font-size: 12px; font-weight: 600; }
+.installation-receipt-sheet table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.installation-receipt-sheet th { text-align: left; background: hsl(var(--receipt-panel)); }
+.installation-receipt-sheet td, .installation-receipt-sheet th { padding: 7px 5px; border-bottom: 1px solid hsl(var(--receipt-border)); overflow-wrap: anywhere; }
+.installation-receipt-sheet footer { border-top: 1px solid hsl(var(--receipt-border)); color: hsl(var(--receipt-muted)); }
+@media print { .installation-receipt-sheet { width: 100%; max-width: none; box-shadow: none; } .installation-receipt-sheet tr, .installation-receipt-sheet .receipt-box { break-inside: avoid; } }

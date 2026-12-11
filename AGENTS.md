@@ -39,9 +39,10 @@
 - Best Comfort Page Builder sections reuse the Blue Flame settings shapes and companies JSONB columns; src/lib/bestComfortSections.ts reads the template's own text for editor defaults (useBestComfortDefaults) and applies saved sections for the company named by BEST_COMFORT_SETTINGS_SLUG (separate from BEST_COMFORT_SLUG, which receives form requests), so one set of editors serves both uploaded websites and blank fields keep the template.
 - Form Maker product editors (ConfiguredProductEditor) keep the same upper tabs as the legacy ProductsAdd editor; the layout fields are the Properties tab and productTabsPatch() saves the Summary/Repair Tags/Promotional's fields, so a configured type never loses those sections.
 - New Installation Agreements live in public.installation_agreements; send rules and the appointment built from the tentative start are only in src/lib/installationAgreement.ts, customers read/sign through the token RPCs (get_/sign_installation_agreement) on /agreement/:token, and AgreementDocument is the one printable layout shared by admin print and the customer page.
-- Estimate Form (/estimate-form/:id, staff-only) renders EstimateDocument from estimateDocModel() (src/lib/estimateDocument.ts), which reads only PUBLIC_SPECS so costs/vendors never print; deposit defaults to half the total.
+- Estimate Form is staff-only; estimateDocument.ts uses PUBLIC_SPECS to exclude costs/vendors; deposit defaults to half.
 - Field docs start at StartAppointmentMenu; `?appointment=` prefills + saves a draft.
-- service_estimates: `options`/`field` customer-safe, `internal` staff-only; rules in src/lib/serviceEstimate.ts. Vendor P&A only via tokened sourcing-pa-*. Customer approval: approve_service_estimate; re-send clears it.
+- service_estimates: public options/field, private internal; serviceEstimate.ts owns rules; tokened sourcing-pa-*; approve_service_estimate approvals clear on resend.
 - Parts Filter lists: estimate_part_options (usePartsMatrix), per service_estimates.kind.
 - field_service_reports: staff-only; rules in src/lib/fieldReport.ts; /field-report/:id never selects internal_notes.
+- Receipts snapshot items/units in installation_receipts; installationReceipt.ts owns totals; staff-only print omits internal_notes to protect private notes.
 - Link routes: only in linkRoutes (src/App.tsx).

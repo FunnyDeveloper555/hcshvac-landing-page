@@ -104,7 +104,12 @@ export default function CustomerHistory() {
         .select("id, report_number, report_type, status, completed_at, updated_at, data")
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
-      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: (reports as any[]) || [] };
+      const { data: receipts, error: receiptsError } = await supabase.from("installation_receipts")
+        .select("id, receipt_number, status, completed_at, updated_at")
+        .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
+        .order("updated_at", { ascending: false }).limit(100);
+      if (receiptsError) throw receiptsError;
+      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: (reports as any[]) || [], receipts: receipts || [] };
     },
   });
 
@@ -207,6 +212,7 @@ export default function CustomerHistory() {
                     <TabsTrigger value="texts">Text Messages ({hist?.texts.length || 0})</TabsTrigger>
                     <TabsTrigger value="estimates">Estimates ({hist?.estimates.length || 0})</TabsTrigger>
                     <TabsTrigger value="reports">Reports ({hist?.reports.length || 0})</TabsTrigger>
+                    <TabsTrigger value="receipts">Installation Receipts ({hist?.receipts.length || 0})</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="appointments" className="space-y-2">
@@ -259,6 +265,15 @@ export default function CustomerHistory() {
                         <Badge variant={x.status === "draft" ? "secondary" : "default"}>{x.status}</Badge>
                       </div>
                     ))}
+                  </TabsContent>
+
+                  <TabsContent value="receipts" className="space-y-2">
+                    {!hist?.receipts.length && <Empty text="No installation receipts" />}
+                    {hist?.receipts.map((x) => <div key={x.id} className="flex flex-wrap justify-between gap-2 rounded border p-3 text-sm">
+                      <div><Link to={`/admin/installations/receipts/new?edit=${x.id}`} className="font-medium hover:underline">{x.receipt_number} · New Installation Receipt</Link>
+                        <div className="text-muted-foreground">{x.status === "completed" ? `Completed · ${fmt(x.completed_at)}` : `Draft · saved ${fmt(x.updated_at)}`}</div></div>
+                      <Badge variant={x.status === "draft" ? "secondary" : "default"}>{x.status}</Badge>
+                    </div>)}
                   </TabsContent>
 
                   <TabsContent value="emails" className="space-y-2">

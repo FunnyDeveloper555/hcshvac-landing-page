@@ -12,7 +12,7 @@ export const START_DOCUMENTS: { label: string; to?: (appointmentId: string) => s
   { label: "Field Service Report", to: (id) => `/admin/field-reports/new?appointment=${id}&type=field` },
   { label: "Estimate Form", to: () => "/admin/products/estimates" },
   { label: "New Installation Agreement", to: (id) => `/admin/installations/agreements/new?appointment=${id}` },
-  { label: "New Installation Receipt" },
+  { label: "New Installation Receipt", to: (id) => `/admin/installations/receipts/new?appointment=${id}` },
   { label: "Field Service/Inspection Report", to: (id) => `/admin/field-reports/new?appointment=${id}&type=inspection` },
   { label: "Field Service Estimate Approval" },
   { label: "Field Service Receipt" },

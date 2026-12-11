@@ -124,6 +124,8 @@ import ServiceEstimatesList from "@/components/admin/service/ServiceEstimatesLis
 import PartsListsEditor from "@/components/admin/service/PartsListsEditor";
 import FieldServiceReportForm from "@/components/admin/service/FieldServiceReportForm";
 import FieldServiceReportsList from "@/components/admin/service/FieldServiceReportsList";
+import InstallationReceiptForm from "@/components/admin/installations/InstallationReceiptForm";
+import InstallationReceiptsList from "@/components/admin/installations/InstallationReceiptsList";
 import InstallationAgreementsList from "@/components/admin/installations/InstallationAgreementsList";
 import InventoryAdd from "@/components/admin/inventory/InventoryAdd";
 import InventoryList from "@/components/admin/inventory/InventoryList";
@@ -350,6 +352,8 @@ const Admin = () => {
               <Route path="/installations/list" element={<InstallationsList />} />
               <Route path="/installations/agreements/new" element={<InstallationAgreementForm />} />
               <Route path="/installations/agreements" element={<InstallationAgreementsList />} />
+              <Route path="/installations/receipts/new" element={<InstallationReceiptForm />} />
+              <Route path="/installations/receipts" element={<InstallationReceiptsList />} />
               <Route path="/service-estimates/new" element={<ServiceEstimateForm />} />
               <Route path="/service-estimates" element={<ServiceEstimatesList />} />
               <Route path="/field-reports/new" element={<FieldServiceReportForm />} />

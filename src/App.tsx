@@ -14,6 +14,7 @@ import InstallationAgreement from "./pages/InstallationAgreement";
 import EstimateForm from "./pages/EstimateForm";
 import ServiceEstimate from "./pages/ServiceEstimate";
 import FieldReport from "./pages/FieldReport";
+import InstallationReceipt from "./pages/InstallationReceipt";
 import SourcingResponse from "./pages/SourcingResponse";
 import HireApplicationForm from "./pages/HireApplicationForm";
 import CompanyLanding from "./pages/CompanyLanding";
@@ -62,6 +63,7 @@ const linkRoutes = (
     <Route path="/estimate-form/:id" element={<EstimateForm />} />
     <Route path="/service-estimate/:token" element={<ServiceEstimate />} />
     <Route path="/field-report/:id" element={<FieldReport />} />
+    <Route path="/installation-receipt/:id" element={<InstallationReceipt />} />
     <Route path="/ticket/SPA/:token" element={<SourcingResponse />} />
   </>
 );

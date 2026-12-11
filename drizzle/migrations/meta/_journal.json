@@ -428,6 +428,13 @@
       "when": 1797010121013,
       "tag": "0060_field_service_reports_policy_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797017201756,
+      "tag": "0061_installation_receipts",
+      "breakpoints": true
     }
   ]
 }

@@ -50,7 +50,7 @@
 - [x] Phase 2: Service Repair Estimate (single items, 2/3-part bundles, maintenance), Parts Filter with six categories and spec sub-menu, customer document and email.
 - [x] Phase 3: Vendor price & availability texts/emails with a private response page at /ticket/SPA/…; answers show on the estimate. Real vendor send not exercised.
 - [x] Phase 4: Agreement We Will / First Year lists, automatic Bid number, date and time stamps, opening from an appointment.
-- [ ] Build the nine remaining field documents in the menu (waits on the user choosing which comes next).
+- [ ] Build the remaining field documents in the menu (waits on the user choosing which comes next).
 - [ ] Repair parts are not in the Products list yet (waits on the client's parts data), so the Parts Filter finds no catalog matches.
 
 # Installation agreement warranty additions
@@ -65,3 +65,8 @@
 
 # Field Service Report
 - [x] Field Service Report from Start Appointment: five report types, photos & video, staff-only notes, completion stamp, printable sheet, list and customer history; verified in the app.
+
+# New Installation Receipt
+- [x] Add staff-only saved receipts with appointment prefill and automatic numbering.
+- [x] Build template-based receipt editing, installed units, totals, print view, list and customer history.
+- [x] Test calculations and verify the signed-in save, reload, completion, reopen, print and delete flow; remove temporary records.
