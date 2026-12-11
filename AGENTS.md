@@ -31,7 +31,7 @@
 - Blue Flame services.html editing is config-driven by SERVICES_SECTIONS in src/lib/blueFlameServicesPage.ts (stored in companies.services_page per section key), so the editor, defaults and website stay aligned from one definition.
 - Pricing rules live in public.pricing_rules; selling price math and rule matching (company+type > type > company > default) are only in src/lib/pricingRules.ts so every screen prices the same way.
 - Bulk pricing writes products.selling_price/pricing_rule_id from the Products List selection via BulkPricingDialog; Our Cost is read only through productOurCost() in src/lib/pricingRules.ts so every screen agrees on cost.
-- Bundle Maker estimates: one product_estimates row with a JSONB snapshot, so saved prices never change; financing math only in src/lib/bundleMath.ts.
+- Bundle Maker estimates: one product_estimates row with a JSONB snapshot, so prices stay; finance math in src/lib/bundleMath.ts.
 - Vendor sourcing uses one session ID per task (sourcing.session_id); workitem-notify sends the full header on the first text and a short "Session X (cont.)" follow-up after, then schedules vendor-noreply-alert ~2 min later in the background (no cron), and receive-vendor-sms marks vendors replied so alerts fire once only when needed.
 - Bundles (public.product_bundles) are built in Bundle Maker and shown on company websites only when is_showing; estimates store data.lines (product | bundle | custom_bundle snapshots) with math in src/lib/bundles.ts, legacy single-bundle estimates map to one custom_bundle line, and every finance calculator reads the shared public.finance_plans so loan plans are edited once.
 
@@ -44,4 +44,4 @@
 - service_estimates: `options`/`field` customer-safe, `internal` staff-only; rules in src/lib/serviceEstimate.ts. Vendor P&A only via tokened sourcing-pa-*. Customer approval: approve_service_estimate; re-send clears it.
 - Parts Filter lists: estimate_part_options (usePartsMatrix), per service_estimates.kind.
 - field_service_reports: staff-only; rules in src/lib/fieldReport.ts; /field-report/:id never selects internal_notes.
-- Link routes: only in linkRoutes (src/App.tsx), shared by all hosts.
+- Link routes: only in linkRoutes (src/App.tsx).
