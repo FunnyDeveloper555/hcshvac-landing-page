@@ -13,6 +13,7 @@ import QuoteApproval from "./pages/QuoteApproval";
 import InstallationAgreement from "./pages/InstallationAgreement";
 import EstimateForm from "./pages/EstimateForm";
 import ServiceEstimate from "./pages/ServiceEstimate";
+import FieldReport from "./pages/FieldReport";
 import SourcingResponse from "./pages/SourcingResponse";
 import HireApplicationForm from "./pages/HireApplicationForm";
 import CompanyLanding from "./pages/CompanyLanding";
@@ -51,6 +52,20 @@ if (
 
 
 
+/** Emailed, texted and printable document links. Listed once so they open on the main site and on every company site. */
+const linkRoutes = (
+  <>
+    <Route path="/apply/:token" element={<HireApplicationForm />} />
+    <Route path="/book/:token" element={<BookingForm />} />
+    <Route path="/quote/:token" element={<QuoteApproval />} />
+    <Route path="/agreement/:token" element={<InstallationAgreement />} />
+    <Route path="/estimate-form/:id" element={<EstimateForm />} />
+    <Route path="/service-estimate/:token" element={<ServiceEstimate />} />
+    <Route path="/field-report/:id" element={<FieldReport />} />
+    <Route path="/ticket/SPA/:token" element={<SourcingResponse />} />
+  </>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -62,13 +77,7 @@ const App = () => (
              but still expose public token-based flows so links work from
              any host (apex or subdomain). */
           <Routes>
-            <Route path="/apply/:token" element={<HireApplicationForm />} />
-            <Route path="/book/:token" element={<BookingForm />} />
-            <Route path="/quote/:token" element={<QuoteApproval />} />
-            <Route path="/agreement/:token" element={<InstallationAgreement />} />
-            <Route path="/estimate-form/:id" element={<EstimateForm />} />
-            <Route path="/service-estimate/:token" element={<ServiceEstimate />} />
-            <Route path="/ticket/SPA/:token" element={<SourcingResponse />} />
+            {linkRoutes}
             <Route path="/applicant" element={<ApplicantPortal />} />
             <Route path="/applicant/set-password" element={<ApplicantSetPassword />} />
             <Route path="/auth" element={<Auth />} />
@@ -83,14 +92,8 @@ const App = () => (
             <Route path="/registration" element={<Registration />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/admin/*" element={<Admin />} />
+            {linkRoutes}
             <Route path="/services/:id" element={<ServiceDetail />} />
-            <Route path="/book/:token" element={<BookingForm />} />
-            <Route path="/quote/:token" element={<QuoteApproval />} />
-            <Route path="/agreement/:token" element={<InstallationAgreement />} />
-            <Route path="/estimate-form/:id" element={<EstimateForm />} />
-            <Route path="/service-estimate/:token" element={<ServiceEstimate />} />
-            <Route path="/ticket/SPA/:token" element={<SourcingResponse />} />
-            <Route path="/apply/:token" element={<HireApplicationForm />} />
             <Route path="/company/:slug" element={<CompanyLanding />} />
             <Route path="/company/:slug/:massSlug" element={<CompanyLanding />} />
             <Route path="/products" element={<Products />} />

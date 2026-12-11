@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Search } from "lucide-react";
 import { format } from "date-fns";
 import { AppointmentAttachments } from "@/components/admin/appointments/AppointmentAttachments";
+import { reportTitle } from "@/lib/fieldReport";
 
 const digits = (p?: string | null) => (p || "").replace(/\D/g, "").slice(-10);
 const fmt = (d?: string | null) => (d ? format(new Date(d), "MM-dd-yyyy h:mm a") : "—");
@@ -99,7 +100,11 @@ export default function CustomerHistory() {
         .select("id, kind, estimate_number, status, sent_at, approved_at, approved_name, updated_at")
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
-      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [] };
+      const { data: reports } = await supabase.from("field_service_reports")
+        .select("id, report_number, report_type, status, completed_at, updated_at, data")
+        .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
+        .order("updated_at", { ascending: false }).limit(100);
+      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: (reports as any[]) || [] };
     },
   });
 
@@ -201,6 +206,7 @@ export default function CustomerHistory() {
                     <TabsTrigger value="calls">Call Logs ({hist?.calls.length || 0})</TabsTrigger>
                     <TabsTrigger value="texts">Text Messages ({hist?.texts.length || 0})</TabsTrigger>
                     <TabsTrigger value="estimates">Estimates ({hist?.estimates.length || 0})</TabsTrigger>
+                    <TabsTrigger value="reports">Reports ({hist?.reports.length || 0})</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="appointments" className="space-y-2">
@@ -230,6 +236,24 @@ export default function CustomerHistory() {
                           <div className="text-muted-foreground">
                             {x.status === "approved" ? `Approved online by ${x.approved_name} · ${fmt(x.approved_at)}`
                               : x.status === "sent" ? `Emailed to the customer · ${fmt(x.sent_at)}` : `Draft · saved ${fmt(x.updated_at)}`}
+                          </div>
+                        </div>
+                        <Badge variant={x.status === "draft" ? "secondary" : "default"}>{x.status}</Badge>
+                      </div>
+                    ))}
+                  </TabsContent>
+
+                  <TabsContent value="reports" className="space-y-2">
+                    {!hist?.reports.length && <Empty text="No field service reports" />}
+                    {hist?.reports.map((x: any) => (
+                      <div key={x.id} className="border rounded p-3 text-sm flex justify-between gap-2">
+                        <div>
+                          <Link to={`/admin/field-reports/new?edit=${x.id}`} className="font-medium underline-offset-2 hover:underline">
+                            {x.report_number} · {reportTitle(x.report_type)}
+                          </Link>
+                          <div className="text-muted-foreground">
+                            {x.status === "completed" ? `Completed · ${fmt(x.completed_at)}` : `Draft · saved ${fmt(x.updated_at)}`}
+                            {x.data?.technician ? ` · ${x.data.technician}` : ""}
                           </div>
                         </div>
                         <Badge variant={x.status === "draft" ? "secondary" : "default"}>{x.status}</Badge>

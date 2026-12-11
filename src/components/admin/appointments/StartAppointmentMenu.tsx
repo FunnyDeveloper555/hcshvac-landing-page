@@ -9,11 +9,11 @@ import { ChevronDown, Play } from "lucide-react";
 export const START_DOCUMENTS: { label: string; to?: (appointmentId: string) => string }[] = [
   { label: "New Service Repair Estimate", to: (id) => `/admin/service-estimates/new?appointment=${id}` },
   { label: "New Installation Estimate", to: (id) => `/admin/service-estimates/new?appointment=${id}&kind=installation` },
-  { label: "Field Service Report" },
+  { label: "Field Service Report", to: (id) => `/admin/field-reports/new?appointment=${id}&type=field` },
   { label: "Estimate Form", to: () => "/admin/products/estimates" },
   { label: "New Installation Agreement", to: (id) => `/admin/installations/agreements/new?appointment=${id}` },
   { label: "New Installation Receipt" },
-  { label: "Field Service/Inspection Report" },
+  { label: "Field Service/Inspection Report", to: (id) => `/admin/field-reports/new?appointment=${id}&type=inspection` },
   { label: "Field Service Estimate Approval" },
   { label: "Field Service Receipt" },
   { label: "Buyer/Seller Report Form" },

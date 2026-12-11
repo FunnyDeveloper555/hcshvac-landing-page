@@ -62,3 +62,6 @@
 - [x] Installation Estimate from Start Appointment with its own number and materials list; verified in the app.
 - [x] Staff editor for the Parts Filter columns under Services → Estimate Parts Lists; verified add, rename, remove.
 - [ ] Tag purchases back to Series number and supplier; brand choice loading tagged suppliers (waits on parts being in the Products list).
+
+# Field Service Report
+- [x] Field Service Report from Start Appointment: five report types, photos & video, staff-only notes, completion stamp, printable sheet, list and customer history; verified in the app.

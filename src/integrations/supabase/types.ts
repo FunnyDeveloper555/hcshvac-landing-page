@@ -3514,6 +3514,83 @@ export type Database = {
         }
         Relationships: []
       }
+      field_service_reports: {
+        Row: {
+          appointment_id: string | null
+          company_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          customer: NonNullable<Json>
+          customer_id: string | null
+          data: NonNullable<Json>
+          id: string
+          internal_notes: string | null
+          photos: NonNullable<Json>
+          report_number: string | null
+          report_type: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_service_reports_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_reports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_service_reports_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       file_folders: {
         Row: {
           created_at: string
