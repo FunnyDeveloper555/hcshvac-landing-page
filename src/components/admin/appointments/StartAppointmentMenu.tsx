@@ -14,7 +14,7 @@ export const START_DOCUMENTS: { label: string; to?: (appointmentId: string) => s
   { label: "New Installation Agreement", to: (id) => `/admin/installations/agreements/new?appointment=${id}` },
   { label: "New Installation Receipt", to: (id) => `/admin/installations/receipts/new?appointment=${id}` },
   { label: "Field Service/Inspection Report", to: (id) => `/admin/field-reports/new?appointment=${id}&type=inspection` },
-  { label: "Field Service Estimate Approval" },
+  { label: "Field Service Estimate Approval", to: (id) => `/admin/estimate-approvals?appointment=${id}` },
   { label: "Field Service Receipt" },
   { label: "Buyer/Seller Report Form" },
   { label: "Right to Repair and Correct" },

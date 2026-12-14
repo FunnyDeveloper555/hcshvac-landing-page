@@ -27,7 +27,7 @@ interface Row {
   id?: string; kind?: EstimateKind; estimate_number?: string | null; company_id?: string | null; appointment_id?: string | null; customer_id?: string | null;
   customer: EstimateCustomer; header: EstimateHeader; equipment: EstimateEquipment; options: EstimateOption[];
   chosen_option?: string | null; deposit?: number | null; customer_notes?: string | null; internal: EstimateInternal; field: EstimateField;
-  status?: string; public_token?: string; sent_at?: string | null; approved_at?: string | null; approved_name?: string | null; created_at?: string; updated_at?: string;
+  status?: string; public_token?: string; sent_at?: string | null; approved_at?: string | null; approved_name?: string | null; declined_at?: string | null; declined_name?: string | null; created_at?: string; updated_at?: string;
 }
 const empty = (): Row => ({ customer: {}, header: { financial_terms: "C.O.D" }, equipment: {}, options: [newOption("individual")], internal: {}, field: {}, status: "draft" });
 const stamp = (d?: string | null) => (d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "");
@@ -171,14 +171,14 @@ export default function ServiceEstimateForm() {
               total: money(optionTotal(o) + extras),
             })),
             deposit: sum.deposit > 0 ? money(sum.deposit) : undefined,
-            link: `${window.location.origin}/service-estimate/${saved.public_token}`,
+            link: `${window.location.origin}/service-estimate-approval/${saved.public_token}`,
           },
         },
       });
       if (error) throw new Error(`Saved, but the email could not be sent: ${error.message}`);
-      const { data: after, error: upErr } = await supabase.from("service_estimates" as any).update({ status: "sent", sent_at: new Date().toISOString(), approved_at: null, approved_name: null } as any).eq("id", saved.id).select().single();
+      const { data: after, error: upErr } = await supabase.from("service_estimates" as any).update({ status: "sent", sent_at: new Date().toISOString(), approved_at: null, approved_name: null, declined_at: null, declined_name: null } as any).eq("id", saved.id).select().single();
       if (upErr) throw upErr;
-      setE((p) => ({ ...p, status: (after as any).status, sent_at: (after as any).sent_at, approved_at: null, approved_name: null, updated_at: (after as any).updated_at }));
+      setE((p) => ({ ...p, status: (after as any).status, sent_at: (after as any).sent_at, approved_at: null, approved_name: null, declined_at: null, declined_name: null, updated_at: (after as any).updated_at }));
       return after as any;
     },
     onSuccess: (s) => toast.success(`${s.estimate_number} emailed to ${latest.current.customer.email} · ${stamp(s.sent_at)}`),
@@ -229,6 +229,7 @@ export default function ServiceEstimateForm() {
         </div>
       </div>
 
+      {e.status === "declined" && <div role="status" className="rounded-md border border-destructive/50 p-3 text-sm">Declined by {e.declined_name} · {stamp(e.declined_at)}. Use Email Again to request a fresh decision after revisions.</div>}
       {e.status === "approved" && (
         <div role="status" data-testid="approval-banner" className="flex items-start gap-2 rounded-md border border-success/50 bg-success/10 px-3 py-2 text-sm text-success">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
@@ -482,12 +483,13 @@ export default function ServiceEstimateForm() {
       </div>
 
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
+        {e.id && <Button variant="outline" size="sm" asChild><Link to={`/admin/estimate-approvals?estimate=${e.id}`}>Approval Form</Link></Button>}
         {link && <Button variant="ghost" size="sm" asChild><a href={link} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Preview / Print</a></Button>}
         <Button variant="outline" disabled={busy} onClick={() => save.mutate()}>
           {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save as Draft
         </Button>
         <Button disabled={busy} onClick={() => send.mutate()}>
-          {send.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}{e.status === "sent" || e.status === "approved" ? "Email Again" : "Email to Customer"}
+          {send.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}{e.status === "sent" || e.status === "approved" || e.status === "declined" ? "Email Again" : "Email to Customer"}
         </Button>
       </div>
 

@@ -159,3 +159,22 @@ describe("field form sections", () => {
     expect(fieldProblems({ nature: "heating", condemn: { yes: false } })).toEqual([]);
   });
 });
+
+import { decisionProblem, statusLabel } from "../src/lib/serviceEstimate";
+describe("approval form decisions", () => {
+  const options = [newOption("individual"),newOption("bundle2")];
+  it("declines the entire proposal without choosing an option", () => {
+    expect(decisionProblem({ decision:"decline",options,name:"Jane Doe",agreed:true })).toBeNull();
+  });
+  it("requires a name and confirmation for decline", () => {
+    expect(decisionProblem({ decision:"decline",options,name:" ",agreed:true })).toBe("Type your full name");
+    expect(decisionProblem({ decision:"decline",options,name:"Jane Doe",agreed:false })).toBe("Tick the box to confirm your decision");
+  });
+  it("still requires an option for approval", () => {
+    expect(decisionProblem({ decision:"approve",options,name:"Jane Doe",agreed:true })).toBe("Choose the option you want");
+  });
+  it("rejects names longer than the server limit", () => {
+    expect(decisionProblem({ decision:"decline",options,name:"a".repeat(121),agreed:true })).toBe("Full name must be 120 characters or fewer");
+  });
+  it("distinguishes declined from draft", () => { expect(statusLabel("declined")).toBe("Declined"); });
+});

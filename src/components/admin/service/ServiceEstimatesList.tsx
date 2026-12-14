@@ -17,7 +17,7 @@ export default function ServiceEstimatesList() {
     queryKey: ["service-estimates", page], staleTime: 30000,
     queryFn: async () => {
       const { data, count, error } = await supabase.from("service_estimates" as any)
-        .select("id, kind, estimate_number, customer, header, options, field, chosen_option, deposit, status, sent_at, approved_at, approved_name, updated_at, public_token, companies(name)", { count: "exact" })
+        .select("id, kind, estimate_number, customer, header, options, field, chosen_option, deposit, status, sent_at, approved_at, approved_name, declined_at, declined_name, updated_at, public_token, companies(name)", { count: "exact" })
         .order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
       if (error) throw error;
       return { rows: (data as any[]) || [], count: count || 0 };
@@ -54,11 +54,13 @@ export default function ServiceEstimatesList() {
                     <TableCell className="text-right">{money(estimateSummary((r.options || []) as EstimateOption[], r.chosen_option, r.deposit, fieldCharges(r.field).total).total)}</TableCell>
                     <TableCell>
                       <Badge className={r.status === "approved" ? "bg-success text-success-foreground hover:bg-success" : ""} variant={r.status === "draft" ? "secondary" : "default"}>{statusLabel(r.status)}</Badge>
+                      {r.status === "declined" && <div className="mt-1 text-xs text-muted-foreground">{r.declined_name} · {new Date(r.declined_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div>}
                       {r.status === "approved" && <div className="mt-1 text-xs text-muted-foreground">{r.approved_name} · {new Date(r.approved_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div>}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{new Date(r.updated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</TableCell>
                     <TableCell className="space-x-2 text-right">
                       <Button size="sm" variant="outline" asChild><Link to={`/admin/service-estimates/new?edit=${r.id}`}>Open</Link></Button>
+                      <Button size="sm" variant="outline" asChild><Link to={`/admin/estimate-approvals?estimate=${r.id}`}>Approval Form</Link></Button>
                       <Button size="sm" variant="ghost" asChild><a href={`/service-estimate/${r.public_token}`} target="_blank" rel="noopener noreferrer">Print</a></Button>
                     </TableCell>
                   </TableRow>

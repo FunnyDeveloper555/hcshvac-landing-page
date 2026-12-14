@@ -120,6 +120,7 @@ import InstallationsAdd from "@/components/admin/installations/InstallationsAdd"
 import InstallationsList from "@/components/admin/installations/InstallationsList";
 import InstallationAgreementForm from "@/components/admin/installations/InstallationAgreementForm";
 import ServiceEstimateForm from "@/components/admin/service/ServiceEstimateForm";
+import EstimateApprovalForm from "@/components/admin/service/EstimateApprovalForm";
 import ServiceEstimatesList from "@/components/admin/service/ServiceEstimatesList";
 import PartsListsEditor from "@/components/admin/service/PartsListsEditor";
 import FieldServiceReportForm from "@/components/admin/service/FieldServiceReportForm";
@@ -356,6 +357,7 @@ const Admin = () => {
               <Route path="/installations/receipts" element={<InstallationReceiptsList />} />
               <Route path="/service-estimates/new" element={<ServiceEstimateForm />} />
               <Route path="/service-estimates" element={<ServiceEstimatesList />} />
+              <Route path="/estimate-approvals" element={<EstimateApprovalForm />} />
               <Route path="/field-reports/new" element={<FieldServiceReportForm />} />
               <Route path="/field-reports" element={<FieldServiceReportsList />} />
               <Route path="/inventory/add" element={<InventoryAdd />} />

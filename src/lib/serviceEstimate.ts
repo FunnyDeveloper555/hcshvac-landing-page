@@ -155,7 +155,15 @@ export function approvalProblem(a: { options: EstimateOption[]; optionId?: strin
 }
 
 /** Badge wording for an estimate's status. */
-export const statusLabel = (s?: string | null) => (s === "approved" ? "Approved" : s === "sent" ? "Sent" : "Draft");
+export const statusLabel = (s?: string | null) => (s === "declined" ? "Declined" : s === "approved" ? "Approved" : s === "sent" ? "Sent" : "Draft");
+
+export function decisionProblem(a: { decision: "approve" | "decline"; options: EstimateOption[]; optionId?: string | null; name: string; agreed: boolean }): string | null {
+  if (a.name.trim().length > 120) return "Full name must be 120 characters or fewer";
+  if (a.decision === "approve") return approvalProblem(a);
+  if (a.name.trim().length < 2) return "Type your full name";
+  if (!a.agreed) return "Tick the box to confirm your decision";
+  return null;
+}
 
 // ---------- Field service sections (from the paper field forms) ----------
 // Each section shows, prints and charges only when the technician's choices call for it.

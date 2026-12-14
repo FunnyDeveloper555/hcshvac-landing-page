@@ -70,3 +70,8 @@
 - [x] Add staff-only saved receipts with appointment prefill and automatic numbering.
 - [x] Build template-based receipt editing, installed units, totals, print view, list and customer history.
 - [x] Test calculations and verify the signed-in save, reload, completion, reopen, print and delete flow; remove temporary records.
+
+# Field Service Estimate Approval
+- [x] Link the supplied approval template to saved appointment estimates and existing customer decisions.
+- [x] Add signed decline decisions and expose status in estimates and customer history.
+- [x] Verify template, appointment launcher, approval/decline privacy, locked signatures, phone layout and printable output; temporary records removed.

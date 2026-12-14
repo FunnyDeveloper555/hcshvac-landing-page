@@ -41,7 +41,7 @@
 - New Installation Agreements live in public.installation_agreements; send rules and the appointment built from the tentative start are only in src/lib/installationAgreement.ts, customers read/sign through the token RPCs (get_/sign_installation_agreement) on /agreement/:token, and AgreementDocument is the one printable layout shared by admin print and the customer page.
 - Estimate Form is staff-only; estimateDocument.ts uses PUBLIC_SPECS to exclude costs/vendors; deposit defaults to half.
 - Field docs start at StartAppointmentMenu; `?appointment=` prefills + saves a draft.
-- service_estimates: public options/field, private internal; serviceEstimate.ts owns rules; tokened sourcing-pa-*; approve_service_estimate approvals clear on resend.
+- Estimate approval sheets reuse service_estimates prices/tokens; approval and decline RPCs lock decisions, resend clears signatures; public views omit internal data.
 - Parts Filter lists: estimate_part_options (usePartsMatrix), per service_estimates.kind.
 - field_service_reports: staff-only; rules in src/lib/fieldReport.ts; /field-report/:id never selects internal_notes.
 - Receipts snapshot items/units in installation_receipts; installationReceipt.ts owns totals; staff-only print omits internal_notes to protect private notes.

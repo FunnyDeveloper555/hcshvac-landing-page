@@ -6273,6 +6273,8 @@ export type Database = {
           customer: NonNullable<Json>
           customer_id: string | null
           customer_notes: string | null
+          declined_at: string | null
+          declined_name: string | null
           deposit: number | null
           equipment: NonNullable<Json>
           estimate_number: string | null
@@ -6299,6 +6301,8 @@ export type Database = {
           customer?: NonNullable<Json>
           customer_id?: string | null
           customer_notes?: string | null
+          declined_at?: string | null
+          declined_name?: string | null
           deposit?: number | null
           equipment?: NonNullable<Json>
           estimate_number?: string | null
@@ -6324,6 +6328,8 @@ export type Database = {
           customer?: NonNullable<Json>
           customer_id?: string | null
           customer_notes?: string | null
+          declined_at?: string | null
+          declined_name?: string | null
           deposit?: number | null
           equipment?: NonNullable<Json>
           estimate_number?: string | null
@@ -7465,6 +7471,10 @@ export type Database = {
           scheduled_time: string
           submitted_at: string
         }[]
+      }
+      decline_service_estimate: {
+        Args: { _name: string; _token: string }
+        Returns: string
       }
       delete_email: {
         Args: { message_id: number; queue_name: string }

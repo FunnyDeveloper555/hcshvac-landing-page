@@ -19,6 +19,8 @@ export interface ServiceEstimateDoc {
   sent_at?: string | null;
   approved_at?: string | null;
   approved_name?: string | null;
+  declined_at?: string | null;
+  declined_name?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
 }
@@ -204,6 +206,7 @@ export default function ServiceEstimateDocument({ estimate: e, company }: { esti
         <div style={{ textAlign: "right", fontSize: 12, color: muted, marginTop: 4 }}>Summary shows option 1 until an option is chosen.</div>
       )}
 
+      {e.declined_at && <div style={{ marginTop: 16, border, borderRadius: 5, padding: "8px 12px", fontSize: 13, breakInside: "avoid" }}><b>Declined online</b> by {e.declined_name} on {stamp(e.declined_at)}. Typed name accepted as electronic signature.</div>}
       {e.approved_at && (
         <div style={{ marginTop: 16, border: "1px solid #15803d", borderRadius: 5, padding: "8px 12px", fontSize: 13, color: "#15803d", breakInside: "avoid" }}>
           <b>✓ Approved online</b> by {e.approved_name} on {stamp(e.approved_at)}. Typed name accepted as electronic signature.

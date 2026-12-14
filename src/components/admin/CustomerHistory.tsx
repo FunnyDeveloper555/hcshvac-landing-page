@@ -97,7 +97,7 @@ export default function CustomerHistory() {
         ...(smsRes.data || []).map((s: any) => ({ id: s.id, at: s.created_at, dir: "Sent", who: "System", body: s.message, src: `Appointment ${s.kind || ""}`.trim(), status: s.status })),
       ].sort((a, b) => (a.at < b.at ? 1 : -1));
       const { data: estimates } = await supabase.from("service_estimates" as any)
-        .select("id, kind, estimate_number, status, sent_at, approved_at, approved_name, updated_at")
+        .select("id, kind, estimate_number, status, sent_at, approved_at, approved_name, declined_at, declined_name, updated_at")
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
       const { data: reports } = await supabase.from("field_service_reports")
@@ -241,6 +241,7 @@ export default function CustomerHistory() {
                           </Link>
                           <div className="text-muted-foreground">
                             {x.status === "approved" ? `Approved online by ${x.approved_name} · ${fmt(x.approved_at)}`
+                              : x.status === "declined" ? `Declined online by ${x.declined_name} · ${fmt(x.declined_at)}`
                               : x.status === "sent" ? `Emailed to the customer · ${fmt(x.sent_at)}` : `Draft · saved ${fmt(x.updated_at)}`}
                           </div>
                         </div>
