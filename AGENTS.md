@@ -46,3 +46,4 @@
 - field_service_reports: staff-only; rules in src/lib/fieldReport.ts; /field-report/:id never selects internal_notes.
 - Receipts share editor/print via service flag; installationReceipt.ts owns totals, fieldServiceReceipt.ts payment rules; private notes never print.
 - Link routes: only in linkRoutes (src/App.tsx).
+- Password emails (invite, forgot, admin-sent) open /reset-password via passwordPageUrl; rules in src/lib/passwordRules.ts. Staff choose their own password; admins never set one.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminLog } from "@/hooks/useAdminLog";
+import { passwordPageUrl } from "@/lib/passwordRules";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +47,7 @@ export default function UsersList() {
   const [inviteRole, setInviteRole] = useState<AppRole>("user");
   const [inviteDisplayName, setInviteDisplayName] = useState("");
   const [inviting, setInviting] = useState(false);
+  const [sendingLinkTo, setSendingLinkTo] = useState<string | null>(null);
   const [groupDialogOpen, setGroupDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<ProfileWithRoles | null>(null);
 
@@ -175,7 +177,7 @@ export default function UsersList() {
     setInviting(true);
     try {
       const resp = await supabase.functions.invoke("invite-user", {
-        body: { email: inviteEmail.trim(), role: inviteRole, display_name: inviteDisplayName.trim() || undefined },
+        body: { email: inviteEmail.trim(), role: inviteRole, display_name: inviteDisplayName.trim() || undefined, redirect_to: passwordPageUrl(window.location.origin) },
       });
       if (resp.error) throw new Error(resp.error.message || "Invite failed");
       if (resp.data?.error) throw new Error(resp.data.error);
@@ -190,6 +192,18 @@ export default function UsersList() {
     } finally {
       setInviting(false);
     }
+  };
+
+  // Email a link so the person can choose (or replace) their own password
+  const sendPasswordLink = async (userId: string, email: string) => {
+    setSendingLinkTo(email);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: passwordPageUrl(window.location.origin),
+    });
+    setSendingLinkTo(null);
+    if (error) return toast.error(error.message);
+    toast.success(`Password link sent to ${email}`);
+    logAction("update", "auth", userId, { action: "password_link_sent", email });
   };
 
   const filtered = users.filter(
@@ -366,6 +380,17 @@ export default function UsersList() {
                             ))}
                           </SelectContent>
                         </Select>
+                        {user.email && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="mt-1 w-[140px] text-xs"
+                            disabled={sendingLinkTo === user.email}
+                            onClick={() => sendPasswordLink(user.user_id, user.email!)}
+                          >
+                            {sendingLinkTo === user.email ? "Sending..." : "Send password link"}
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}

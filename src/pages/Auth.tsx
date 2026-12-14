@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { VendorRegistrationForm } from "@/components/VendorRegistrationForm";
+import { passwordPageUrl } from "@/lib/passwordRules";
 
 const authSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -92,6 +93,24 @@ const Auth = () => {
     }
   };
 
+  const handleForgotPassword = async () => {
+    const parsed = z.string().email().safeParse(email.trim());
+    if (!parsed.success) {
+      toast({ title: "Enter your email first", description: "Type your email above, then choose Forgot password.", variant: "destructive" });
+      return;
+    }
+    setIsLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+      redirectTo: passwordPageUrl(window.location.origin),
+    });
+    setIsLoading(false);
+    if (error) {
+      toast({ title: "Could not send the link", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Check your email", description: "If that email has an account, a link to set a new password is on its way. Check the junk folder too." });
+    }
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -171,6 +190,9 @@ const Auth = () => {
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? "Signing in..." : "Sign In"}
+                </Button>
+                <Button type="button" variant="link" className="w-full h-auto p-0" disabled={isLoading} onClick={handleForgotPassword}>
+                  Forgot password?
                 </Button>
               </form>
             </TabsContent>

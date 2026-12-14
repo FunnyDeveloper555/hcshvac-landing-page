@@ -51,7 +51,18 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email, role, display_name } = await req.json();
+    const { email, role, display_name, redirect_to } = await req.json();
+
+    // The invitation opens the set-password page, so the new person chooses a password before using the CRM.
+    let redirectTo: string | undefined;
+    try {
+      const target = new URL(String(redirect_to || ""));
+      if ((target.protocol === "https:" || target.hostname === "localhost") && target.pathname === "/reset-password") {
+        redirectTo = `${target.origin}/reset-password`;
+      }
+    } catch (_) {
+      redirectTo = undefined;
+    }
 
     if (!email || !role) {
       return new Response(
@@ -72,6 +83,7 @@ Deno.serve(async (req) => {
     // Create user with invite (sends magic link email)
     const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
       data: { display_name: display_name || email },
+      ...(redirectTo ? { redirectTo } : {}),
     });
 
     if (inviteError) {

@@ -16,6 +16,7 @@ import ServiceEstimate from "./pages/ServiceEstimate";
 import FieldReport from "./pages/FieldReport";
 import InstallationReceipt from "./pages/InstallationReceipt";
 import SourcingResponse from "./pages/SourcingResponse";
+import ResetPassword from "./pages/ResetPassword";
 import HireApplicationForm from "./pages/HireApplicationForm";
 import CompanyLanding from "./pages/CompanyLanding";
 import Products from "./pages/Products";
@@ -67,6 +68,7 @@ const linkRoutes = (
     <Route path="/installation-receipt/:id" element={<InstallationReceipt />} />
     <Route path="/field-service-receipt/:id" element={<InstallationReceipt service />} />
     <Route path="/ticket/SPA/:token" element={<SourcingResponse />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
   </>
 );
 
