@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanReportData, reportPhotoPath, reportProblems, reportSections, reportTitle, reportType } from "../src/lib/fieldReport";
+import { cleanReportData, reportPhotoPath, reportProblems, reportSections, reportTitle, reportType, rightToRepairText } from "../src/lib/fieldReport";
 
 const base = { customer: { name: "Ethan Meadows" }, data: { technician: "Nick Kowal", visit_date: "2026-12-11", findings: "Replaced capacitor." } };
 
@@ -62,6 +62,17 @@ describe("field service report rules", () => {
   it("preserves seller details on Buyer/Seller reports but drops unrelated type answers", () => {
     expect(cleanReportData("buyer_seller", { seller: "Test Agent", findings: "Summary", equipment: "Furnace", basis: "Inspection", to: "Tech" })).toEqual({ seller: "Test Agent", findings: "Summary" });
     expect(cleanReportData("field", { seller: "Test Agent", findings: "Summary" })).toEqual({ findings: "Summary" });
+  });
+
+  it("requires customer, service address, date and policy but not a technician for the repair form", () => {
+    expect(reportProblems({ report_type: "right_to_repair", customer: { name: "Test" }, data: {} })).toEqual(["Add the document date", "Add the service address", "Write the right to repair policy"]);
+    expect(reportProblems({ report_type: "right_to_repair", customer: { name: "Test", ship_to: { street: "123 Test" } }, data: { visit_date: "2026-12-14", findings: rightToRepairText("Test Company") } })).toEqual([]);
+  });
+  it("drops technician and unrelated report answers from the paper repair document", () => {
+    expect(cleanReportData("right_to_repair", { findings: "Policy", visit_date: "2026-12-14", technician: "Test", tech_phone: "123", nature: "heating", seller: "Agent", equipment: "Furnace" })).toEqual({ findings: "Policy", visit_date: "2026-12-14" });
+  });
+  it("uses the supplied company's policy wording without inserting template sample customers", () => {
+    expect(rightToRepairText("Test Company")).toBe("Thank you for choosing Test Company as your trusted comfort provider. Under our Right to Repair policy, if any service or installation does not meet code or manufacturer tolerances, our certified lead technicians will return promptly to rectify and correct any discrepancies at zero cost to you.");
   });
 
 });

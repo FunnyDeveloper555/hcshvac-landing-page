@@ -13,13 +13,13 @@ import { reportTypeLabel } from "@/lib/fieldReport";
 const PAGE = 20;
 const stamp = (d?: string | null) => (d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "");
 
-export default function FieldServiceReportsList({ buyerSeller = false }: { buyerSeller?: boolean }) {
-  const table = buyerSeller ? "buyer_seller_reports" : "field_service_reports";
-  const listPath = buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
-  const printPath = buyerSeller ? "/buyer-seller-report" : "/field-report";
+export default function FieldServiceReportsList({ buyerSeller = false, rightToRepair = false }: { buyerSeller?: boolean; rightToRepair?: boolean }) {
+  const table = rightToRepair ? "right_to_repair_forms" : buyerSeller ? "buyer_seller_reports" : "field_service_reports";
+  const listPath = rightToRepair ? "/admin/right-to-repair" : buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
+  const printPath = rightToRepair ? "/right-to-repair" : buyerSeller ? "/buyer-seller-report" : "/field-report";
   const qc = useQueryClient();
   const { logAction } = useAdminLog();
-  const remove = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from(table).delete().eq("id", id); if (error) throw error; await logAction("delete", "buyer_seller_report", id); }, onSuccess: () => { qc.invalidateQueries({ queryKey: [table] }); qc.invalidateQueries({ queryKey: ["history-data"] }); toast.success("Report deleted"); }, onError: (e: Error) => toast.error(e.message) });
+  const remove = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from(table).delete().eq("id", id); if (error) throw error; await logAction("delete", rightToRepair ? "right_to_repair_form" : "buyer_seller_report", id); }, onSuccess: () => { qc.invalidateQueries({ queryKey: [table] }); qc.invalidateQueries({ queryKey: ["history-data"] }); toast.success("Report deleted"); }, onError: (e: Error) => toast.error(e.message) });
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, parseInt(params.get("page") || "1", 10) || 1);
   const { data, isLoading, isError } = useQuery({
@@ -39,7 +39,7 @@ export default function FieldServiceReportsList({ buyerSeller = false }: { buyer
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{buyerSeller ? "Buyer/Seller Reports" : "Field Service Reports"}</h1>
+          <h1 className="text-2xl font-bold">{rightToRepair ? "Right to Repair and Correct" : buyerSeller ? "Buyer/Seller Reports" : "Field Service Reports"}</h1>
           <p className="text-sm text-muted-foreground">Start one from an appointment with the Start Appointment button, or add one here.</p>
         </div>
         <Button asChild><Link to={`${listPath}/new`}><Plus className="mr-2 h-4 w-4" />New Report</Link></Button>
@@ -75,7 +75,7 @@ export default function FieldServiceReportsList({ buyerSeller = false }: { buyer
                     <TableCell className="space-x-2 whitespace-nowrap text-right">
                       <Button size="sm" variant="outline" asChild><Link to={`${listPath}/new?edit=${r.id}`}>Open</Link></Button>
                       <Button size="sm" variant="ghost" asChild><a href={`${printPath}/${r.id}`} target="_blank" rel="noopener noreferrer">Print</a></Button>
-                      {buyerSeller && <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => { if (window.confirm(`Delete ${r.report_number}? This cannot be undone.`)) remove.mutate(r.id); }}>Delete</Button>}
+                      {(buyerSeller || rightToRepair) && <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => { if (window.confirm(`Delete ${r.report_number}? This cannot be undone.`)) remove.mutate(r.id); }}>Delete</Button>}
                     </TableCell>
                   </TableRow>
                 ))}

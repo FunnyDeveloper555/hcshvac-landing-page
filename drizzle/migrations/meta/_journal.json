@@ -456,6 +456,13 @@
       "when": 1797274730931,
       "tag": "0064_buyer_seller_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797275239842,
+      "tag": "0065_right_to_repair_forms",
+      "breakpoints": true
     }
   ]
 }

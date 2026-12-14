@@ -96,6 +96,7 @@ const staticMenuItems: MenuItem[] = [
       { title: "Tasks", url: "/admin/tasks/list", icon: List },
       { title: "Repair & Install Estimates", url: "/admin/service-estimates", icon: List },
       { title: "Estimate Approvals", url: "/admin/estimate-approvals", icon: CheckCircle },
+      { title: "Right to Repair and Correct", url: "/admin/right-to-repair", icon: FileCheck },
       { title: "Buyer/Seller Reports", url: "/admin/buyer-seller-reports", icon: ClipboardList },
       { title: "Field Service Reports", url: "/admin/field-reports", icon: ClipboardList },
       { title: "Field Service Receipts", url: "/admin/service-receipts", icon: FileCheck },

@@ -6322,6 +6322,83 @@ export type Database = {
         }
         Relationships: []
       }
+      right_to_repair_forms: {
+        Row: {
+          appointment_id: string | null
+          company_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          customer: NonNullable<Json>
+          customer_id: string | null
+          data: NonNullable<Json>
+          id: string
+          internal_notes: string | null
+          photos: NonNullable<Json>
+          report_number: string | null
+          report_type: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "right_to_repair_forms_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "right_to_repair_forms_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "right_to_repair_forms_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_module_assignments: {
         Row: {
           can_edit: boolean | null

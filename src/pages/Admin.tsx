@@ -358,6 +358,8 @@ const Admin = () => {
               <Route path="/service-estimates/new" element={<ServiceEstimateForm />} />
               <Route path="/service-estimates" element={<ServiceEstimatesList />} />
               <Route path="/estimate-approvals" element={<EstimateApprovalForm />} />
+              <Route path="/right-to-repair/new" element={<FieldServiceReportForm key="right-to-repair" rightToRepair />} />
+              <Route path="/right-to-repair" element={<FieldServiceReportsList key="right-to-repair" rightToRepair />} />
               <Route path="/buyer-seller-reports/new" element={<FieldServiceReportForm key="buyer-seller" buyerSeller />} />
               <Route path="/buyer-seller-reports" element={<FieldServiceReportsList key="buyer-seller" buyerSeller />} />
               <Route path="/field-reports/new" element={<FieldServiceReportForm />} />

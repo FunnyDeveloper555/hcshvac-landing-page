@@ -42,6 +42,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
   const show = reportSections(r.report_type);
   const d = cleanReportData(r.report_type, r.data || {});
   const c = r.customer || {};
+  const rightToRepair = reportType(r.report_type) === "right_to_repair";
   const buyerSeller = reportType(r.report_type) === "buyer_seller";
   const escalation = reportType(r.report_type) === "escalation";
   return (
@@ -91,9 +92,9 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14 }}>
         {buyerSeller && <Field name="Seller / agent">{d.seller}</Field>}
         {buyerSeller && <Field name="Inspection date">{day(d.visit_date)}</Field>}
-        <Field name="Technician">{[d.technician, d.tech_phone].filter(Boolean).join(" · ")}</Field>
+        {!rightToRepair && <Field name="Technician">{[d.technician, d.tech_phone].filter(Boolean).join(" · ")}</Field>}
         {show.equipment && <Field name="Equipment inspected">{d.equipment}</Field>}
-        {d.nature && <Field name="Nature of visit">{natureLabel(d.nature)}</Field>}
+        {!rightToRepair && d.nature && <Field name="Nature of visit">{natureLabel(d.nature)}</Field>}
       </div>
 
       {show.basis && d.basis && (
@@ -103,7 +104,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
         </>
       )}
 
-      {photos.length > 0 && (
+      {!rightToRepair && photos.length > 0 && (
         <>
           <h5 style={h5}>Photos &amp; video</h5>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
@@ -142,8 +143,8 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 34, breakInside: "avoid" }}>
-        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{d.technician}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>Representative</div></div>
-        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{day(d.visit_date)}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>Date</div></div>
+        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{rightToRepair ? "" : d.technician}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>{rightToRepair ? "Customer signature" : "Representative"}</div></div>
+        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{rightToRepair ? "" : day(d.visit_date)}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>Date</div></div>
       </div>
 
       <div style={{ marginTop: 18, paddingTop: 7, borderTop: border, fontSize: 12.5, color: muted, display: "flex", justifyContent: "space-between", gap: 16 }}>

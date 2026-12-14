@@ -85,3 +85,8 @@
 - [x] Add staff-only saved reports with appointment/customer links and BSR numbering.
 - [x] Connect template fields, photos/video, print view, menu, list and customer history.
 - [x] Verified save/reload, completion, company and customer appointment prefill, private photos/titles, print privacy, signed-out denial and deletion; temporary reports/photos removed.
+
+# Right to Repair and Correct
+- [x] Add staff-only saved forms, appointment/customer links and RTR numbering.
+- [x] Build template policy text, customer/address fields, company branding, paper signature/date lines, list and customer history.
+- [x] Verify save/reload, completion, reopen, paper signature/date lines, print privacy, signed-out denial, appointment prefill and deletion; temporary forms removed.
