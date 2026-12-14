@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2 } from "lucide-react";
 import { newReceiptItem, ReceiptItem, receiptLineTotal, receiptMoney } from "@/lib/installationReceipt";
 
-export default function ReceiptItemsEditor({ items, onChange, companyId }: { items: ReceiptItem[]; onChange: (items: ReceiptItem[]) => void; companyId?: string | null }) {
+export default function ReceiptItemsEditor({ items, onChange, companyId, heading = "Items installed" }: { heading?: string; items: ReceiptItem[]; onChange: (items: ReceiptItem[]) => void; companyId?: string | null }) {
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => { const t = setTimeout(() => setQ(search.trim()), 300); return () => clearTimeout(t); }, [search]);
@@ -25,7 +25,7 @@ export default function ReceiptItemsEditor({ items, onChange, companyId }: { ite
   });
   const patch = (id: string, p: Partial<ReceiptItem>) => onChange(items.map((i) => i.id === id ? { ...i, ...p } : i));
   return <section className="space-y-3 border-t pt-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Items installed</h2><Button type="button" variant="outline" size="sm" onClick={() => onChange([...items, newReceiptItem()])}><Plus className="mr-1 h-4 w-4" />Add Item</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">{heading}</h2><Button type="button" variant="outline" size="sm" onClick={() => onChange([...items, newReceiptItem()])}><Plus className="mr-1 h-4 w-4" />Add Item</Button></div>
     <Input aria-label="Search products" placeholder="Search products by name or model" value={search} onChange={(e) => setSearch(e.target.value)} />
     {q.length >= 2 && <div className="divide-y rounded-md border">{isFetching ? <p className="p-3 text-sm text-muted-foreground">Loading products…</p> : isError ? <p className="p-3 text-sm text-destructive">Products could not be loaded.</p> : !products.length ? <p className="p-3 text-sm text-muted-foreground">No matching products.</p> : products.map((p) => <div key={p.id} className="flex items-center justify-between gap-2 p-2 text-sm"><div>{p.product_name}<span className="ml-2 text-muted-foreground">{p.model_number}</span>{p.selling_price == null && <p className="text-xs text-muted-foreground">No selling price — enter a unit price after adding.</p>}</div><Button type="button" size="sm" variant="outline" onClick={() => { onChange([...items, { ...newReceiptItem(), product_id: p.id, name: p.product_name, model: p.model_number || "", type: p.spec_type || "", description: p.invoice_line_description || "", unit_price: p.selling_price ?? 0 }]); setSearch(""); setQ(""); }}>Add</Button></div>)}</div>}
     {items.map((i, n) => <div key={i.id} className="rounded-md border p-3" data-testid="receipt-item">
@@ -40,6 +40,6 @@ export default function ReceiptItemsEditor({ items, onChange, companyId }: { ite
         <div className="sm:col-span-2 lg:col-span-4"><Label htmlFor={`item-desc-${i.id}`}>Description</Label><Textarea id={`item-desc-${i.id}`} rows={2} maxLength={2000} value={i.description} onChange={(e) => patch(i.id, { description: e.target.value })} /></div>
       </div>
     </div>)}
-    {!items.length && <p className="text-sm text-muted-foreground">No installed items.</p>}
+    {!items.length && <p className="text-sm text-muted-foreground">No items added.</p>}
   </section>;
 }

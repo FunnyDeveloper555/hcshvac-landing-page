@@ -75,3 +75,8 @@
 - [x] Link the supplied approval template to saved appointment estimates and existing customer decisions.
 - [x] Add signed decline decisions and expose status in estimates and customer history.
 - [x] Verify template, appointment launcher, approval/decline privacy, locked signatures, phone layout and printable output; temporary records removed.
+
+# Field Service Receipt
+- [x] Add staff-only saved service receipts, payment details and automatic numbering.
+- [x] Connect appointment launcher, receipt editor, printable template, list and customer history.
+- [x] Test totals, save/reload, completion, privacy and deletion; remove temporary records.

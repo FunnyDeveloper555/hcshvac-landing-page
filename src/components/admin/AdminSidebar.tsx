@@ -97,6 +97,7 @@ const staticMenuItems: MenuItem[] = [
       { title: "Repair & Install Estimates", url: "/admin/service-estimates", icon: List },
       { title: "Estimate Approvals", url: "/admin/estimate-approvals", icon: CheckCircle },
       { title: "Field Service Reports", url: "/admin/field-reports", icon: ClipboardList },
+      { title: "Field Service Receipts", url: "/admin/service-receipts", icon: FileCheck },
       { title: "Tickets & Tasks Board", url: "/admin/work-items/board", icon: ClipboardList },
       { title: "Calendar", url: "/admin/appointments/calendar", icon: Calendar },
       { title: "Diagnostic Fees", url: "/admin/diagnostic-fees", icon: Stethoscope },

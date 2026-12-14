@@ -65,6 +65,7 @@ const linkRoutes = (
     <Route path="/service-estimate-approval/:token" element={<ServiceEstimate approvalForm />} />
     <Route path="/field-report/:id" element={<FieldReport />} />
     <Route path="/installation-receipt/:id" element={<InstallationReceipt />} />
+    <Route path="/field-service-receipt/:id" element={<InstallationReceipt service />} />
     <Route path="/ticket/SPA/:token" element={<SourcingResponse />} />
   </>
 );

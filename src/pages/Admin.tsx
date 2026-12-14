@@ -360,6 +360,8 @@ const Admin = () => {
               <Route path="/estimate-approvals" element={<EstimateApprovalForm />} />
               <Route path="/field-reports/new" element={<FieldServiceReportForm />} />
               <Route path="/field-reports" element={<FieldServiceReportsList />} />
+              <Route path="/service-receipts/new" element={<InstallationReceiptForm service />} />
+              <Route path="/service-receipts" element={<InstallationReceiptsList service />} />
               <Route path="/inventory/add" element={<InventoryAdd />} />
               <Route path="/inventory/receiving" element={<InventoryList mode="receiving" />} />
               <Route path="/inventory/history" element={<InventoryList mode="history" />} />

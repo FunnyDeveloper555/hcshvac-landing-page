@@ -7,6 +7,7 @@ type EntityType =
   | "estimate_part_options"
   | "field_service_report"
   | "installation_receipt"
+  | "field_service_receipt"
   | "company" 
   | "company_image"
   | "cta_icon"

@@ -6,7 +6,7 @@ export interface ReceiptItem {
 export interface ReceiptUnit {
   id: string; installation_record_id?: string; brand: string; type: string; model: string; serial: string; warranty_url: string;
 }
-export interface ReceiptData { install_date?: string; technician?: string; tax?: number; warranty?: string }
+export interface ReceiptData { install_date?: string; technician?: string; tax?: number; warranty?: string; paid?: number; payment_method?: string }
 export interface InstallationReceipt {
   id?: string; receipt_number?: string | null; company_id?: string | null; appointment_id?: string | null; customer_id?: string | null;
   customer: EstimateCustomer; data: ReceiptData; items: ReceiptItem[]; units: ReceiptUnit[]; internal_notes?: string | null;

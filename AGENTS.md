@@ -44,5 +44,5 @@
 - Estimate approval sheets reuse service_estimates prices/tokens; approval and decline RPCs lock decisions, resend clears signatures; public views omit internal data.
 - Parts Filter lists: estimate_part_options (usePartsMatrix), per service_estimates.kind.
 - field_service_reports: staff-only; rules in src/lib/fieldReport.ts; /field-report/:id never selects internal_notes.
-- Receipts snapshot items/units in installation_receipts; installationReceipt.ts owns totals; staff-only print omits internal_notes to protect private notes.
+- Receipts share editor/print via service flag; installationReceipt.ts owns totals, fieldServiceReceipt.ts payment rules; private notes never print.
 - Link routes: only in linkRoutes (src/App.tsx).
