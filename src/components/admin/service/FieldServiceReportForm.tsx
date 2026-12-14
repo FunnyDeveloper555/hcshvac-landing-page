@@ -39,13 +39,17 @@ async function staffName() {
 }
 
 /** Field Service Report: the paper Technician Field Notes and Inspection Report, started from an appointment. */
-export default function FieldServiceReportForm() {
+export default function FieldServiceReportForm({ buyerSeller = false }: { buyerSeller?: boolean }) {
+  const table = buyerSeller ? "buyer_seller_reports" : "field_service_reports";
+  const listPath = buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
+  const printPath = buyerSeller ? "/buyer-seller-report" : "/field-report";
   const qc = useQueryClient();
   const { logAction } = useAdminLog();
   const [params, setParams] = useSearchParams();
+  const initialType = buyerSeller ? "buyer_seller" : params.get("type");
   const editId = params.get("edit");
   const appointmentId = params.get("appointment");
-  const [r, setR] = useState<Row>(() => empty(params.get("type")));
+  const [r, setR] = useState<Row>(() => empty(initialType));
   const [uploading, setUploading] = useState(false);
   const started = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -57,9 +61,9 @@ export default function FieldServiceReportForm() {
   const setShip = (patch: { street?: string; city_state_zip?: string }) => change((p) => ({ ...p, customer: { ...p.customer, ship_to: { ...(p.customer.ship_to || {}), ...patch } } }));
 
   const { data: loaded, isLoading, isError } = useQuery({
-    queryKey: ["field-service-report", editId], enabled: !!editId,
+    queryKey: [table, editId], enabled: !!editId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("field_service_reports").select("*").eq("id", editId!).maybeSingle();
+      const { data, error } = await supabase.from(table).select("*").eq("id", editId!).maybeSingle();
       if (error) throw error;
       return data as any;
     },
@@ -69,6 +73,8 @@ export default function FieldServiceReportForm() {
       change(() => ({ ...empty(), ...loaded, report_type: reportType(loaded.report_type), customer: loaded.customer || {}, data: loaded.data || {}, photos: Array.isArray(loaded.photos) ? loaded.photos : [] }));
     }
   }, [loaded]);
+
+  const { data: companies = [] } = useQuery({ queryKey: ["buyer-report-companies"], enabled: buyerSeller, staleTime: 30000, queryFn: async () => { const { data, error } = await supabase.from("companies").select("id, name").order("name"); if (error) throw error; return data || []; } });
 
   const { data: units = [] } = useQuery({
     queryKey: ["field-report-units", r.customer_id], enabled: !!r.customer_id,
@@ -84,18 +90,19 @@ export default function FieldServiceReportForm() {
       customer: cur.customer, data: cleanReportData(cur.report_type, cur.data), photos: cur.photos, internal_notes: cur.internal_notes?.trim() || null, ...extra,
     };
     let res;
-    if (cur.id) res = await supabase.from("field_service_reports").update(row as any).eq("id", cur.id).select().single();
+    if (cur.id) res = await supabase.from(table).update(row as any).eq("id", cur.id).select().single();
     else {
       const { data: u } = await supabase.auth.getUser();
-      res = await supabase.from("field_service_reports").insert({ ...row, created_by: u.user?.id || null } as any).select().single();
+      res = await supabase.from(table).insert({ ...row, created_by: u.user?.id || null } as any).select().single();
     }
     if (res.error) throw res.error;
     const saved: any = res.data;
-    if (!cur.id) logAction("create", "field_service_report", saved.id, { report_number: saved.report_number });
+    await logAction(cur.id ? "update" : "create", buyerSeller ? "buyer_seller_report" : "field_service_report", saved.id, { report_number: saved.report_number });
     change((p) => ({ ...p, id: saved.id, report_number: saved.report_number, status: saved.status, completed_at: saved.completed_at, created_at: saved.created_at, updated_at: saved.updated_at }));
     if (!editId) setParams((prev) => { const n = new URLSearchParams(prev); n.set("edit", saved.id); n.delete("appointment"); n.delete("type"); return n; }, { replace: true });
-    qc.invalidateQueries({ queryKey: ["field-service-reports"] });
-    qc.invalidateQueries({ queryKey: ["field-report-print", saved.id] });
+    qc.invalidateQueries({ queryKey: [table] });
+    qc.invalidateQueries({ queryKey: ["history-data"] });
+    qc.invalidateQueries({ queryKey: ["field-report-print", table, saved.id] });
     return saved;
   };
 
@@ -112,7 +119,7 @@ export default function FieldServiceReportForm() {
         const blocks = cust ? shipBillBlocks(cust) : { ship_to: fallback, bill_to: fallback };
         const technician = await staffName();
         change(() => ({
-          ...empty(params.get("type")), company_id: appt.company_id, appointment_id: appt.id, customer_id: cust?.id || null,
+          ...empty(initialType), company_id: appt.company_id, appointment_id: appt.id, customer_id: cust?.id || null,
           customer: { name: appt.customer_name, account_number: cust?.account_number || "", phone: appt.customer_phone || cust?.phone || "", email: appt.customer_email || cust?.email || "", ...blocks },
           data: { visit_date: today(), technician },
         }));
@@ -133,7 +140,7 @@ export default function FieldServiceReportForm() {
       const missing = reportProblems(latest.current);
       if (missing.length) throw new Error(missing.join(". "));
       const saved = await persist({ status: "completed", completed_at: new Date().toISOString() });
-      logAction("update", "field_service_report", saved.id, { report_number: saved.report_number, status: "completed" });
+      logAction("update", buyerSeller ? "buyer_seller_report" : "field_service_report", saved.id, { report_number: saved.report_number, status: "completed" });
       return saved;
     },
     onSuccess: (s) => toast.success(`${s.report_number} completed · ${stamp(s.completed_at)}`),
@@ -200,11 +207,13 @@ export default function FieldServiceReportForm() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm">Report # <b data-testid="report-number">{r.report_number || "—"}</b></span>
           <Badge className={done ? "bg-success text-success-foreground hover:bg-success" : ""} variant={done ? "default" : "secondary"}>{done ? "Completed" : "Draft"}</Badge>
-          <Button variant="outline" size="sm" asChild><Link to="/admin/field-reports">All reports</Link></Button>
+          <Button variant="outline" size="sm" asChild><Link to={listPath}>All reports</Link></Button>
         </div>
       </div>
 
-      <Card>
+      {buyerSeller && <Card><CardContent className="pt-4"><Label htmlFor="bs-company">Company</Label><select id="bs-company" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={r.company_id || ""} onChange={(e) => change((p) => ({ ...p, company_id: e.target.value || null }))}><option value="">Select company</option>{companies.map((co) => <option key={co.id} value={co.id}>{co.name}</option>)}</select></CardContent></Card>}
+
+      {!buyerSeller && <Card>
         <CardHeader><CardTitle className="text-base">Report type</CardTitle></CardHeader>
         <CardContent>
           <div role="radiogroup" aria-label="Report type" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -219,16 +228,16 @@ export default function FieldServiceReportForm() {
             ))}
           </div>
         </CardContent>
-      </Card>
+      </Card>}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">Customer</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{buyerSeller ? "Buyer / client" : "Customer"}</CardTitle></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1 sm:col-span-2"><Label htmlFor="fr-name">Name</Label><Input id="fr-name" value={r.customer.name || ""} maxLength={160} onChange={(e) => setCust({ name: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="fr-phone">Phone</Label><Input id="fr-phone" value={r.customer.phone || ""} maxLength={40} onChange={(e) => setCust({ phone: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="fr-email">Email</Label><Input id="fr-email" type="email" value={r.customer.email || ""} maxLength={160} onChange={(e) => setCust({ email: e.target.value })} /></div>
-            <div className="space-y-1"><Label htmlFor="fr-street">Service address — street</Label><Input id="fr-street" value={r.customer.ship_to?.street || ""} maxLength={160} onChange={(e) => setShip({ street: e.target.value })} /></div>
+            <div className="space-y-1"><Label htmlFor="fr-street">{buyerSeller ? "Property address — street" : "Service address — street"}</Label><Input id="fr-street" value={r.customer.ship_to?.street || ""} maxLength={160} onChange={(e) => setShip({ street: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="fr-city">City, state ZIP</Label><Input id="fr-city" value={r.customer.ship_to?.city_state_zip || ""} maxLength={160} onChange={(e) => setShip({ city_state_zip: e.target.value })} /></div>
           </CardContent>
         </Card>
@@ -238,7 +247,7 @@ export default function FieldServiceReportForm() {
           <CardContent className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1"><Label htmlFor="fr-tech">Technician</Label><Input id="fr-tech" value={d.technician || ""} maxLength={120} onChange={(e) => setData({ technician: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="fr-techphone">Technician phone</Label><Input id="fr-techphone" value={d.tech_phone || ""} maxLength={40} onChange={(e) => setData({ tech_phone: e.target.value })} /></div>
-            <div className="space-y-1"><Label htmlFor="fr-date">Visit date</Label><Input id="fr-date" type="date" value={d.visit_date || ""} onChange={(e) => setData({ visit_date: e.target.value })} /></div>
+            <div className="space-y-1"><Label htmlFor="fr-date">{buyerSeller ? "Inspection date" : "Visit date"}</Label><Input id="fr-date" type="date" value={d.visit_date || ""} onChange={(e) => setData({ visit_date: e.target.value })} /></div>
             <div className="space-y-1">
               <Label>Nature of visit</Label>
               <Select value={d.nature || "none"} onValueChange={(v) => setData({ nature: v === "none" ? "" : v })}>
@@ -261,6 +270,8 @@ export default function FieldServiceReportForm() {
           </CardContent>
         </Card>
       </div>
+
+      {buyerSeller && <Card><CardHeader><CardTitle className="text-base">Seller / agent</CardTitle></CardHeader><CardContent><Label htmlFor="fr-seller">Seller / agent</Label><Input id="fr-seller" value={d.seller || ""} maxLength={200} onChange={(e) => setData({ seller: e.target.value })} /></CardContent></Card>}
 
       {show.basis && (
         <Card data-testid="basis">
@@ -336,7 +347,7 @@ export default function FieldServiceReportForm() {
       )}
 
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
-          {r.id && <Button variant="outline" asChild><a href={`/field-report/${r.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Preview / Print</a></Button>}
+          {r.id && <Button variant="outline" asChild><a href={`${printPath}/${r.id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Preview / Print</a></Button>}
           <Button variant="outline" disabled={busy} onClick={() => save.mutate()}>
             {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}{done ? "Save Changes" : "Save as Draft"}
           </Button>

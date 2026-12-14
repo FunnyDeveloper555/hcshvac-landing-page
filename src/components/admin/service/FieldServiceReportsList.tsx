@@ -1,25 +1,33 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { useAdminLog } from "@/hooks/useAdminLog";
 import { reportTypeLabel } from "@/lib/fieldReport";
 
 const PAGE = 20;
 const stamp = (d?: string | null) => (d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "");
 
-export default function FieldServiceReportsList() {
+export default function FieldServiceReportsList({ buyerSeller = false }: { buyerSeller?: boolean }) {
+  const table = buyerSeller ? "buyer_seller_reports" : "field_service_reports";
+  const listPath = buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
+  const printPath = buyerSeller ? "/buyer-seller-report" : "/field-report";
+  const qc = useQueryClient();
+  const { logAction } = useAdminLog();
+  const remove = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from(table).delete().eq("id", id); if (error) throw error; await logAction("delete", "buyer_seller_report", id); }, onSuccess: () => { qc.invalidateQueries({ queryKey: [table] }); qc.invalidateQueries({ queryKey: ["history-data"] }); toast.success("Report deleted"); }, onError: (e: Error) => toast.error(e.message) });
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, parseInt(params.get("page") || "1", 10) || 1);
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["field-service-reports", page], staleTime: 30000,
+    queryKey: [table, page], staleTime: 30000,
     queryFn: async () => {
-      const { data, count, error } = await supabase.from("field_service_reports")
+      const { data, count, error } = await supabase.from(table)
         .select("id, report_number, report_type, customer, data, photos, status, completed_at, updated_at, companies(name)", { count: "exact" })
-        .order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
+        .order("created_at", { ascending: false }).order("id").range((page - 1) * PAGE, page * PAGE - 1);
       if (error) throw error;
       return { rows: (data as any[]) || [], count: count || 0 };
     },
@@ -31,10 +39,10 @@ export default function FieldServiceReportsList() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Field Service Reports</h1>
+          <h1 className="text-2xl font-bold">{buyerSeller ? "Buyer/Seller Reports" : "Field Service Reports"}</h1>
           <p className="text-sm text-muted-foreground">Start one from an appointment with the Start Appointment button, or add one here.</p>
         </div>
-        <Button asChild><Link to="/admin/field-reports/new"><Plus className="mr-2 h-4 w-4" />New Report</Link></Button>
+        <Button asChild><Link to={`${listPath}/new`}><Plus className="mr-2 h-4 w-4" />New Report</Link></Button>
       </div>
       <Card>
         <CardContent className="p-0">
@@ -65,8 +73,9 @@ export default function FieldServiceReportsList() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{stamp(r.updated_at)}</TableCell>
                     <TableCell className="space-x-2 whitespace-nowrap text-right">
-                      <Button size="sm" variant="outline" asChild><Link to={`/admin/field-reports/new?edit=${r.id}`}>Open</Link></Button>
-                      <Button size="sm" variant="ghost" asChild><a href={`/field-report/${r.id}`} target="_blank" rel="noopener noreferrer">Print</a></Button>
+                      <Button size="sm" variant="outline" asChild><Link to={`${listPath}/new?edit=${r.id}`}>Open</Link></Button>
+                      <Button size="sm" variant="ghost" asChild><a href={`${printPath}/${r.id}`} target="_blank" rel="noopener noreferrer">Print</a></Button>
+                      {buyerSeller && <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => { if (window.confirm(`Delete ${r.report_number}? This cannot be undone.`)) remove.mutate(r.id); }}>Delete</Button>}
                     </TableCell>
                   </TableRow>
                 ))}

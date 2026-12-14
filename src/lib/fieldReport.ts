@@ -1,7 +1,7 @@
 import type { EstimateCustomer } from "@/lib/serviceEstimate";
 
 /** The paper pad's four Technician Field Notes kinds plus the Field Service/Inspection Report sheet. */
-export type FieldReportType = "field" | "inspection" | "job_notes" | "escalation" | "transfer";
+export type FieldReportType = "field" | "inspection" | "job_notes" | "escalation" | "transfer" | "buyer_seller";
 
 export const FIELD_REPORT_TYPES: { value: FieldReportType; label: string; title: string; hint: string }[] = [
   { value: "field", label: "Field Report", title: "Field Service Report", hint: "What was found and done on this visit" },
@@ -11,16 +11,18 @@ export const FIELD_REPORT_TYPES: { value: FieldReportType; label: string; title:
   { value: "transfer", label: "Transfer Report", title: "Transfer Report", hint: "Handing the job to someone else" },
 ];
 
+export const BUYER_SELLER_TYPE = { value: "buyer_seller" as const, label: "Buyer/Seller Report", title: "Buyer/Seller Report Form", hint: "Property inspection for a buyer or seller" };
+
 export const reportType = (v?: string | null): FieldReportType =>
-  FIELD_REPORT_TYPES.find((t) => t.value === v)?.value || "field";
-const typeRow = (v?: string | null) => FIELD_REPORT_TYPES.find((t) => t.value === reportType(v))!;
+  [...FIELD_REPORT_TYPES, BUYER_SELLER_TYPE].find((t) => t.value === v)?.value || "field";
+const typeRow = (v?: string | null) => [...FIELD_REPORT_TYPES, BUYER_SELLER_TYPE].find((t) => t.value === reportType(v))!;
 export const reportTypeLabel = (v?: string | null) => typeRow(v).label;
 export const reportTitle = (v?: string | null) => typeRow(v).title;
 
 export interface ReportPhoto { path: string; title?: string }
 
 export interface FieldReportData {
-  technician?: string; tech_phone?: string; visit_date?: string; nature?: string;
+  seller?: string; technician?: string; tech_phone?: string; visit_date?: string; nature?: string;
   equipment?: string; basis?: string; findings?: string;
   /** Escalation / transfer hand-off. */
   to?: string; reason?: string; next_step?: string;
@@ -42,7 +44,7 @@ export function reportSections(type?: string | null) {
     handoff: t === "escalation" || t === "transfer",
     toLabel: t === "escalation" ? "Escalate to" : "Transfer to",
     reasonLabel: t === "escalation" ? "Why it needs escalating" : "Reason for the transfer",
-    findingsLabel: t === "inspection" ? "Findings & recommendation" : t === "job_notes" ? "Job notes" : t === "field" ? "Field report" : "Details of the visit",
+    findingsLabel: t === "buyer_seller" ? "Report summary" : t === "inspection" ? "Findings & recommendation" : t === "job_notes" ? "Job notes" : t === "field" ? "Field report" : "Details of the visit",
   };
 }
 
@@ -55,7 +57,8 @@ export function reportProblems(r: FieldReport): string[] {
   const out: string[] = [];
   if (!has(r.customer?.name)) out.push("Add the customer's name");
   if (!has(d.technician)) out.push("Add the technician");
-  if (!has(d.visit_date)) out.push("Add the visit date");
+  if (!has(d.visit_date)) out.push(reportType(r.report_type) === "buyer_seller" ? "Add the inspection date" : "Add the visit date");
+  if (reportType(r.report_type) === "buyer_seller" && !has(r.customer?.ship_to?.street)) out.push("Add the property address");
   if (reportType(r.report_type) === "inspection" && !has(d.equipment)) out.push("Add the equipment inspected");
   if (!has(d.findings)) out.push(`Write the ${show.findingsLabel.toLowerCase()}`);
   if (show.handoff) {
@@ -69,6 +72,7 @@ export function reportProblems(r: FieldReport): string[] {
 export function cleanReportData(type: string | null | undefined, d: FieldReportData): FieldReportData {
   const show = reportSections(type);
   const out: FieldReportData = { ...d };
+  if (reportType(type) !== "buyer_seller") delete out.seller;
   if (!show.equipment) delete out.equipment;
   if (!show.basis) delete out.basis;
   if (!show.handoff) { delete out.to; delete out.reason; delete out.next_step; }

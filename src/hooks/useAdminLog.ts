@@ -5,6 +5,7 @@ import type { Json } from "@/integrations/supabase/types";
 type EntityType = 
   | "appointment" 
   | "estimate_part_options"
+  | "buyer_seller_report"
   | "field_service_report"
   | "installation_receipt"
   | "field_service_receipt"

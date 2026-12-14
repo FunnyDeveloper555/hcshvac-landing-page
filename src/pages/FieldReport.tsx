@@ -9,14 +9,16 @@ import { useReportPhotos } from "@/hooks/useReportPhotos";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Staff view of a saved Field Service Report as the printable sheet (reports and their photos are readable by staff only). */
-export default function FieldReport() {
+export default function FieldReport({ buyerSeller = false }: { buyerSeller?: boolean }) {
+  const table = buyerSeller ? "buyer_seller_reports" : "field_service_reports";
+  const listPath = buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
   const { id } = useParams();
   const valid = !!id && UUID.test(id);
   const { data, isLoading } = useQuery({
-    queryKey: ["field-report-print", id], enabled: valid,
+    queryKey: ["field-report-print", table, id], enabled: valid,
     queryFn: async () => {
       // The staff-only notes are deliberately not selected: this page is what gets printed and handed over.
-      const { data: rep, error } = await supabase.from("field_service_reports")
+      const { data: rep, error } = await supabase.from(table)
         .select("id, report_number, report_type, company_id, customer, data, photos, status, completed_at, created_at, updated_at").eq("id", id!).maybeSingle();
       if (error) throw error;
       if (!rep) return null;
@@ -45,7 +47,7 @@ export default function FieldReport() {
   return (
     <div className="min-h-screen bg-muted/40 py-6 print:bg-white print:py-0">
       <div className="mx-auto mb-4 flex max-w-[210mm] items-center justify-between gap-3 px-3 print:hidden">
-        <Button asChild variant="ghost" size="sm"><Link to={`/admin/field-reports/new?edit=${data.rep.id}`}><ArrowLeft className="mr-2 h-4 w-4" />Back to report</Link></Button>
+        <Button asChild variant="ghost" size="sm"><Link to={`${listPath}/new?edit=${data.rep.id}`}><ArrowLeft className="mr-2 h-4 w-4" />Back to report</Link></Button>
         <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Print / Save PDF</Button>
       </div>
       <div className="overflow-x-auto px-3 print:px-0">

@@ -42,6 +42,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
   const show = reportSections(r.report_type);
   const d = cleanReportData(r.report_type, r.data || {});
   const c = r.customer || {};
+  const buyerSeller = reportType(r.report_type) === "buyer_seller";
   const escalation = reportType(r.report_type) === "escalation";
   return (
     <section
@@ -70,7 +71,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
         <div style={card}>
-          <div style={cardHead}>Customer</div>
+          <div style={cardHead}>{buyerSeller ? "Buyer / client" : "Customer"}</div>
           <div style={cardBody}>
             <Field name="Name">{c.name}</Field>
             <Field name="Phone">{c.phone}</Field>
@@ -78,7 +79,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
           </div>
         </div>
         <div style={card}>
-          <div style={cardHead}>Service address</div>
+          <div style={cardHead}>{buyerSeller ? "Property address" : "Service address"}</div>
           <div style={cardBody}>
             <Field name="Street">{c.ship_to?.street}</Field>
             <Field name="City, state, ZIP">{c.ship_to?.city_state_zip}</Field>
@@ -88,6 +89,8 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14 }}>
+        {buyerSeller && <Field name="Seller / agent">{d.seller}</Field>}
+        {buyerSeller && <Field name="Inspection date">{day(d.visit_date)}</Field>}
         <Field name="Technician">{[d.technician, d.tech_phone].filter(Boolean).join(" · ")}</Field>
         {show.equipment && <Field name="Equipment inspected">{d.equipment}</Field>}
         {d.nature && <Field name="Nature of visit">{natureLabel(d.nature)}</Field>}

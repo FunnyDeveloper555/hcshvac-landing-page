@@ -104,6 +104,11 @@ export default function CustomerHistory() {
         .select("id, report_number, report_type, status, completed_at, updated_at, data")
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
+      const { data: buyerReports, error: buyerReportsError } = await supabase.from("buyer_seller_reports")
+        .select("id, report_number, report_type, status, completed_at, updated_at, data")
+        .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
+        .order("updated_at", { ascending: false }).limit(100);
+      if (buyerReportsError) throw buyerReportsError;
       const { data: receipts, error: receiptsError } = await supabase.from("installation_receipts")
         .select("id, receipt_number, status, completed_at, updated_at")
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
@@ -114,7 +119,7 @@ export default function CustomerHistory() {
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
       if (serviceReceiptsError) throw serviceReceiptsError;
-      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: (reports as any[]) || [], receipts: receipts || [], serviceReceipts: serviceReceipts || [] };
+      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: [...(reports || []), ...(buyerReports || [])].sort((a,b) => b.updated_at.localeCompare(a.updated_at)), receipts: receipts || [], serviceReceipts: serviceReceipts || [] };
     },
   });
 
@@ -257,11 +262,11 @@ export default function CustomerHistory() {
                   </TabsContent>
 
                   <TabsContent value="reports" className="space-y-2">
-                    {!hist?.reports.length && <Empty text="No field service reports" />}
+                    {!hist?.reports.length && <Empty text="No reports" />}
                     {hist?.reports.map((x: any) => (
                       <div key={x.id} className="border rounded p-3 text-sm flex justify-between gap-2">
                         <div>
-                          <Link to={`/admin/field-reports/new?edit=${x.id}`} className="font-medium underline-offset-2 hover:underline">
+                          <Link to={`/admin/${x.report_type === "buyer_seller" ? "buyer-seller-reports" : "field-reports"}/new?edit=${x.id}`} className="font-medium underline-offset-2 hover:underline">
                             {x.report_number} · {reportTitle(x.report_type)}
                           </Link>
                           <div className="text-muted-foreground">

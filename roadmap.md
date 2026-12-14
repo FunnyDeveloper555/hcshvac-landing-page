@@ -80,3 +80,8 @@
 - [x] Add staff-only saved service receipts, payment details and automatic numbering.
 - [x] Connect appointment launcher, receipt editor, printable template, list and customer history.
 - [x] Test totals, save/reload, completion, privacy and deletion; remove temporary records.
+
+# Buyer/Seller Report Form
+- [x] Add staff-only saved reports with appointment/customer links and BSR numbering.
+- [x] Connect template fields, photos/video, print view, menu, list and customer history.
+- [x] Verified save/reload, completion, company and customer appointment prefill, private photos/titles, print privacy, signed-out denial and deletion; temporary reports/photos removed.

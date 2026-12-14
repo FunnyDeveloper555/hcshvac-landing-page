@@ -51,4 +51,17 @@ describe("field service report rules", () => {
   it("stores each report's files in its own private folder", () => {
     expect(reportPhotoPath("abc", "my photo (1).jpg", 5)).toBe("field-reports/abc/5-my_photo__1_.jpg");
   });
+  it("uses the Buyer/Seller title and summary without inspection or handoff fields", () => {
+    expect(reportTitle("buyer_seller")).toBe("Buyer/Seller Report Form");
+    expect(reportSections("buyer_seller")).toMatchObject({ equipment: false, basis: false, handoff: false, findingsLabel: "Report summary" });
+  });
+  it("requires the property address and inspection date for Buyer/Seller completion", () => {
+    expect(reportProblems({ report_type: "buyer_seller", customer: { name: "Test Buyer" }, data: { technician: "Test Tech", findings: "Test summary" } })).toEqual(["Add the inspection date", "Add the property address"]);
+    expect(reportProblems({ ...base, report_type: "buyer_seller", customer: { name: "Test Buyer", ship_to: { street: "123 Test Street" } } })).toEqual([]);
+  });
+  it("preserves seller details on Buyer/Seller reports but drops unrelated type answers", () => {
+    expect(cleanReportData("buyer_seller", { seller: "Test Agent", findings: "Summary", equipment: "Furnace", basis: "Inspection", to: "Tech" })).toEqual({ seller: "Test Agent", findings: "Summary" });
+    expect(cleanReportData("field", { seller: "Test Agent", findings: "Summary" })).toEqual({ findings: "Summary" });
+  });
+
 });
