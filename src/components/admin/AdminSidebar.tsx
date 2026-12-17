@@ -97,6 +97,8 @@ const staticMenuItems: MenuItem[] = [
       { title: "Repair & Install Estimates", url: "/admin/service-estimates", icon: List },
       { title: "Estimate Approvals", url: "/admin/estimate-approvals", icon: CheckCircle },
       { title: "Right to Repair and Correct", url: "/admin/right-to-repair", icon: FileCheck },
+      { title: "Decline to Service/Repair", url: "/admin/decline-reports", icon: XCircle },
+      { title: "Warranties and Guidelines", url: "/admin/warranty-documents", icon: Award },
       { title: "Buyer/Seller Reports", url: "/admin/buyer-seller-reports", icon: ClipboardList },
       { title: "Field Service Reports", url: "/admin/field-reports", icon: ClipboardList },
       { title: "Field Service Receipts", url: "/admin/service-receipts", icon: FileCheck },

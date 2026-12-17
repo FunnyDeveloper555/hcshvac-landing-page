@@ -90,3 +90,8 @@
 - [x] Add staff-only saved forms, appointment/customer links and RTR numbering.
 - [x] Build template policy text, customer/address fields, company branding, paper signature/date lines, list and customer history.
 - [x] Verify save/reload, completion, reopen, paper signature/date lines, print privacy, signed-out denial, appointment prefill and deletion; temporary forms removed.
+
+# Decline to Service/Repair Report and Manufacturers Warranties and Guidelines Documentation
+- [x] Add staff-only saved documents with DSR and MWG numbering.
+- [x] Build template fields (decline reasons and notes; warranty statement, equipment covered, fixed guidelines), print views, menu, list, Start Appointment and customer history.
+- [x] Verified save/reload, completion rules, print privacy, signed-out denial, appointment prefill, Start Appointment menu and deletion; temporary documents removed.

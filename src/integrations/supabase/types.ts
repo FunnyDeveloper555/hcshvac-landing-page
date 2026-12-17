@@ -2547,6 +2547,83 @@ export type Database = {
           },
         ]
       }
+      decline_reports: {
+        Row: {
+          appointment_id: string | null
+          company_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          customer: NonNullable<Json>
+          customer_id: string | null
+          data: NonNullable<Json>
+          id: string
+          internal_notes: string | null
+          photos: NonNullable<Json>
+          report_number: string | null
+          report_type: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "decline_reports_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "decline_reports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "decline_reports_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diagnostic_fees: {
         Row: {
           company_id: string | null
@@ -7599,6 +7676,83 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      warranty_documents: {
+        Row: {
+          appointment_id: string | null
+          company_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          customer: NonNullable<Json>
+          customer_id: string | null
+          data: NonNullable<Json>
+          id: string
+          internal_notes: string | null
+          photos: NonNullable<Json>
+          report_number: string | null
+          report_type: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          company_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer?: NonNullable<Json>
+          customer_id?: string | null
+          data?: NonNullable<Json>
+          id?: string
+          internal_notes?: string | null
+          photos?: NonNullable<Json>
+          report_number?: string | null
+          report_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warranty_documents_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "warranty_documents_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       work_item_replies: {
         Row: {

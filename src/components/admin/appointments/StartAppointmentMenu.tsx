@@ -18,8 +18,8 @@ export const START_DOCUMENTS: { label: string; to?: (appointmentId: string) => s
   { label: "Field Service Receipt", to: (id) => `/admin/service-receipts/new?appointment=${id}` },
   { label: "Buyer/Seller Report Form", to: (id) => `/admin/buyer-seller-reports/new?appointment=${id}` },
   { label: "Right to Repair and Correct", to: (id) => `/admin/right-to-repair/new?appointment=${id}` },
-  { label: "Decline to Service/Repair Report" },
-  { label: "Manufacturers Warranties and Guidelines Documentation" },
+  { label: "Decline to Service/Repair Report", to: (id) => `/admin/decline-reports/new?appointment=${id}` },
+  { label: "Manufacturers Warranties and Guidelines Documentation", to: (id) => `/admin/warranty-documents/new?appointment=${id}` },
 ];
 
 export default function StartAppointmentMenu({ appointmentId, small }: { appointmentId: string; small?: boolean }) {

@@ -3,7 +3,7 @@ import { agreementTheme } from "@/lib/installationAgreement";
 import type { AgreementCompany } from "@/components/admin/installations/AgreementDocument";
 import type { EstimateCustomer } from "@/lib/serviceEstimate";
 import { natureLabel } from "@/lib/serviceEstimate";
-import { FieldReportData, cleanReportData, reportSections, reportTitle, reportType } from "@/lib/fieldReport";
+import { DECLINE_REASONS, FieldReportData, WARRANTY_COLUMNS, WARRANTY_GUIDELINES, cleanReportData, declineReasons, reportSections, reportTitle, reportType, warrantyItems } from "@/lib/fieldReport";
 import type { ShownPhoto } from "@/hooks/useReportPhotos";
 
 export interface FieldReportDoc {
@@ -42,7 +42,10 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
   const show = reportSections(r.report_type);
   const d = cleanReportData(r.report_type, r.data || {});
   const c = r.customer || {};
-  const rightToRepair = reportType(r.report_type) === "right_to_repair";
+  const paper = show.paper;
+  const warranty = show.items;
+  const reasons = declineReasons(d);
+  const items = warrantyItems(d);
   const buyerSeller = reportType(r.report_type) === "buyer_seller";
   const escalation = reportType(r.report_type) === "escalation";
   return (
@@ -70,7 +73,28 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
 
       <h2 style={{ fontSize: 22, fontWeight: 800, color: theme.brand, margin: "0 0 14px" }}>{title}</h2>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+      {warranty && (
+        <>
+          {(c.name || c.ship_to?.street) && <div style={{ marginBottom: 12, fontSize: 13.5 }}><span style={{ color: muted, fontWeight: 600 }}>Prepared for:</span> {[c.name, c.ship_to?.street, c.ship_to?.city_state_zip].filter(Boolean).join(" · ")}</div>}
+          {d.findings && <div style={{ border, borderRadius: 5, background: "#f8fafc", padding: "10px 13px", fontWeight: 700, whiteSpace: "pre-line", marginBottom: 6 }}>{d.findings}</div>}
+          <h5 style={h5}>Equipment covered</h5>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead><tr>{WARRANTY_COLUMNS.map((col) => <th key={col.key} style={{ textAlign: "left", padding: "6px 8px", borderBottom: "2px solid #dee2e6", fontWeight: 700 }}>{col.label}</th>)}</tr></thead>
+            <tbody>
+              {!items.length && <tr><td colSpan={WARRANTY_COLUMNS.length} style={{ padding: "8px", color: muted }}>No equipment listed.</td></tr>}
+              {items.map((it, i) => <tr key={i} style={{ breakInside: "avoid" }}>{WARRANTY_COLUMNS.map((col) => <td key={col.key} style={{ padding: "6px 8px", borderBottom: border, verticalAlign: "top" }}>{it[col.key] || "—"}</td>)}</tr>)}
+            </tbody>
+          </table>
+          <div style={{ breakInside: "avoid" }}>
+            <h5 style={h5}>Guidelines &amp; Manufacturer Compliance</h5>
+            <div style={{ border, borderRadius: 5, background: "#f8fafc", padding: "10px 13px", fontSize: 13 }}>
+              {WARRANTY_GUIDELINES.map((g) => <div key={g.label} style={{ marginBottom: 4 }}><b>{g.label}</b> {g.text}</div>)}
+            </div>
+          </div>
+        </>
+      )}
+
+      {!warranty && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
         <div style={card}>
           <div style={cardHead}>{buyerSeller ? "Buyer / client" : "Customer"}</div>
           <div style={cardBody}>
@@ -87,14 +111,29 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
             {c.account_number && <Field name="Customer ID">{c.account_number}</Field>}
           </div>
         </div>
-      </div>
+      </div>}
+
+      {show.reasons && (
+        <div style={{ breakInside: "avoid" }}>
+          <h5 style={h5}>Reason for declining</h5>
+          {DECLINE_REASONS.map((x) => {
+            const on = reasons.includes(x.value);
+            return (
+              <div key={x.value} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+                <span aria-label={on ? "Checked" : "Not checked"} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, border: "1.5px solid #1e293b", borderRadius: 2, fontSize: 12, fontWeight: 800, lineHeight: 1, background: on ? theme.brand : "#fff", color: "#fff" }}>{on ? "✓" : ""}</span>
+                <span style={{ fontWeight: on ? 700 : 400 }}>{x.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14 }}>
         {buyerSeller && <Field name="Seller / agent">{d.seller}</Field>}
         {buyerSeller && <Field name="Inspection date">{day(d.visit_date)}</Field>}
-        {!rightToRepair && <Field name="Technician">{[d.technician, d.tech_phone].filter(Boolean).join(" · ")}</Field>}
+        {!paper && <Field name="Technician">{[d.technician, d.tech_phone].filter(Boolean).join(" · ")}</Field>}
         {show.equipment && <Field name="Equipment inspected">{d.equipment}</Field>}
-        {!rightToRepair && d.nature && <Field name="Nature of visit">{natureLabel(d.nature)}</Field>}
+        {!paper && d.nature && <Field name="Nature of visit">{natureLabel(d.nature)}</Field>}
       </div>
 
       {show.basis && d.basis && (
@@ -104,7 +143,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
         </>
       )}
 
-      {!rightToRepair && photos.length > 0 && (
+      {!paper && photos.length > 0 && (
         <>
           <h5 style={h5}>Photos &amp; video</h5>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
@@ -122,7 +161,7 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
         </>
       )}
 
-      {d.findings && (
+      {!warranty && d.findings && (
         <div style={{ breakInside: "avoid" }}>
           <h5 style={h5}>{show.findingsLabel}</h5>
           <div style={card}><div style={{ ...cardBody, whiteSpace: "pre-line" }}>{d.findings}</div></div>
@@ -142,10 +181,10 @@ export default function FieldReportDocument({ report: r, photos, company }: { re
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 34, breakInside: "avoid" }}>
-        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{rightToRepair ? "" : d.technician}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>{rightToRepair ? "Customer signature" : "Representative"}</div></div>
-        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{rightToRepair ? "" : day(d.visit_date)}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>Date</div></div>
-      </div>
+      {!warranty && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 34, breakInside: "avoid" }}>
+        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{show.signature ? "" : d.technician}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>{show.signature ? "Customer signature" : "Representative"}</div></div>
+        <div><div style={{ borderBottom: "1px solid #1e293b", height: 26, fontSize: 14 }}>{show.signature ? "" : day(d.visit_date)}</div><div style={{ fontSize: 12.5, color: muted, marginTop: 3 }}>Date</div></div>
+      </div>}
 
       <div style={{ marginTop: 18, paddingTop: 7, borderTop: border, fontSize: 12.5, color: muted, display: "flex", justifyContent: "space-between", gap: 16 }}>
         <span>{[company?.phone, company?.email].filter(Boolean).join(" · ")}</span>

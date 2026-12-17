@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanReportData, reportPhotoPath, reportProblems, reportSections, reportTitle, reportType, rightToRepairText } from "../src/lib/fieldReport";
+import { cleanReportData, reportPhotoPath, reportProblems, reportSections, reportTitle, reportType, rightToRepairText, reportEditPath, warrantyItemFromInstall } from "../src/lib/fieldReport";
 
 const base = { customer: { name: "Ethan Meadows" }, data: { technician: "Nick Kowal", visit_date: "2026-12-11", findings: "Replaced capacitor." } };
 
@@ -73,6 +73,35 @@ describe("field service report rules", () => {
   });
   it("uses the supplied company's policy wording without inserting template sample customers", () => {
     expect(rightToRepairText("Test Company")).toBe("Thank you for choosing Test Company as your trusted comfort provider. Under our Right to Repair policy, if any service or installation does not meet code or manufacturer tolerances, our certified lead technicians will return promptly to rectify and correct any discrepancies at zero cost to you.");
+  });
+
+  it("needs a ticked reason before a decline report can be completed, and notes only for Other", () => {
+    const customer = { name: "Test", ship_to: { street: "123 Test" } };
+    expect(reportProblems({ report_type: "decline", customer, data: { visit_date: "2026-12-17" } })).toEqual(["Tick the reason for declining"]);
+    expect(reportProblems({ report_type: "decline", customer, data: { visit_date: "2026-12-17", reasons: ["quote"] } })).toEqual([]);
+    expect(reportProblems({ report_type: "decline", customer, data: { visit_date: "2026-12-17", reasons: ["other"] } })).toEqual(["Explain the other reason in the notes"]);
+    expect(reportProblems({ report_type: "decline", customer: { name: "Test" }, data: { reasons: ["unsafe"] } })).toEqual(["Add the document date", "Add the service address"]);
+  });
+  it("keeps only the form's decline reasons and never carries them onto other documents", () => {
+    expect(cleanReportData("decline", { reasons: ["quote", "made-up"], findings: "Notes", technician: "Test", items: [{ equipment: "Furnace" }] })).toEqual({ reasons: ["quote"], findings: "Notes" });
+    expect(cleanReportData("field", { reasons: ["quote"], findings: "Report" })).toEqual({ findings: "Report" });
+  });
+  it("needs a warranty statement and at least one named unit on the warranty document", () => {
+    const customer = { name: "Test" };
+    expect(reportProblems({ report_type: "warranty", customer, data: { visit_date: "2026-12-17", items: [{ model: "X1" }] } })).toEqual(["Write the warranty statement", "Add the equipment covered"]);
+    expect(reportProblems({ report_type: "warranty", customer, data: { visit_date: "2026-12-17", findings: "Covered", items: [{ equipment: "Furnace" }] } })).toEqual([]);
+  });
+  it("drops blank equipment rows from a saved warranty document", () => {
+    expect(cleanReportData("warranty", { findings: "Covered", items: [{ equipment: "Furnace", serial: "S1" }, {}, { notes: " " }] })).toEqual({ findings: "Covered", items: [{ equipment: "Furnace", serial: "S1" }] });
+  });
+  it("builds a warranty row from an installation record", () => {
+    expect(warrantyItemFromInstall({ brand_name: "Bryant", item_type: "Furnace", model_number: "987MA", serial_number: "BRY-1", equipment_warranty_years: 10, labor_warranty_years: 10 }))
+      .toEqual({ equipment: "Bryant Furnace", model: "987MA", serial: "BRY-1", term: "10 yrs parts / 10 yrs labor" });
+  });
+  it("opens each saved document in its own editor", () => {
+    expect(reportEditPath("decline", "a")).toBe("/admin/decline-reports/new?edit=a");
+    expect(reportEditPath("warranty", "a")).toBe("/admin/warranty-documents/new?edit=a");
+    expect(reportEditPath("inspection", "a")).toBe("/admin/field-reports/new?edit=a");
   });
 
 });

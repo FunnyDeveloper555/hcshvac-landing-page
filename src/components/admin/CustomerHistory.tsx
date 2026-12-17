@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Search } from "lucide-react";
 import { format } from "date-fns";
 import { AppointmentAttachments } from "@/components/admin/appointments/AppointmentAttachments";
-import { reportTitle } from "@/lib/fieldReport";
+import { reportEditPath, reportTitle } from "@/lib/fieldReport";
 
 const digits = (p?: string | null) => (p || "").replace(/\D/g, "").slice(-10);
 const fmt = (d?: string | null) => (d ? format(new Date(d), "MM-dd-yyyy h:mm a") : "—");
@@ -114,6 +114,15 @@ export default function CustomerHistory() {
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
       if (repairFormsError) throw repairFormsError;
+      const paperDocs: any[] = [];
+      for (const t of ["decline_reports", "warranty_documents"] as const) {
+        const { data: docs, error: docsError } = await supabase.from(t)
+          .select("id, report_number, report_type, status, completed_at, updated_at, data")
+          .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
+          .order("updated_at", { ascending: false }).limit(100);
+        if (docsError) throw docsError;
+        paperDocs.push(...(docs || []));
+      }
       const { data: receipts, error: receiptsError } = await supabase.from("installation_receipts")
         .select("id, receipt_number, status, completed_at, updated_at")
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
@@ -124,7 +133,7 @@ export default function CustomerHistory() {
         .or([`customer_id.eq.${id}`, ...(apptIds.length ? [`appointment_id.in.(${apptIds.join(",")})`] : [])].join(","))
         .order("updated_at", { ascending: false }).limit(100);
       if (serviceReceiptsError) throw serviceReceiptsError;
-      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: [...(reports || []), ...(buyerReports || []), ...(repairForms || [])].sort((a,b) => b.updated_at.localeCompare(a.updated_at)), receipts: receipts || [], serviceReceipts: serviceReceipts || [] };
+      return { appts, emails: emailRes.data || [], calls: callRes.data || [], texts, estimates: (estimates as any[]) || [], reports: [...(reports || []), ...(buyerReports || []), ...(repairForms || []), ...paperDocs].sort((a,b) => b.updated_at.localeCompare(a.updated_at)), receipts: receipts || [], serviceReceipts: serviceReceipts || [] };
     },
   });
 
@@ -271,7 +280,7 @@ export default function CustomerHistory() {
                     {hist?.reports.map((x: any) => (
                       <div key={x.id} className="border rounded p-3 text-sm flex justify-between gap-2">
                         <div>
-                          <Link to={`/admin/${x.report_type === "right_to_repair" ? "right-to-repair" : x.report_type === "buyer_seller" ? "buyer-seller-reports" : "field-reports"}/new?edit=${x.id}`} className="font-medium underline-offset-2 hover:underline">
+                          <Link to={reportEditPath(x.report_type, x.id)} className="font-medium underline-offset-2 hover:underline">
                             {x.report_number} · {reportTitle(x.report_type)}
                           </Link>
                           <div className="text-muted-foreground">

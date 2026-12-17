@@ -16,8 +16,8 @@ import { useAdminLog } from "@/hooks/useAdminLog";
 import { useReportPhotos } from "@/hooks/useReportPhotos";
 import { EstimateCustomer, VISIT_NATURES } from "@/lib/serviceEstimate";
 import {
-  FIELD_REPORT_TYPES, FieldReportData, FieldReportType, MAX_REPORT_FILE_MB, ReportPhoto, cleanReportData, defaultPhotoTitle,
-  rightToRepairText, reportPhotoPath, reportProblems, reportSections, reportTitle, reportType,
+  DECLINE_REASONS, FIELD_REPORT_TYPES, FieldReportData, FieldReportType, MAX_REPORT_FILE_MB, REPORT_STORES, ReportModeProps, ReportPhoto, WARRANTY_COLUMNS, WARRANTY_GUIDELINES, WarrantyItem,
+  cleanReportData, defaultPhotoTitle, declineReasons, reportStoreKind, rightToRepairText, warrantyItemFromInstall, warrantyText, reportPhotoPath, reportProblems, reportSections, reportTitle, reportType,
 } from "@/lib/fieldReport";
 
 interface Row {
@@ -39,14 +39,20 @@ async function staffName() {
 }
 
 /** Field Service Report: the paper Technician Field Notes and Inspection Report, started from an appointment. */
-export default function FieldServiceReportForm({ buyerSeller = false, rightToRepair = false }: { buyerSeller?: boolean; rightToRepair?: boolean }) {
-  const table = rightToRepair ? "right_to_repair_forms" : buyerSeller ? "buyer_seller_reports" : "field_service_reports";
-  const listPath = rightToRepair ? "/admin/right-to-repair" : buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
-  const printPath = rightToRepair ? "/right-to-repair" : buyerSeller ? "/buyer-seller-report" : "/field-report";
+export default function FieldServiceReportForm(mode: ReportModeProps) {
+  const { buyerSeller = false, rightToRepair = false } = mode;
+  const storeKind = reportStoreKind(mode);
+  const { table, listPath, printPath, entity } = REPORT_STORES[storeKind];
+  const decline = storeKind === "decline";
+  const warranty = storeKind === "warranty";
+  /** Every kind except the technician's Field Service Report is one fixed document with its own company picker. */
+  const standalone = storeKind !== "field";
+  /** The wording a new document of this kind starts with. */
+  const templateText = (company?: string | null) => (rightToRepair ? rightToRepairText(company || "our company") : warranty ? warrantyText(company || "Our company") : "");
   const qc = useQueryClient();
   const { logAction } = useAdminLog();
   const [params, setParams] = useSearchParams();
-  const initialType = rightToRepair ? "right_to_repair" : buyerSeller ? "buyer_seller" : params.get("type");
+  const initialType = standalone ? storeKind : params.get("type");
   const editId = params.get("edit");
   const appointmentId = params.get("appointment");
   const [r, setR] = useState<Row>(() => empty(initialType));
@@ -74,11 +80,11 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
     }
   }, [loaded]);
 
-  const { data: companies = [] } = useQuery({ queryKey: ["buyer-report-companies"], enabled: buyerSeller || rightToRepair, staleTime: 30000, queryFn: async () => { const { data, error } = await supabase.from("companies").select("id, name").order("name"); if (error) throw error; return data || []; } });
+  const { data: companies = [] } = useQuery({ queryKey: ["buyer-report-companies"], enabled: standalone, staleTime: 30000, queryFn: async () => { const { data, error } = await supabase.from("companies").select("id, name").order("name"); if (error) throw error; return data || []; } });
 
   const { data: units = [] } = useQuery({
     queryKey: ["field-report-units", r.customer_id], enabled: !!r.customer_id,
-    queryFn: async () => (await supabase.from("installation_records").select("id, brand_name, model_number, item_type")
+    queryFn: async () => (await supabase.from("installation_records").select("id, brand_name, model_number, item_type, serial_number, equipment_warranty_years, labor_warranty_years")
       .eq("customer_id", r.customer_id!).order("install_date", { ascending: false }).limit(30)).data || [],
   });
   const { photos: shown } = useReportPhotos(r.photos);
@@ -97,7 +103,7 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
     }
     if (res.error) throw res.error;
     const saved: any = res.data;
-    await logAction(cur.id ? "update" : "create", rightToRepair ? "right_to_repair_form" : buyerSeller ? "buyer_seller_report" : "field_service_report", saved.id, { report_number: saved.report_number });
+    await logAction(cur.id ? "update" : "create", entity, saved.id, { report_number: saved.report_number });
     change((p) => ({ ...p, id: saved.id, report_number: saved.report_number, status: saved.status, completed_at: saved.completed_at, created_at: saved.created_at, updated_at: saved.updated_at }));
     if (!editId) setParams((prev) => { const n = new URLSearchParams(prev); n.set("edit", saved.id); n.delete("appointment"); n.delete("type"); return n; }, { replace: true });
     qc.invalidateQueries({ queryKey: [table] });
@@ -118,11 +124,11 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
         const fallback = { name: appt.customer_name, street: appt.customer_address || "", city_state_zip: "" };
         const blocks = cust ? shipBillBlocks(cust) : { ship_to: fallback, bill_to: fallback };
         const technician = await staffName();
-        const policyCompany = rightToRepair && appt.company_id ? (await supabase.from("companies").select("name").eq("id", appt.company_id).maybeSingle()).data?.name : null;
+        const policyCompany = (rightToRepair || warranty) && appt.company_id ? (await supabase.from("companies").select("name").eq("id", appt.company_id).maybeSingle()).data?.name : null;
         change(() => ({
           ...empty(initialType), company_id: appt.company_id, appointment_id: appt.id, customer_id: cust?.id || null,
           customer: { name: appt.customer_name, account_number: cust?.account_number || "", phone: appt.customer_phone || cust?.phone || "", email: appt.customer_email || cust?.email || "", ...blocks },
-          data: { visit_date: today(), technician, ...(rightToRepair ? { findings: rightToRepairText(policyCompany || "our company") } : {}) },
+          data: { visit_date: today(), technician, ...(templateText(policyCompany) ? { findings: templateText(policyCompany) } : {}) },
         }));
         await persist();
       } catch (err) {
@@ -141,7 +147,7 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
       const missing = reportProblems(latest.current);
       if (missing.length) throw new Error(missing.join(". "));
       const saved = await persist({ status: "completed", completed_at: new Date().toISOString() });
-      logAction("update", rightToRepair ? "right_to_repair_form" : buyerSeller ? "buyer_seller_report" : "field_service_report", saved.id, { report_number: saved.report_number, status: "completed" });
+      logAction("update", entity, saved.id, { report_number: saved.report_number, status: "completed" });
       return saved;
     },
     onSuccess: (s) => toast.success(`${s.report_number} completed · ${stamp(s.completed_at)}`),
@@ -192,6 +198,12 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
 
   const show = reportSections(r.report_type);
   const d = r.data;
+  const companyName = (companies as any[]).find((co) => co.id === r.company_id)?.name;
+  const reasons = declineReasons(d);
+  const items: WarrantyItem[] = Array.isArray(d.items) ? d.items : [];
+  const setItem = (i: number, patch: WarrantyItem) => setData({ items: items.map((x, n) => (n === i ? { ...x, ...patch } : x)) });
+  const installed = (units as any[]).map(warrantyItemFromInstall).filter((u) => u.equipment || u.model);
+  const notListed = installed.filter((u) => !items.some((x) => (x.serial || "") === (u.serial || "") && (x.model || "") === (u.model || "") && (x.equipment || "") === (u.equipment || "")));
   const done = r.status === "completed";
   const busy = save.isPending || complete.isPending || reopen.isPending || uploading;
   const missing = reportProblems(r);
@@ -212,9 +224,9 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
         </div>
       </div>
 
-      {(buyerSeller || rightToRepair) && <Card><CardContent className="pt-4"><Label htmlFor="bs-company">Company</Label><select id="bs-company" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={r.company_id || ""} onChange={(e) => change((p) => ({ ...p, company_id: e.target.value || null, data: { ...p.data, ...(rightToRepair && !p.data.findings ? { findings: rightToRepairText(companies.find((co) => co.id === e.target.value)?.name || "our company") } : {}) } }))}><option value="">Select company</option>{companies.map((co) => <option key={co.id} value={co.id}>{co.name}</option>)}</select></CardContent></Card>}
+      {standalone && <Card><CardContent className="pt-4"><Label htmlFor="bs-company">Company</Label><select id="bs-company" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={r.company_id || ""} onChange={(e) => change((p) => ({ ...p, company_id: e.target.value || null, data: { ...p.data, ...(templateText("x") && !p.data.findings ? { findings: templateText((companies as any[]).find((co) => co.id === e.target.value)?.name) } : {}) } }))}><option value="">Select company</option>{companies.map((co) => <option key={co.id} value={co.id}>{co.name}</option>)}</select></CardContent></Card>}
 
-      {!buyerSeller && !rightToRepair && <Card>
+      {!standalone && <Card>
         <CardHeader><CardTitle className="text-base">Report type</CardTitle></CardHeader>
         <CardContent>
           <div role="radiogroup" aria-label="Report type" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -244,12 +256,12 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">{rightToRepair ? "Document date" : "Visit"}</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">{show.paper ? "Document date" : "Visit"}</CardTitle></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
-            {!rightToRepair && <><div className="space-y-1"><Label htmlFor="fr-tech">Technician</Label><Input id="fr-tech" value={d.technician || ""} maxLength={120} onChange={(e) => setData({ technician: e.target.value })} /></div>
+            {!show.paper && <><div className="space-y-1"><Label htmlFor="fr-tech">Technician</Label><Input id="fr-tech" value={d.technician || ""} maxLength={120} onChange={(e) => setData({ technician: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="fr-techphone">Technician phone</Label><Input id="fr-techphone" value={d.tech_phone || ""} maxLength={40} onChange={(e) => setData({ tech_phone: e.target.value })} /></div></>}
-            <div className="space-y-1"><Label htmlFor="fr-date">{rightToRepair ? "Document date" : buyerSeller ? "Inspection date" : "Visit date"}</Label><Input id="fr-date" type="date" value={d.visit_date || ""} onChange={(e) => setData({ visit_date: e.target.value })} /></div>
-            {!rightToRepair && <div className="space-y-1">
+            <div className="space-y-1"><Label htmlFor="fr-date">{show.paper ? "Document date" : buyerSeller ? "Inspection date" : "Visit date"}</Label><Input id="fr-date" type="date" value={d.visit_date || ""} onChange={(e) => setData({ visit_date: e.target.value })} /></div>
+            {!show.paper && <div className="space-y-1">
               <Label>Nature of visit</Label>
               <Select value={d.nature || "none"} onValueChange={(v) => setData({ nature: v === "none" ? "" : v })}>
                 <SelectTrigger aria-label="Nature of visit"><SelectValue /></SelectTrigger>
@@ -295,15 +307,62 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
         </Card>
       )}
 
+      {show.reasons && (
+        <Card data-testid="decline-reasons">
+          <CardHeader><CardTitle className="text-base">Reason for declining</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {DECLINE_REASONS.map((x) => (
+              <label key={x.value} className="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" className="h-4 w-4" checked={reasons.includes(x.value)}
+                  onChange={(e) => setData({ reasons: e.target.checked ? [...reasons, x.value] : reasons.filter((v) => v !== x.value) })} />
+                {x.label}
+              </label>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader><CardTitle className="text-base" data-testid="findings-label">{show.findingsLabel}</CardTitle></CardHeader>
         <CardContent>
-          {rightToRepair && <Button type="button" variant="outline" size="sm" className="mb-3" onClick={() => setData({ findings: rightToRepairText(companies.find((co) => co.id === r.company_id)?.name || "our company") })}>Use template wording</Button>}
-          <Textarea aria-label={show.findingsLabel} rows={7} maxLength={10000} value={d.findings || ""} onChange={(e) => setData({ findings: e.target.value })} />
+          {(rightToRepair || warranty) && <Button type="button" variant="outline" size="sm" className="mb-3" onClick={() => setData({ findings: templateText(companyName) })}>Use template wording</Button>}
+          <Textarea aria-label={show.findingsLabel} rows={warranty ? 3 : decline ? 5 : 7} maxLength={10000} value={d.findings || ""} onChange={(e) => setData({ findings: e.target.value })} />
         </CardContent>
       </Card>
 
-      {!rightToRepair && <Card>
+      {show.items && (
+        <Card data-testid="warranty-items">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+            <CardTitle className="text-base">Equipment covered ({items.length})</CardTitle>
+            <div className="flex flex-wrap gap-2">
+              {notListed.length > 0 && <Button type="button" variant="outline" size="sm" onClick={() => setData({ items: [...items, ...notListed] })}>Add installed equipment ({notListed.length})</Button>}
+              <Button type="button" variant="outline" size="sm" onClick={() => setData({ items: [...items, {}] })}>Add equipment</Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {!items.length && <p className="text-sm text-muted-foreground">No equipment yet. Add each unit with its model, serial number and warranty term{r.customer_id ? ", or pull it from this customer's installation history" : ""}.</p>}
+            {items.map((it, i) => (
+              <div key={i} className="grid gap-2 rounded-md border p-2 sm:grid-cols-2 lg:grid-cols-3" data-testid="warranty-item">
+                {WARRANTY_COLUMNS.map((c) => (
+                  <div key={c.key} className="space-y-1">
+                    <Label htmlFor={`wi-${i}-${c.key}`}>{c.label}</Label>
+                    <Input id={`wi-${i}-${c.key}`} value={it[c.key] || ""} maxLength={300} onChange={(e) => setItem(i, { [c.key]: e.target.value })} />
+                  </div>
+                ))}
+                <div className="flex justify-end sm:col-span-2 lg:col-span-3">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setData({ items: items.filter((_, n) => n !== i) })}><Trash2 className="mr-1 h-4 w-4 text-destructive" />Remove</Button>
+                </div>
+              </div>
+            ))}
+            <div className="rounded-md bg-muted/60 p-3 text-sm">
+              <div className="mb-1 font-semibold">Guidelines &amp; Manufacturer Compliance (printed on every document)</div>
+              {WARRANTY_GUIDELINES.map((g) => <p key={g.label}><b>{g.label}</b> {g.text}</p>)}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {!show.paper && <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="text-base">Photos &amp; video ({r.photos.length})</CardTitle>
           <div>
@@ -336,7 +395,7 @@ export default function FieldServiceReportForm({ buyerSeller = false, rightToRep
         </CardContent>
       </Card>}
 
-      {rightToRepair && <Card><CardContent className="pt-4 text-sm text-muted-foreground">The printed document has blank customer signature and date lines. Mark Completed records staff completion, not a customer signature.</CardContent></Card>}
+      {show.signature && <Card><CardContent className="pt-4 text-sm text-muted-foreground">The printed document has blank customer signature and date lines. Mark Completed records staff completion, not a customer signature.</CardContent></Card>}
 
       <Card className="border-destructive/60">
         <CardHeader><CardTitle className="text-base text-destructive">Staff notes — never printed or shared</CardTitle></CardHeader>

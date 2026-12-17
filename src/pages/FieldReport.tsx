@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader2, Printer } from "lucide-react";
 import FieldReportDocument from "@/components/admin/service/FieldReportDocument";
 import { useReportPhotos } from "@/hooks/useReportPhotos";
+import { REPORT_STORES, ReportModeProps, reportStoreKind } from "@/lib/fieldReport";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Staff view of a saved Field Service Report as the printable sheet (reports and their photos are readable by staff only). */
-export default function FieldReport({ buyerSeller = false, rightToRepair = false }: { buyerSeller?: boolean; rightToRepair?: boolean }) {
-  const table = rightToRepair ? "right_to_repair_forms" : buyerSeller ? "buyer_seller_reports" : "field_service_reports";
-  const listPath = rightToRepair ? "/admin/right-to-repair" : buyerSeller ? "/admin/buyer-seller-reports" : "/admin/field-reports";
+export default function FieldReport(mode: ReportModeProps) {
+  const { table, listPath } = REPORT_STORES[reportStoreKind(mode)];
   const { id } = useParams();
   const valid = !!id && UUID.test(id);
   const { data, isLoading } = useQuery({
