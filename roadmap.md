@@ -95,3 +95,8 @@
 - [x] Add staff-only saved documents with DSR and MWG numbering.
 - [x] Build template fields (decline reasons and notes; warranty statement, equipment covered, fixed guidelines), print views, menu, list, Start Appointment and customer history.
 - [x] Verified save/reload, completion rules, print privacy, signed-out denial, appointment prefill, Start Appointment menu and deletion; temporary documents removed.
+
+## Mass pages on the uploaded websites (Blue Flame, Best Comfort)
+- [x] Show city/service pages and a Service Areas list inside each uploaded website's own design.
+- [x] Best Comfort website: combine the cities and campaigns of both offices (Joliet and Chicago).
+- [x] Check both websites in a browser and add tests for the rules.

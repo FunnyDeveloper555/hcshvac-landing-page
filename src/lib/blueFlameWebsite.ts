@@ -11,6 +11,9 @@ const websitePages = new Set([
   "services-light-industrial.html", "services-medical.html", "services-residential.html",
 ]);
 
+/** True on Blue Flame's own website addresses. */
+export const isBlueFlameHost = (hostname: string) => blueFlameHosts.has(hostname.toLowerCase());
+
 /** Load original documents, without allowing their CSS or scripts into the CRM. */
 export function blueFlameWebsiteDestination(hostname: string, pathname: string): string | null {
   if (/^\/company\/blueflameheatingcooling\/?$/.test(pathname)) {

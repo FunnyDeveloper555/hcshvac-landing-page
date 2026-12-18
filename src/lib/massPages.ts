@@ -832,3 +832,88 @@ export const mergeMassOverrides = (
   };
 
 };
+
+/* ------------------------------------------------------------------ *
+ * Shared lookups (React company sites and the uploaded template sites)
+ * ------------------------------------------------------------------ */
+
+/** City names and states to look up in `cities` for a company's service areas. */
+export const cityLookup = (serviceAreas: unknown): { names: string[]; states: string[] } => {
+  const names = new Set<string>();
+  const states = new Set<string>();
+  (Array.isArray(serviceAreas) ? serviceAreas : []).forEach((raw) => {
+    if (typeof raw !== "string") return;
+    const parts = raw.split(",").map((p) => p.trim()).filter(Boolean);
+    if (parts.length < 2) return;
+    names.add(cleanCity(parts[0]));
+    states.add(parts[parts.length - 1]);
+  });
+  return { names: Array.from(names), states: Array.from(states) };
+};
+
+export interface CityRow { name: string | null; county: string | null; state_code: string | null; zip_codes: string | null }
+
+/**
+ * Town names repeat across counties (e.g. "Troy" in Will and Madison County).
+ * Prefer the county that the company's unambiguous service areas use most.
+ */
+export const chooseCityMeta = (rows: CityRow[]): Record<string, CityMeta> => {
+  const candidates: Record<string, CityMeta[]> = {};
+  rows.forEach((row) => {
+    (candidates[cityKey(row.name || "", row.state_code || "")] ||= []).push({ county: row.county, zip: row.zip_codes });
+  });
+  const weight: Record<string, number> = {};
+  Object.values(candidates).forEach((list) => {
+    if (new Set(list.map((c) => c.county)).size === 1) {
+      const c = list[0].county || "";
+      weight[c] = (weight[c] || 0) + 1;
+    }
+  });
+  const map: Record<string, CityMeta> = {};
+  Object.entries(candidates).forEach(([key, list]) => {
+    map[key] = [...list].sort((a, b) => (weight[b.county || ""] || 0) - (weight[a.county || ""] || 0))[0];
+  });
+  return map;
+};
+
+export interface MassContentRow { page_path: string; blocks?: unknown; overrides?: unknown; status?: string | null }
+
+/**
+ * Layer a page's own saved content over its master campaign.
+ * A suspended or deleted master hides every page under it; a suspended or
+ * deleted page hides just that page.
+ */
+export const mergeMassContentRows = (
+  allRows: MassContentRow[],
+  pagePath?: string | null,
+  templatePath?: string | null,
+): { blocks: MassTextBlock[] | null; overrides: MassPageOverrides | null; blocked: boolean } => {
+  const isBlocked = (p?: string | null) => {
+    if (!p) return false;
+    const r = allRows.find((row) => row.page_path === p);
+    return !!r && r.status !== "active";
+  };
+  const parse = (row?: MassContentRow) => {
+    const blocks = row?.blocks as MassTextBlock[] | null | undefined;
+    const overrides = row?.overrides as MassPageOverrides | null | undefined;
+    return {
+      blocks: Array.isArray(blocks) ? blocks : null,
+      overrides: overrides && typeof overrides === "object" ? overrides : null,
+    };
+  };
+  const rows = allRows.filter((r) => r.status === "active");
+  const template = parse(templatePath ? rows.find((r) => r.page_path === templatePath) : undefined);
+  const specific = parse(pagePath ? rows.find((r) => r.page_path === pagePath) : undefined);
+  return {
+    blocked: isBlocked(templatePath) || isBlocked(pagePath),
+    blocks: specific.blocks ?? template.blocks,
+    overrides:
+      specific.overrides || template.overrides
+        ? {
+            ...(template.overrides || {}),
+            ...(specific.overrides || {}),
+            sections: { ...(template.overrides?.sections || {}), ...(specific.overrides?.sections || {}) },
+          }
+        : null,
+  };
+};

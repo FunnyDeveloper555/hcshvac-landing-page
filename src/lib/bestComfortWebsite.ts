@@ -11,6 +11,9 @@ export const BEST_COMFORT_SLUG = "bestcomforthvac";
 /** The company whose Page Builder sections control this website (chosen by the owner). */
 export const BEST_COMFORT_SETTINGS_SLUG = "bestcomforthvacchicago";
 
+/** True on Best Comfort's own website address. */
+export const isBestComfortHost = (hostname: string) => bestComfortHosts.has(hostname.toLowerCase());
+
 /** Outside Best Comfort's own address (e.g. the preview), the company path opens the uploaded site. */
 export function bestComfortWebsiteDestination(pathname: string): string | null {
   return /^\/company\/bestcomforthvac\/?$/.test(pathname) ? `${SITE}/index.html` : null;
