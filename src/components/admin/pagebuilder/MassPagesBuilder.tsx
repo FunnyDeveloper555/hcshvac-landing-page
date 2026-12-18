@@ -562,6 +562,24 @@ export default function MassPagesBuilder() {
         </CardContent>
       </Card>
 
+      {/* What is still needed before a page can be created */}
+      {!path && !areasLoading && (
+        <div className="rounded-md border border-dashed bg-muted/30 px-4 py-3 text-sm">
+          <span className="font-medium">To create a campaign page, still choose: </span>
+          {[
+            !service ? "What is the page about?" : "",
+            !county ? "County" : "",
+            !location ? "Area we service (city / ZIP)" : "",
+          ]
+            .filter(Boolean)
+            .join(", ")}
+          <span className="text-muted-foreground">
+            {" "}
+            — the Create campaign page button then appears here.
+          </span>
+        </div>
+      )}
+
       {/* Selected page summary + create */}
       {path && (
         <Card>
