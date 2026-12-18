@@ -302,22 +302,34 @@ export default function MassPagesBuilder() {
   };
 
   const setBulkStatus = async (nextStatus: string) => {
-    const targets = Array.from(selectedPaths)
-      .map((p) => rows.find((r) => r.page_path === p))
-      .filter(Boolean) as PageRow[];
-    if (targets.length === 0) {
-      toast.error("No existing pages selected");
+    const paths = Array.from(selectedPaths);
+    const byPath = new Map(rows.map((r) => [r.page_path, r]));
+    const existing = paths.map((p) => byPath.get(p)).filter(Boolean) as PageRow[];
+    // Pages with no saved record yet are created with the chosen status (nothing to delete on those).
+    const missing = nextStatus === "deleted" || !companyId ? [] : paths.filter((p) => !byPath.has(p));
+    if (existing.length === 0 && missing.length === 0) {
+      toast.error("None of the selected pages have been created yet, so there is nothing to delete");
       return;
     }
-    const { error } = await supabase
-      .from("mass_page_content")
-      .update({ status: nextStatus })
-      .in(
-        "id",
-        targets.map((t) => t.id)
+    if (existing.length > 0) {
+      const { error } = await supabase
+        .from("mass_page_content")
+        .update({ status: nextStatus })
+        .in(
+          "id",
+          existing.map((t) => t.id)
+        );
+      if (error) return toast.error(error.message);
+    }
+    if (missing.length > 0) {
+      const { error } = await supabase.from("mass_page_content").upsert(
+        missing.map((page_path) => ({ company_id: companyId!, page_path, status: nextStatus })),
+        { onConflict: "company_id,page_path" }
       );
-    if (error) return toast.error(error.message);
-    toast.success(`Updated ${targets.length} page${targets.length === 1 ? "" : "s"}`);
+      if (error) return toast.error(error.message);
+    }
+    const n = existing.length + missing.length;
+    toast.success(`Saved ${n} page${n === 1 ? "" : "s"} as ${nextStatus}`);
     setSelectedPaths(new Set());
     refresh();
   };
@@ -693,28 +705,25 @@ export default function MassPagesBuilder() {
                 {selectedPaths.size} selected
               </span>
               <Button
-                size="icon"
-                className="rounded-full w-8 h-8 bg-green-600 hover:bg-green-700 text-white"
+                size="sm"
+                className="rounded-full h-8 bg-green-600 hover:bg-green-700 text-white"
                 onClick={() => setBulkStatus("active")}
-                title="Activate"
               >
-                <Play className="w-3.5 h-3.5" />
+                <Play className="w-3.5 h-3.5 mr-1.5" /> Activate
               </Button>
               <Button
-                size="icon"
-                className="rounded-full w-8 h-8 bg-yellow-500 hover:bg-yellow-600 text-white"
+                size="sm"
+                className="rounded-full h-8 bg-yellow-500 hover:bg-yellow-600 text-white"
                 onClick={() => setBulkStatus("suspended")}
-                title="Suspend"
               >
-                <Pause className="w-3.5 h-3.5" />
+                <Pause className="w-3.5 h-3.5 mr-1.5" /> Suspend
               </Button>
               <Button
-                size="icon"
-                className="rounded-full w-8 h-8 bg-red-600 hover:bg-red-700 text-white"
+                size="sm"
+                className="rounded-full h-8 bg-red-600 hover:bg-red-700 text-white"
                 onClick={() => setBulkStatus("deleted")}
-                title="Delete"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Delete
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setSelectedPaths(new Set())}>
                 Clear
