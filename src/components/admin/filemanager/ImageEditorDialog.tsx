@@ -351,7 +351,7 @@ export function ImageEditorDialog({
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0 overflow-y-auto">
             <TabsList className="w-full grid grid-cols-2">
               <TabsTrigger value="crop" className="gap-1.5">
                 <Crop className="h-4 w-4" /> Crop
