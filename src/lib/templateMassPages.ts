@@ -191,25 +191,43 @@ export const massShell = (skin: MassSkin, shellHtml: string, parts: Pick<MassDoc
 /** Put the mass page body into the shell once the website settings have been applied. */
 export const fillMassShell = (html: string, body: string): string => html.replace(MASS_BODY_SLOT, () => body);
 
-/** Add a "Cities We Serve" link to the website footer so visitors and search engines reach the mass pages. */
+/** Link the mass pages from both website menus and the footer. */
 export const addCitiesLink = (html: string, skin: MassSkin): string => {
   if (typeof DOMParser === "undefined") return html;
   const doc = new DOMParser().parseFromString(html, "text/html");
+  const menus = doc.querySelectorAll(skin === "blueflame"
+    ? "header .nav-menu, .mobile-menu-list"
+    : "header .bc-nav-menu, .bc-drawer-links");
+  menus.forEach((menu) => {
+    if (menu.querySelector(`a[href="${MASS_INDEX_PATH}"]`)) return;
+    const link = doc.createElement("a");
+    link.href = MASS_INDEX_PATH;
+    link.textContent = "Mass Pages";
+    if (skin === "blueflame") link.className = "nav-link";
+    else if (menu.matches(".bc-nav-menu")) link.className = "bc-nav-link";
+    if (window.location.pathname.replace(/\/$/, "") === MASS_INDEX_PATH) {
+      link.classList.add("active");
+      link.setAttribute("aria-current", "page");
+    }
+    const contact = menu.querySelector('a[href="contact.html"]');
+    menu.insertBefore(link, contact);
+  });
   const footer = doc.querySelector(skin === "blueflame" ? "footer.site-footer" : "footer.bc-footer");
-  if (!footer || footer.querySelector(`a[href="${MASS_INDEX_PATH}"]`)) return html;
-  if (skin === "blueflame") {
+  if (footer && !footer.querySelector(`a[href="${MASS_INDEX_PATH}"]`) && skin === "blueflame") {
     const box = footer.querySelectorAll(".footer-col")[1]?.querySelector(".footer-links");
-    if (!box) return html;
-    const a = doc.createElement("a");
-    a.setAttribute("href", MASS_INDEX_PATH);
-    a.innerHTML = '<svg class="svg-icon"><use href="#icon-map-pin"></use></svg> Cities We Serve';
-    box.appendChild(a);
-  } else {
+    if (box) {
+      const a = doc.createElement("a");
+      a.setAttribute("href", MASS_INDEX_PATH);
+      a.innerHTML = '<svg class="svg-icon"><use href="#icon-map-pin"></use></svg> Cities We Serve';
+      box.appendChild(a);
+    }
+  } else if (footer && !footer.querySelector(`a[href="${MASS_INDEX_PATH}"]`)) {
     const list = footer.querySelectorAll("ul.bc-footer-links")[1];
-    if (!list) return html;
-    const li = doc.createElement("li");
-    li.innerHTML = `<a href="${MASS_INDEX_PATH}">Cities We Serve</a>`;
-    list.appendChild(li);
+    if (list) {
+      const li = doc.createElement("li");
+      li.innerHTML = `<a href="${MASS_INDEX_PATH}">Cities We Serve</a>`;
+      list.appendChild(li);
+    }
   }
   return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
 };
