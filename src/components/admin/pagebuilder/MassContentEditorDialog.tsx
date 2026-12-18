@@ -240,9 +240,9 @@ export default function MassContentEditorDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={`${showPreview && previewUrl ? "max-w-[1500px]" : "max-w-4xl"} max-h-[92vh] overflow-hidden`}
+        className={`${showPreview && previewUrl ? "max-w-[1500px]" : "max-w-4xl"} flex max-h-[92vh] flex-col gap-3 overflow-hidden`}
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0">
           <DialogTitle>Edit page content</DialogTitle>
           <DialogDescription className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="font-mono text-xs break-all">
@@ -271,9 +271,9 @@ export default function MassContentEditorDialog({
         </DialogHeader>
 
         <div
-          className={`grid gap-4 ${showPreview && previewUrl ? "lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]" : "grid-cols-1"}`}
+          className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 ${showPreview && previewUrl ? "lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]" : "grid-cols-1"}`}
         >
-        <div className="max-h-[62vh] overflow-y-auto pr-1">
+        <div className="min-h-0 overflow-y-auto pr-1">
         {loading ? (
           <div className="flex justify-center py-10">
             <Loader2 className="w-5 h-5 animate-spin text-primary" />
@@ -454,7 +454,7 @@ export default function MassContentEditorDialog({
         </div>
 
         {showPreview && previewUrl && (
-          <div className="hidden lg:flex flex-col rounded-lg border overflow-hidden bg-muted/30">
+          <div className="hidden lg:flex min-h-0 flex-col rounded-lg border overflow-hidden bg-muted/30">
             <div className="flex items-center justify-between gap-2 border-b bg-background px-3 py-2">
               <span className="text-xs font-medium">
                 Section preview{" "}
@@ -488,14 +488,14 @@ export default function MassContentEditorDialog({
               ref={iframeRef}
               src={previewUrl}
               title="Campaign page preview"
-              className="w-full h-[62vh] bg-background"
+              className="w-full min-h-0 flex-1 bg-background"
             />
           </div>
         )}
         </div>
 
-        <div className="space-y-3 border-t pt-4">
-          <div className="flex items-center justify-between rounded-md border p-3">
+        <div className="shrink-0 space-y-2 border-t pt-3">
+          <div className="flex items-center justify-between rounded-md border px-3 py-2">
             <div>
               <Label className="text-sm">Active campaign</Label>
               <p className="text-xs text-muted-foreground">
