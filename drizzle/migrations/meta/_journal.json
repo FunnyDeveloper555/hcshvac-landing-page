@@ -470,6 +470,13 @@
       "when": 1797509120818,
       "tag": "0066_decline_reports_warranty_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797860645918,
+      "tag": "0067_company_service_area_selection",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { buildAreaSelection, mergeAreaSelection, parseAreaSelection, type AreaSelection } from "@/lib/serviceAreaSelection";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -334,6 +335,8 @@ const CompaniesAdd = () => {
 
         // Restore the state / county / city selections from the saved service areas
         const savedAreas = Array.isArray(data.service_areas) ? (data.service_areas as string[]) : [];
+        // States/counties implied by the saved cities; merged below with the ticks stored on the company.
+        const fromCities: AreaSelection = { states: [], counties: [] };
         if (savedAreas.length > 0) {
           pendingSavedAreasRef.current = savedAreas;
           // Labels are either "City, ST" (legacy) or "City, County, ST".
@@ -400,25 +403,37 @@ const CompaniesAdd = () => {
 
 
             if (matched.length > 0) {
-              setSelectedStates([...new Set(matched.map((c) => c.state_code))]);
+              fromCities.states = [...new Set(matched.map((c) => c.state_code))];
               const countyKeys = new Set<string>();
-              const counties: Array<{ county: string; stateCode: string }> = [];
               matched.forEach((c) => {
                 splitCountyNames(c.county).forEach((county) => {
                   const key = `${county}|${c.state_code}`;
                   if (!countyKeys.has(key)) {
                     countyKeys.add(key);
-                    counties.push({ county, stateCode: c.state_code });
+                    fromCities.counties.push({ county, stateCode: c.state_code });
                   }
                 });
               });
-              setSelectedCounties(counties);
             }
           }
         } else {
 
           // Nothing saved yet — selections are authoritative from the start
           setAreasHydrated(true);
+        }
+
+        // Reopen the states and counties exactly as they were ticked, even when no
+        // city was chosen under them yet. Skipped when saved cities could not be
+        // mapped back, so that guard keeps protecting them from being wiped.
+        if (savedAreas.length === 0 || fromCities.states.length > 0) {
+          const selection = mergeAreaSelection(
+            parseAreaSelection((data as { service_area_selection?: unknown }).service_area_selection),
+            fromCities,
+          );
+          if (selection.states.length > 0) {
+            setSelectedStates(selection.states);
+            setSelectedCounties(selection.counties);
+          }
         }
 
       }
@@ -946,12 +961,19 @@ const CompaniesAdd = () => {
       }
       serviceAreas = Array.from(labels).sort();
     }
+    // Remember the ticked states and counties too, so they reopen ticked even
+    // before any city is chosen. Left untouched while saved areas are unmapped.
+    const areaSelection =
+      areasHydrated || !isEditing
+        ? { service_area_selection: buildAreaSelection(selectedStates, selectedCounties) }
+        : {};
 
 
     const companyData = {
       ...formData,
       company_initials: formData.company_initials.trim().toUpperCase() || null,
       service_areas: serviceAreas,
+      ...areaSelection,
       services_provided: formData.services_provided,
       brands_installed: formData.brands_installed,
       brands_serviced: formData.brands_serviced,
@@ -1441,7 +1463,7 @@ const CompaniesAdd = () => {
       <Card>
         <CardHeader>
           <CardTitle>Company Service Area</CardTitle>
-          <CardDescription>Select states and counties where the company provides services</CardDescription>
+          <CardDescription>Select states and counties where the company provides services. Your ticked states and counties are kept when you save; only ticked cities/townships appear on the website.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* State Selection */}

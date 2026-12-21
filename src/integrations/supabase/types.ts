@@ -1546,6 +1546,7 @@ export type Database = {
           secondary_poc_last_name: string | null
           secondary_poc_phone: string | null
           secondary_poc_title: string | null
+          service_area_selection: Json | null
           service_areas: Json | null
           service_directory: NonNullable<Json>
           service_guides: NonNullable<Json>
@@ -1640,6 +1641,7 @@ export type Database = {
           secondary_poc_last_name?: string | null
           secondary_poc_phone?: string | null
           secondary_poc_title?: string | null
+          service_area_selection?: Json | null
           service_areas?: Json | null
           service_directory?: NonNullable<Json>
           service_guides?: NonNullable<Json>
@@ -1733,6 +1735,7 @@ export type Database = {
           secondary_poc_last_name?: string | null
           secondary_poc_phone?: string | null
           secondary_poc_title?: string | null
+          service_area_selection?: Json | null
           service_areas?: Json | null
           service_directory?: NonNullable<Json>
           service_guides?: NonNullable<Json>

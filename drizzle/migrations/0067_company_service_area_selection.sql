@@ -1,0 +1,2 @@
+ALTER TABLE public.companies ADD COLUMN IF NOT EXISTS service_area_selection jsonb;
+COMMENT ON COLUMN public.companies.service_area_selection IS 'States and counties ticked in the company Service Area editor ({states:[code], counties:[{county,stateCode}]}); cities stay in service_areas.';
