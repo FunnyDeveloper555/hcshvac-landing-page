@@ -12,6 +12,17 @@ test("Pozitive serves its pages on its own host and company preview only", () =>
   assert.equal(pozitiveInPlacePage("bestcomforthvac.hcshvac.com", "/"), null);
 });
 
+test("Pozitive custom domains share pages and mass pages while keeping CRM paths separate", () => {
+  for (const host of ["pozitivehvac.com", "www.pozitivehvac.com", "pozitivehvac.hcshvac.com", "POZITIVEHVAC.COM"]) {
+    assert.equal(pozitiveInPlacePage(host, "/"), "/pozitive-site/index.html");
+    assert.equal(pozitiveInPlacePage(host, "/products.html"), "/pozitive-site/pages/products.html");
+    assert.equal(templateMassSite(host, "/mass-pages")?.slugs[0], "pozitivehvac");
+    for (const path of ["/admin", "/auth", "/agreement/token"]) assert.equal(pozitiveInPlacePage(host, path), null);
+  }
+  assert.equal(pozitiveInPlacePage("notpozitivehvac.com", "/"), null);
+  assert.equal(pozitiveInPlacePage("pozitivehvac.com.example.org", "/"), null);
+});
+
 test("preview links stay in the company website, including mass pages", () => {
   assert.equal(rewritePozitiveLinks('<a href="/products.html?id=a"><a href="/mass-pages"><script src="/pozitive-site/assets/js/main.js">', "/company/pozitivehvac"), '<a href="/company/pozitivehvac/products.html?id=a"><a href="/company/pozitivehvac/mass-pages"><script src="/pozitive-site/assets/js/main.js">');
   assert.equal(templateMassSite("pozitivehvac.hcshvac.com", "/mass-pages")?.slugs[0], "pozitivehvac");

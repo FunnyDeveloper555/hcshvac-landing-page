@@ -4,7 +4,7 @@ import { toTemplateProduct, type ProductRow } from "./blueFlameProducts";
 export const POZITIVE_SLUG = "pozitivehvac";
 export const POZITIVE_SITE = "/pozitive-site";
 const pages = new Set(["index.html", "about.html", "contact.html", "financing.html", "glossary.html", "privacy-policy.html", "product-detail.html", "products.html", "services.html", "sitemap.html", "special-offers.html", "support.html"]);
-export const isPozitiveHost = (hostname: string) => hostname.toLowerCase() === "pozitivehvac.hcshvac.com";
+export const isPozitiveHost = (hostname: string) => ["pozitivehvac.hcshvac.com", "pozitivehvac.com", "www.pozitivehvac.com"].includes(hostname.toLowerCase());
 export const pozitivePreviewPrefix = (pathname: string) => pathname === `/company/${POZITIVE_SLUG}` || pathname.startsWith(`/company/${POZITIVE_SLUG}/`) ? `/company/${POZITIVE_SLUG}` : "";
 
 export function pozitiveInPlacePage(hostname: string, pathname: string): string | null {
