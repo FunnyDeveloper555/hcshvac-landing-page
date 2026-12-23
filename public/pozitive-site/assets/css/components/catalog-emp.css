@@ -1,0 +1,197 @@
+/* Field Technician Work Order Controls, Discontinued Callouts, and Toasts */
+
+.stamp-wrap {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+
+.stamp-red {
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--color-text-inverse);
+  background-color: var(--color-coral-strong);
+  border-radius: var(--radius-full);
+}
+
+.stamp-alt {
+  padding: 0.2rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-on-sun);
+  background-color: var(--color-sun);
+  border-radius: var(--radius-full);
+}
+
+.alt-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-border-cool);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-on-cyan-soft);
+  background-color: var(--color-cyan-soft);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast);
+}
+
+.alt-banner:hover {
+  border-color: var(--color-cyan-strong);
+}
+
+.emp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-navy);
+  font-size: var(--text-xs);
+  background-color: var(--color-cream);
+  border-radius: var(--radius-md);
+}
+
+.emp-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  color: var(--color-navy);
+}
+
+.emp-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+
+.emp-panel__vendors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.emp-panel__vendors a {
+  font-weight: 700;
+  color: var(--color-cyan-strong);
+}
+
+.emp-panel__btns,
+.emp-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-top: var(--space-2);
+}
+
+.emp-btn,
+.emp-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.1rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-navy);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-navy);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.emp-btn:hover,
+.emp-flag:hover {
+  color: var(--color-text-inverse);
+  background-color: var(--color-navy);
+}
+
+.emp-flag--alt {
+  border-color: var(--color-cyan-strong);
+  color: var(--color-cyan-strong);
+}
+
+.emp-flag--alt:hover {
+  color: var(--color-text-inverse);
+  background-color: var(--color-cyan-strong);
+}
+
+.emp-modify {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.emp-modify[hidden] {
+  display: none;
+}
+
+.emp-modify__input {
+  width: 7rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+.star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.star-row__on {
+  color: var(--color-red);
+}
+
+.star-row__off {
+  color: var(--color-border-strong);
+}
+
+.toast-host {
+  position: fixed;
+  right: 1rem;
+  bottom: 5.5rem;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 22rem;
+}
+
+.toast-item {
+  padding: 0.78rem 1.05rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-inverse);
+  background-color: var(--color-navy-900);
+  border-left: 4px solid var(--color-cyan);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.toast-item--success {
+  border-left-color: var(--color-sun);
+}
+
+.toast-item--warning {
+  border-left-color: var(--color-coral);
+}

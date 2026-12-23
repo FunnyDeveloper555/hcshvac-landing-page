@@ -1,0 +1,184 @@
+/* Pozitive V3 Printable Voucher Strips & Isolated Single-Coupon Print */
+
+.coupon-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.coupon-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 2px dashed var(--color-ice-border);
+  background-color: var(--color-white);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.coupon-card:hover {
+  border-color: var(--color-blue);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.coupon-card__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: var(--space-5);
+  color: var(--color-white);
+  background-color: var(--color-blue);
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.45);
+}
+
+.coupon-card--leaf .coupon-card__stub {
+  color: var(--color-charcoal);
+  background-color: var(--color-cloud);
+  border-bottom-color: var(--color-red-border);
+}
+
+.coupon-card--deep .coupon-card__stub {
+  color: var(--color-white);
+  background-color: var(--color-navy);
+}
+
+.coupon-card--red .coupon-card__stub {
+  color: var(--color-white);
+  background-color: var(--color-red);
+  border-bottom-color: rgba(255, 255, 255, 0.45);
+}
+
+.coupon-card__badge {
+  display: inline-block;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  background-color: var(--color-white);
+  border-radius: var(--radius-full);
+}
+
+.coupon-card__discount {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.02;
+  color: inherit;
+}
+
+.coupon-card__code {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border: 1.5px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--color-charcoal);
+  background-color: var(--color-white);
+  border-radius: var(--radius-sm);
+}
+
+.coupon-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.coupon-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.coupon-card__title {
+  font-size: var(--text-xl);
+  font-weight: 900;
+  color: var(--color-charcoal);
+}
+
+.coupon-card__phone {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  color: var(--color-blue);
+}
+
+.coupon-card__desc {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.coupon-card__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.coupon-card__expires {
+  font-weight: 800;
+  color: var(--color-navy);
+}
+
+.coupon-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 48rem) {
+  .coupon-card {
+    grid-template-columns: 15rem 1fr;
+  }
+
+  .coupon-card__stub {
+    border-right: 2px dashed rgba(31, 37, 51, 0.25);
+    border-bottom: 0;
+    padding: var(--space-6);
+  }
+
+  .coupon-card__body {
+    padding: var(--space-6);
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .coupon-card--print-target,
+  .coupon-card--print-target * {
+    visibility: visible;
+  }
+
+  .coupon-card--print-target {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    box-shadow: none;
+  }
+
+  .coupon-card__actions {
+    display: none;
+  }
+}

@@ -1,0 +1,40 @@
+/* Interactive Tabs Bar (Comfort Forecast Selector & Shared Tabs) */
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tabs-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.85rem;
+  padding: 0.55rem 1.05rem;
+  border: 1.5px solid var(--color-border-strong);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--color-ink);
+  background-color: var(--color-white);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.tabs-bar__btn:hover {
+  border-color: var(--color-ink);
+  transform: translateY(-1px);
+}
+
+.tabs-bar__btn--active {
+  border-color: var(--color-ink);
+  color: var(--color-white);
+  background-color: var(--color-ink);
+}
+
+.tab-panel[hidden] {
+  display: none;
+}

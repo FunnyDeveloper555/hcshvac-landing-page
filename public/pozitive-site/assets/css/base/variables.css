@@ -1,0 +1,133 @@
+/* Design Tokens: Pozitive Heating & Cooling — V5 Red, White & Blue System */
+
+:root {
+  /* Official V5 Logo-Derived --pozitive-* Tokens */
+  --pozitive-blue: #1b4fa0;
+  --pozitive-navy: #0b2545;
+  --pozitive-red: #c8202f;
+  --pozitive-red-light: #ff8a8f;
+  --pozitive-white: #ffffff;
+  --pozitive-ice: #eaf1fb;
+  --pozitive-cloud: #f4f7fb;
+  --pozitive-paper: #f8fafc;
+  --pozitive-ink: #1f2533;
+  --pozitive-muted: #4f5b6b;
+
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --text-xs: 0.8rem;
+  --text-sm: 0.92rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.04rem, 0.98rem + 0.3vw, 1.18rem);
+  --text-xl: clamp(1.25rem, 1.12rem + 0.65vw, 1.68rem);
+  --text-2xl: clamp(1.7rem, 1.35rem + 1.6vw, 2.75rem);
+  --text-3xl: clamp(2.35rem, 1.65rem + 3.2vw, 4.35rem);
+
+  /* Brand Palette: Red, White & Blue (WCAG AA+ Verified Pairings) */
+  --color-blue: #1b4fa0;
+  --color-blue-hover: #153f82;
+  --color-navy: #0b2545;
+  --color-navy-950: #071a33;
+  --color-ice: #eaf1fb;
+  --color-ice-border: #c8d8ef;
+
+  --color-red: #c8202f;
+  --color-red-hover: #a51b27;
+  --color-red-light: #ff8a8f;
+  --color-red-light-hover: #ff6f76;
+  --color-red-soft: #fdecee;
+  --color-red-ink: #8a1420;
+  --color-red-border: #f5c2c7;
+  --color-cloud: #f4f7fb;
+
+  --color-white: #ffffff;
+  --color-neutral: #f8fafc;
+  --color-charcoal: #1f2533;
+  --color-muted: #4f5b6b;
+  --color-border: #dde4ee;
+  --color-border-strong: #bfcadb;
+
+  /* Semantic Surface & Text Roles */
+  --color-bg: var(--color-neutral);
+  --color-surface: var(--color-white);
+  --color-text: var(--color-charcoal);
+  --color-text-muted: var(--color-muted);
+  --color-text-inverse: #ffffff;
+  --color-text-inverse-muted: #d6e4f7;
+
+  --color-success: #1f6b2a;
+  --color-success-soft: #eaf6ec;
+  --color-on-success-soft: #175220;
+  --color-error: #b42318;
+  --color-error-soft: #fef0ef;
+  --color-focus: var(--color-blue);
+
+  /* Compatibility Aliases for Existing Catalog, PDP & Component Modules */
+  --color-ink: var(--color-charcoal);
+  --color-ink-deep: var(--color-navy);
+  --color-ink-soft: var(--color-ice);
+  --color-navy-900: var(--color-navy-950);
+  --color-navy-700: var(--color-blue);
+  --color-navy-soft: var(--color-ice);
+  --color-paper: var(--color-neutral);
+  --color-paper-warm: var(--color-ice);
+  --color-cream: var(--color-neutral);
+  --color-canvas: var(--color-neutral);
+  --color-sun: var(--color-red-light);
+  --color-sun-hover: var(--color-red-light-hover);
+  --color-sun-soft: var(--color-cloud);
+  --color-on-sun: var(--color-charcoal);
+  --color-tangerine: var(--color-red);
+  --color-tangerine-cta: var(--color-red);
+  --color-tangerine-hover: var(--color-red-hover);
+  --color-tangerine-soft: var(--color-red-soft);
+  --color-tangerine-ink: var(--color-red-ink);
+  --color-coral: var(--color-red);
+  --color-coral-strong: var(--color-red);
+  --color-coral-hover: var(--color-red-hover);
+  --color-coral-soft: var(--color-red-soft);
+  --color-on-coral-soft: var(--color-red-ink);
+  --color-sky: var(--color-blue);
+  --color-sky-ink: var(--color-navy);
+  --color-cyan: var(--color-blue);
+  --color-cyan-strong: var(--color-navy);
+  --color-cyan-soft: var(--color-ice);
+  --color-on-cyan-soft: var(--color-navy);
+  --color-border-cool: var(--color-ice-border);
+  --color-leaf: var(--color-red);
+  --color-leaf-soft: var(--color-cloud);
+  --color-leaf-border: var(--color-ice-border);
+  --color-violet-700: var(--color-navy);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3.5rem;
+  --space-16: 5rem;
+
+  /* Expressive Radii & Container */
+  --container-max: 80rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.85rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 9999px;
+
+  /* Crisp Navy-Tinted Elevation */
+  --shadow-sm: 0 2px 10px rgba(11, 37, 69, 0.06);
+  --shadow-md: 0 14px 32px rgba(11, 37, 69, 0.12);
+  --shadow-lg: 0 22px 48px rgba(7, 26, 51, 0.22);
+  --shadow-red: 0 10px 24px rgba(200, 32, 47, 0.28);
+  --shadow-blue: 0 10px 24px rgba(27, 79, 160, 0.26);
+
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-panel: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}

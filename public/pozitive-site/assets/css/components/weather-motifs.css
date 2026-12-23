@@ -1,0 +1,95 @@
+/* Pozitive V3 Ribbon Motion, Marquee Band & Logo-Derived Graphic Accents */
+
+@keyframes pozitive-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Section 2: HOT. COLD. FRESH. COMFORTABLE. Marquee Band */
+.brand-marquee {
+  overflow: hidden;
+  padding-block: 1.05rem;
+  color: var(--color-navy);
+  background-color: var(--color-white);
+  border-top: 2px solid var(--color-navy);
+  border-bottom: 2px solid var(--color-navy);
+}
+
+.brand-marquee__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  gap: 2.5rem;
+  animation: pozitive-marquee 26s linear infinite;
+}
+
+.brand-marquee:hover .brand-marquee__track,
+.brand-marquee:focus-within .brand-marquee__track {
+  animation-play-state: paused;
+}
+
+.brand-marquee__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.brand-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.brand-marquee__item--hot {
+  color: var(--color-red-ink);
+}
+
+.brand-marquee__item--hot svg {
+  color: var(--color-red);
+}
+
+.brand-marquee__item--cold {
+  color: var(--color-navy);
+}
+
+.brand-marquee__item--cold svg {
+  padding: 0.2rem;
+  color: var(--color-white);
+  background-color: var(--color-blue);
+  border-radius: 50%;
+}
+
+.brand-marquee__item--fresh {
+  color: var(--color-red-ink);
+}
+
+.brand-marquee__item--fresh svg {
+  color: var(--color-red);
+}
+
+.brand-marquee__item--pozitive {
+  color: var(--color-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee__track {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    padding-inline: 1rem;
+    animation: none;
+  }
+
+  .brand-marquee__group[aria-hidden="true"] {
+    display: none;
+  }
+}

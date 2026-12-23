@@ -1,0 +1,53 @@
+/* Pozitive V5.3 Brand Logo Background Watermark
+ * Single source of truth: swapping /__l5e/assets-v1/f066bb42-3862-4781-bffe-3955683d3b42/pozitive-logo.png (and bumping ?v=)
+ * updates the header, footer badge, hero seal, and every watermark at once.
+ */
+
+.has-logo-mark {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.has-logo-mark::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -3rem;
+  z-index: -1;
+  width: min(34rem, 96vw);
+  aspect-ratio: 4 / 1;
+  background-image: url("/__l5e/assets-v1/f066bb42-3862-4781-bffe-3955683d3b42/pozitive-logo.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.08;
+  transform: translateY(-50%) rotate(-8deg);
+  pointer-events: none;
+}
+
+.has-logo-mark--left::before {
+  right: auto;
+  left: -3rem;
+  transform: translateY(-50%) rotate(8deg);
+}
+
+.has-logo-mark--bottom::before {
+  top: auto;
+  bottom: -2rem;
+  transform: rotate(-6deg);
+}
+
+@media (min-width: 64rem) {
+  .has-logo-mark::before {
+    right: -2rem;
+    width: min(52rem, 58vw);
+    opacity: 0.09;
+  }
+
+  .has-logo-mark--left::before {
+    right: auto;
+    left: -2rem;
+  }
+}

@@ -1,0 +1,49 @@
+/* Editorial Shared Content Primitives & Reusable Links */
+
+.card__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.card__bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: var(--space-3);
+}
+
+.card__bullet-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+
+.card__bullet-item svg {
+  flex-shrink: 0;
+  margin-top: 0.22rem;
+  color: var(--color-sky-ink);
+}
+
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--color-sky-ink);
+  transition: color var(--transition-fast), gap var(--transition-fast);
+}
+
+.card__link:hover {
+  gap: 0.55rem;
+  color: var(--color-tangerine-cta);
+}

@@ -12,8 +12,9 @@ import {
 } from "./massPages";
 import { isBlueFlameHost } from "./blueFlameWebsite";
 import { BEST_COMFORT_SETTINGS_SLUG, BEST_COMFORT_SLUG, isBestComfortHost } from "./bestComfortWebsite";
+import { isPozitiveHost, POZITIVE_SLUG } from "./pozitiveWebsite";
 
-export type MassSkin = "blueflame" | "bestcomfort";
+export type MassSkin = "blueflame" | "bestcomfort" | "pozitive";
 
 export interface TemplateMassSite {
   skin: MassSkin;
@@ -41,6 +42,7 @@ export const templateMassSite = (hostname: string, pathname: string): TemplateMa
   if (!isMassCandidatePath(pathname)) return null;
   if (isBlueFlameHost(hostname)) return { skin: "blueflame", slugs: ["blueflameheatingcooling"], name: "Blue Flame Heating and Cooling", shell: "/blueflame-site/about.html" };
   if (isBestComfortHost(hostname)) return { skin: "bestcomfort", slugs: [BEST_COMFORT_SLUG, BEST_COMFORT_SETTINGS_SLUG], name: "Best Comfort Heating & Cooling", shell: "/bestcomfort-site/about.html" };
+  if (isPozitiveHost(hostname)) return { skin: "pozitive", slugs: [POZITIVE_SLUG], name: "Pozitive Heating and Cooling", shell: "/pozitive-site/pages/about.html" };
   return null;
 };
 
@@ -54,6 +56,7 @@ const safeUrl = (v: unknown): string | null => {
 };
 
 const SKIN_STYLE: Record<MassSkin, string> = {
+  pozitive: ".mass-page{--m-text:var(--color-charcoal);--m-muted:var(--color-muted);--m-card:#fff;--m-border:var(--color-border);--m-accent:var(--color-red);--m-link:var(--color-blue)}",
   blueflame:
     ".mass-page{--m-text:#fff;--m-muted:var(--text-light);--m-card:rgba(255,255,255,.04);--m-border:rgba(255,255,255,.14);--m-accent:var(--electric-salmon);--m-link:var(--rich-blue-electric)}",
   bestcomfort:
@@ -98,7 +101,7 @@ const BASE_STYLE = `
 `;
 
 const heroHtml = (skin: MassSkin, kicker: string, title: string, subtitle: string) =>
-  skin === "blueflame"
+  skin === "pozitive" ? `<section class="masthead"><div class="container"><p>${esc(kicker)}</p><h1 class="masthead__title">${esc(title)}</h1><p>${esc(subtitle)}</p></div></section>` : skin === "blueflame"
     ? `<section class="page-hero"><div class="container page-hero-inner">${kicker ? `<div class="badge-pill badge-salmon">${esc(kicker)}</div>` : ""}<h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div></section>`
     : `<section class="subpage-hero"><div class="container">${kicker ? `<span class="badge badge-gradient">${esc(kicker)}</span>` : ""}<h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div></section>`;
 
@@ -176,11 +179,11 @@ export const massIndexParts = (skin: MassSkin, company: MassCompany, groups: Mas
 export const massShell = (skin: MassSkin, shellHtml: string, parts: Pick<MassDocumentParts, "title" | "description">, canonical: string): string | null => {
   const range = skin === "blueflame"
     ? /<section class="page-hero">[\s\S]*<\/main>/
-    : /<section class="subpage-hero">[\s\S]*?(?=<footer class="bc-footer">)/;
+    : skin === "pozitive" ? /(<main id="main-content">)[\s\S]*?<\/main>/ : /<section class="subpage-hero">[\s\S]*?(?=<footer class="bc-footer">)/;
   if (!range.test(shellHtml)) return null;
   const head = `<link rel="canonical" href="${esc(canonical)}">\n<style>${SKIN_STYLE[skin]}${BASE_STYLE}</style>\n</head>`;
   return shellHtml
-    .replace(range, () => MASS_BODY_SLOT + "\n")
+    .replace(range, () => skin === "pozitive" ? `<main id="main-content">${MASS_BODY_SLOT}</main>` : MASS_BODY_SLOT + "\n")
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(parts.title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (_m, a, b) => a + esc(parts.description) + b)
     .replace(/class="((?:bc-)?nav-link) active"/g, 'class="$1"')

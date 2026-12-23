@@ -1,0 +1,191 @@
+/* Pozitive V5.1 Overlapping Action Deck, Mid-Page Urgent Strip & Mini-Coupons */
+
+.action-deck-wrap {
+  position: relative;
+  z-index: 12;
+  margin-top: -2.25rem;
+  padding-bottom: var(--space-6);
+}
+
+.action-deck {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.action-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 1.2rem 1.25rem;
+  border: 1.5px solid var(--color-border);
+  border-top: 4px solid var(--color-blue);
+  text-decoration: none;
+  color: var(--color-charcoal);
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.action-tile:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-blue);
+}
+
+.action-tile--urgent {
+  border-top-color: var(--color-red);
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-red-soft) 100%);
+}
+
+.action-tile--urgent:hover {
+  border-color: var(--color-red);
+}
+
+.action-tile__kicker {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-red);
+}
+
+.action-tile__stat {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--color-navy);
+}
+
+.action-tile__desc {
+  font-size: var(--text-xs);
+  line-height: 1.48;
+  color: var(--color-muted);
+}
+
+.action-tile__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 900;
+  color: var(--color-blue);
+}
+
+.action-tile--urgent .action-tile__cta {
+  color: var(--color-red);
+}
+
+/* Mid-Page High-Impact Emergency & Savings Strip */
+.urgent-strip {
+  padding-block: clamp(1.75rem, 3.5vw, 2.6rem);
+  color: var(--color-white);
+  background: linear-gradient(105deg, var(--color-red) 0%, var(--color-red-hover) 52%, var(--color-navy) 100%);
+  border-top: 3px solid var(--color-white);
+  border-bottom: 3px solid var(--color-navy);
+}
+
+.urgent-strip__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.urgent-strip__title {
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  font-weight: 900;
+  line-height: 1.12;
+  color: var(--color-white);
+}
+
+.urgent-strip__sub {
+  margin-top: 0.35rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-white);
+  opacity: 0.94;
+}
+
+.urgent-strip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* 4-Offer Quick Savings Strip inside Campaign Banner */
+.mini-coupons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.mini-coupon {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  text-decoration: none;
+  color: var(--color-white);
+  background-color: rgba(7, 26, 51, 0.55);
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.mini-coupon:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-white);
+  background-color: rgba(200, 32, 47, 0.85);
+}
+
+.mini-coupon__val {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--color-white);
+}
+
+.mini-coupon__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-inverse-muted);
+}
+
+.mini-coupon__code {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--color-red-light);
+}
+
+.mini-coupon:hover .mini-coupon__code {
+  color: var(--color-white);
+}
+
+@media (min-width: 48rem) {
+  .action-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .action-deck {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .urgent-strip__inner {
+    flex-direction: row;
+    align-items: center;
+  }
+}

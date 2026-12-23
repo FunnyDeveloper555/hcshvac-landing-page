@@ -1,0 +1,67 @@
+/* Slim Local 24/7 Dispatch Strip in Soft Ice-Blue */
+
+.announcement-bar {
+  display: none;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-navy);
+  background-color: var(--color-ice);
+  border-bottom: 1px solid var(--color-ice-border);
+}
+
+.announcement-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 2.3rem;
+  padding-block: 0.35rem;
+}
+
+.announcement-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.announcement-bar__icon {
+  flex-shrink: 0;
+  color: var(--color-blue);
+}
+
+.announcement-bar__meta,
+.announcement-bar__sep {
+  display: none;
+  color: var(--color-muted);
+}
+
+.announcement-bar__phone {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  min-height: 2.4rem;
+  padding-block: 0.3rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-navy);
+  transition: color var(--transition-fast);
+}
+
+.announcement-bar__phone:hover {
+  color: var(--color-blue);
+}
+
+@media (min-width: 48rem) {
+  .announcement-bar {
+    display: block;
+  }
+
+  .announcement-bar__meta,
+  .announcement-bar__sep {
+    display: inline;
+  }
+}

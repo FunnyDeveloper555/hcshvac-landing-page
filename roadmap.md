@@ -100,3 +100,7 @@
 - [x] Show city/service pages and a Service Areas list inside each uploaded website's own design.
 - [x] Best Comfort website: combine the cities and campaigns of both offices (Joliet and Chicago).
 - [x] Check both websites in a browser and add tests for the rules.
+
+# Pozitive uploaded website
+- [x] Import original pages and assets, connect public catalog, and keep existing mass pages.
+- [x] Verify desktop/phone navigation, all 12 pages, catalog/search/detail, and CRM isolation.

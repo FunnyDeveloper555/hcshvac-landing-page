@@ -44,5 +44,46 @@
       "status": "publish_requested",
       "next_action": "Deployment completion remains unverified"
     }
-  ]
+  ],
+  "pozitive": {
+    "source": "trey-pozitive-main.zip",
+    "scope": "Pozitive company website only",
+    "capabilities": [
+      {
+        "capability": "12 HTML pages, CSS/JS, bundled images and navigation",
+        "source": "static archive",
+        "outcome": "preserve uploaded design on Pozitive host and company preview path; all 12 pages verified on local forwarding of the exact company host, desktop and mobile menus checked",
+        "status": "verified",
+        "next_action": null
+      },
+      {
+        "capability": "catalog and Field Tech Portal",
+        "source": "sample JSON and browser-only employee toggle",
+        "outcome": "replace fixture with public showing CRM products; disable unauthenticated employee mode and omit internal costs/vendors; verified 583 showing products, search, detail navigation and no public staff-mode control",
+        "status": "verified",
+        "next_action": null
+      },
+      {
+        "capability": "schema, auth, forms, webhooks, schedules",
+        "source": "no persistent service or submission form in archive",
+        "outcome": "existing CRM unchanged; phone/email contact links preserved",
+        "status": "not_applicable",
+        "next_action": null
+      },
+      {
+        "capability": "existing company mass pages",
+        "source": "CRM company website",
+        "outcome": "keep mass pages in uploaded design and navigation; verified service-area list using 3 existing cities",
+        "status": "verified",
+        "next_action": null
+      },
+      {
+        "capability": "cutover",
+        "source": "pozitivehvac.hcshvac.com",
+        "outcome": "publish required after local verification",
+        "status": "pending",
+        "next_action": "publish"
+      }
+    ]
+  }
 }

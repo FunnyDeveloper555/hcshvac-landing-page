@@ -1,0 +1,188 @@
+/* Pozitive V5 Button & Link System (WCAG AA+ Contrast on Red, Blue & Navy) */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  min-height: 2.85rem;
+  padding: 0.62rem 1.35rem;
+  border: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn--lg {
+  min-height: 3.2rem;
+  padding: 0.78rem 1.65rem;
+  font-size: var(--text-base);
+}
+
+.btn--xl {
+  min-height: 3.55rem;
+  padding: 0.92rem 1.95rem;
+  font-size: clamp(0.98rem, 0.94rem + 0.25vw, 1.08rem);
+  letter-spacing: -0.01em;
+}
+
+.btn--white-pop {
+  border-color: var(--color-white);
+  color: var(--color-navy);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-md);
+}
+
+.btn--white-pop:hover {
+  border-color: var(--color-ice);
+  color: var(--color-red);
+  background-color: var(--color-ice);
+}
+
+.btn--full {
+  width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Primary Action: Brand Red with High-Contrast White Text */
+.btn--primary,
+.btn--red {
+  color: var(--color-white);
+  background-color: var(--color-red);
+  box-shadow: var(--shadow-red);
+}
+
+.btn--primary:hover,
+.btn--red:hover {
+  background-color: var(--color-red-hover);
+}
+
+/* Brand Royal Blue Action */
+.btn--blue,
+.btn--navy,
+.btn--violet {
+  color: var(--color-white);
+  background-color: var(--color-blue);
+  box-shadow: var(--shadow-blue);
+}
+
+.btn--blue:hover,
+.btn--navy:hover,
+.btn--violet:hover {
+  background-color: var(--color-navy);
+}
+
+/* Light Red Accent Secondary Highlight (Dark Charcoal Text Only) */
+.btn--accent,
+.btn--sun {
+  color: var(--color-charcoal);
+  background-color: var(--color-red-light);
+}
+
+.btn--accent:hover,
+.btn--sun:hover {
+  background-color: var(--color-red-light-hover);
+}
+
+.btn--eco {
+  border-color: var(--color-red-ink);
+  color: var(--color-red-ink);
+  background-color: var(--color-cloud);
+}
+
+.btn--eco:hover {
+  color: var(--color-white);
+  background-color: var(--color-red-ink);
+}
+
+.btn--secondary {
+  border-color: var(--color-navy);
+  color: var(--color-navy);
+  background-color: transparent;
+}
+
+.btn--secondary:hover {
+  color: var(--color-white);
+  background-color: var(--color-navy);
+}
+
+.btn--paper {
+  border-color: var(--color-border-strong);
+  color: var(--color-charcoal);
+  background-color: var(--color-white);
+}
+
+.btn--paper:hover {
+  border-color: var(--color-blue);
+  color: var(--color-navy);
+  background-color: var(--color-ice);
+}
+
+.btn--secondary-inverse {
+  border-color: rgba(255, 255, 255, 0.72);
+  color: var(--color-white);
+  background-color: transparent;
+}
+
+.btn--secondary-inverse:hover {
+  color: var(--color-navy);
+  background-color: var(--color-white);
+}
+
+.btn--copy {
+  border-color: var(--color-ice-border);
+  color: var(--color-navy);
+  background-color: var(--color-ice);
+}
+
+.btn--copy:hover {
+  border-color: var(--color-blue);
+}
+
+.btn--copy-done {
+  border-color: var(--color-red-ink);
+  color: var(--color-white);
+  background-color: var(--color-red-ink);
+}
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding-block: 0.45rem;
+  border-bottom: 2.5px solid var(--color-blue);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--color-navy);
+  transition: color var(--transition-fast), border-color var(--transition-fast), gap var(--transition-fast);
+}
+
+.text-action:hover {
+  gap: 0.65rem;
+  color: var(--color-blue);
+  border-bottom-color: var(--color-red);
+}
+
+.text-action--inverse {
+  border-bottom-color: var(--color-red-light);
+  color: var(--color-white);
+}
+
+.text-action--inverse:hover {
+  color: var(--color-red-light);
+}

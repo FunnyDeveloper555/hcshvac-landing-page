@@ -1,0 +1,195 @@
+/* Home Sections 8, 9 & 10: Local Proof Directory, Customer Voice & Final Action */
+
+/* Section 8: Local Proof ("Your neighbors. Your communities.") */
+.local-statement {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.local-towns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 1.25rem;
+  margin-top: var(--space-6);
+  padding-block: var(--space-6);
+  border-top: 2px solid var(--color-navy);
+  border-bottom: 2px solid var(--color-navy);
+}
+
+.local-town {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  font-weight: 900;
+  color: var(--color-charcoal);
+}
+
+.local-town--hq {
+  padding: 0.25rem 0.85rem;
+  color: var(--color-white);
+  background-color: var(--color-blue);
+  border-radius: var(--radius-full);
+}
+
+.local-town__zip {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.local-town--hq .local-town__zip {
+  color: var(--color-red-light);
+}
+
+/* Section 9: Customer Voice (One Dominant Editorial Quote + Compact Excerpts) */
+.voice-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  margin-top: var(--space-6);
+}
+
+.voice-lead {
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-left: 6px solid var(--color-blue);
+  background-color: var(--color-ice);
+  border-radius: 0 2rem 2rem 0;
+}
+
+.voice-stars {
+  display: inline-flex;
+  gap: 0.2rem;
+  color: var(--color-red);
+}
+
+.voice-lead__quote {
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.38;
+  color: var(--color-navy);
+}
+
+.voice-lead__cite {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  font-style: normal;
+  color: var(--color-charcoal);
+}
+
+.voice-excerpts {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.voice-excerpt {
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--color-border);
+}
+
+.voice-excerpt__text {
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.62;
+  color: var(--color-charcoal);
+}
+
+.voice-excerpt__cite {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  font-style: normal;
+  color: var(--color-blue);
+}
+
+/* Section 10: Final Action ("Let's get your comfort back.") */
+.final-action {
+  padding-block: clamp(3rem, 6.5vw, 5rem);
+  color: var(--color-white);
+  background-color: var(--color-red);
+}
+
+.final-action .eyebrow-tag {
+  color: var(--color-white);
+}
+
+.final-action__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.final-action__title {
+  margin-top: var(--space-2);
+  font-size: clamp(2rem, 4.5vw, 3.35rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--color-white);
+}
+
+.final-action__phone {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  color: var(--color-white);
+}
+
+.final-action__phone:hover {
+  text-decoration: underline;
+}
+
+.final-action__meta {
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-white);
+  opacity: 0.94;
+}
+
+.final-action__btns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 30rem) {
+  .final-action__btns {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 64rem) {
+  .local-statement {
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: end;
+  }
+
+  .voice-layout {
+    grid-template-columns: 1.25fr 0.95fr;
+    align-items: stretch;
+  }
+
+  .final-action__grid {
+    grid-template-columns: 1.25fr auto;
+    gap: var(--space-10);
+  }
+}
