@@ -53,7 +53,7 @@ export default function AboutUsSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["about-us-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["about-us-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? bc.defaults.about_us : readAboutUs(await (await fetch("/blueflame-site/about.html")).text()),
   });
 

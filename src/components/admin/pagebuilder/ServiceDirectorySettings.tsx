@@ -47,7 +47,7 @@ export default function ServiceDirectorySettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["service-directory-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["service-directory-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? (bc.defaults.service_directory.items || []).map(item => item.cards || []) : readServiceDirectoryCards(await (await fetch("/blueflame-site/index.html")).text()),
   });
   const own = bc.defaults?.service_directory;

@@ -104,3 +104,8 @@
 # Pozitive uploaded website
 - [x] Import original pages and assets, connect public catalog, and keep existing mass pages.
 - [x] Verify desktop/phone navigation, all 12 pages, catalog/search/detail, and CRM isolation.
+
+# Pozitive Page Builder content
+- [x] Connect all content sections and shared header/footer to Pozitive’s uploaded pages and mass pages.
+- [x] Use Pozitive’s original text as editor defaults and show its actual website in Website Preview.
+- [x] Test content application, safe links, defaults, and signed-in editing without changing real company content; real writes intercepted, 26 tests passed.

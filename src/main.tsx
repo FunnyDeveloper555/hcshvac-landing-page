@@ -8,6 +8,7 @@ import { injectBestComfortForms, injectBestComfortProducts, toBestComfortProduct
 import { applyServicesPage, type WebsiteServicesPage } from "./lib/blueFlameServicesPage";
 import { addCitiesLink, fillMassShell, loadTemplateMassPage, templateMassSite } from "./lib/templateMassPages";
 import { injectBundles, injectProducts, toTemplateProduct, type ProductRow, type WebsiteBundle } from "./lib/blueFlameProducts";
+import { applyPozitiveSettings, POZITIVE_SETTING_COLUMNS, type PozitiveSettings } from "./lib/pozitiveSections";
 import { addPozitiveMassLink, injectPozitiveProducts, pozitiveInPlacePage, pozitivePreviewPrefix, rewritePozitiveLinks } from "./lib/pozitiveWebsite";
 
 async function loadBundles(): Promise<WebsiteBundle[]> {
@@ -76,6 +77,15 @@ async function loadBestComfortSettings(): Promise<BestComfortSettings | null> {
   }
 }
 
+async function loadPozitiveSettings(): Promise<PozitiveSettings | null> {
+  try {
+    const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const r = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/companies?slug=eq.pozitivehvac&select=${POZITIVE_SETTING_COLUMNS}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    if (!r.ok) return null;
+    const rows = await r.json(); return Array.isArray(rows) ? rows[0] ?? null : null;
+  } catch { return null; }
+}
+
 if (pozitivePage) {
   const needsProducts = /\/(products|product-detail)\.html$/.test(pozitivePage);
   const publicProducts = async (): Promise<ProductRow[]> => {
@@ -92,8 +102,8 @@ if (pozitivePage) {
       rows.push(...batch);
     }
   };
-  Promise.all([fetch(pozitivePage).then((r) => { if (!r.ok) throw new Error("Website page unavailable"); return r.text(); }), needsProducts ? publicProducts().catch(() => []) : Promise.resolve([])]).then(([raw, products]) => {
-    const html = rewritePozitiveLinks(addPozitiveMassLink(injectPozitiveProducts(raw, products), pozitivePrefix), pozitivePrefix);
+  Promise.all([fetch(pozitivePage).then((r) => { if (!r.ok) throw new Error("Website page unavailable"); return r.text(); }), needsProducts ? publicProducts().catch(() => []) : Promise.resolve([]), loadPozitiveSettings()]).then(([raw, products, cfg]) => {
+    const html = rewritePozitiveLinks(addPozitiveMassLink(applyPozitiveSettings(injectPozitiveProducts(raw, products), cfg), pozitivePrefix), pozitivePrefix);
     document.open(); document.write(html); document.close();
   }).catch(() => startApp());
 } else if (blueFlamePage) {
@@ -123,12 +133,12 @@ if (pozitivePage) {
   const { pathname, search, origin } = window.location;
   Promise.all([
     loadTemplateMassPage(massSite, massPath, search, origin, api),
-    massSite.skin === "pozitive" ? Promise.resolve(null) : massSite.skin === "blueflame" ? loadSettings() : loadBestComfortSettings(),
+    massSite.skin === "pozitive" ? loadPozitiveSettings() : massSite.skin === "blueflame" ? loadSettings() : loadBestComfortSettings(),
   ]).then(([page, cfg]) => {
     // Not a mass page of this company: show what this address showed before.
     if (!page) return startApp();
     if (pozitivePrefix + page.path !== pathname) window.history.replaceState(null, "", pozitivePrefix + page.path + search);
-    const withSettings = massSite.skin === "pozitive" ? rewritePozitiveLinks(addPozitiveMassLink(page.shell, pozitivePrefix), pozitivePrefix) : massSite.skin === "blueflame"
+    const withSettings = massSite.skin === "pozitive" ? rewritePozitiveLinks(addPozitiveMassLink(applyPozitiveSettings(page.shell, cfg as PozitiveSettings | null), pozitivePrefix), pozitivePrefix) : massSite.skin === "blueflame"
       ? applyFooter(applyTopBar(rewriteBlueFlameAssets(page.shell), (cfg as { top_bar?: WebsiteTopBar } | null)?.top_bar), (cfg as { footer?: WebsiteFooter } | null)?.footer)
       : applyBestComfortSettings(rewriteBestComfortAssets(page.shell), cfg as BestComfortSettings | null);
     // The template's own links ("index.html", "contact.html") resolve from the site root here.

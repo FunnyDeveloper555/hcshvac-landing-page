@@ -77,7 +77,7 @@ export function readServicesPage(html: string, defs: ServicesSectionDef[] = SERV
     const sec: ServicesSection = { badge: clean(h.badge?.textContent), title: clean(h.title?.textContent), subtitle: clean(h.subtitle?.textContent) };
     if (def.hero) sec.buttons = Array.from(root.querySelectorAll("a.btn")).map(a => clean(a.textContent));
     if (def.cardSelector && def.fields) {
-      sec.cards = Array.from(root.querySelectorAll(def.cardSelector)).map(card => {
+      sec.cards = (def.cardSelector === ":scope" ? [root] : Array.from(root.querySelectorAll(def.cardSelector))).map(card => {
         const c: ServicesCard = {};
         def.fields!.forEach(f => { c[f.key] = clean(card.querySelector(f.selector)?.textContent); });
         if (def.bullets) c.bullets = Array.from(card.querySelectorAll(def.bullets)).map(b => clean(b.textContent));
@@ -105,7 +105,7 @@ export function applyServicesPage(html: string, cfg: WebsiteServicesPage | null 
       (s.buttons || []).forEach((b, i) => setText(doc, btns[i], b));
     }
     if (def.cardSelector && def.fields && Array.isArray(s.cards)) {
-      const cards = root.querySelectorAll(def.cardSelector);
+      const cards = def.cardSelector === ":scope" ? [root] : root.querySelectorAll(def.cardSelector);
       s.cards.forEach((c, i) => {
         const card = cards[i]; if (!card || !c) return;
         def.fields!.forEach(f => setText(doc, card.querySelector(f.selector), c[f.key]));

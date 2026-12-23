@@ -49,7 +49,7 @@ export default function ServiceGuidesSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["service-guides-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["service-guides-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? bc.defaults.service_guides : readServiceGuides(await (await fetch("/blueflame-site/index.html")).text()),
   });
 

@@ -50,8 +50,8 @@ export default function AirQualitySettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["air-quality-template"], staleTime: Infinity,
-    queryFn: async () => readAirQuality(await (await fetch("/blueflame-site/air-quality.html")).text()),
+    queryKey: ["air-quality-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults?.air_quality ?? readAirQuality(await (await fetch("/blueflame-site/air-quality.html")).text()),
   });
 
   useEffect(() => {
@@ -100,7 +100,7 @@ export default function AirQualitySettings() {
   };
 
   if (!currentSection && companyId) return <Navigate to={`/admin/page-builder/company/${companyId}/air-quality/page-heading`} replace />;
-  if (bc.defaults) return <div className="space-y-2"><h1 className="text-2xl font-bold">Air Quality</h1><p className="text-muted-foreground">This company's website design has no Air Quality page, so there is nothing to edit here.</p></div>;
+  if (bc.defaults && bc.site !== "pozitivehvac") return <div className="space-y-2"><h1 className="text-2xl font-bold">Air Quality</h1><p className="text-muted-foreground">This company's website design has no Air Quality page, so there is nothing to edit here.</p></div>;
   if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 

@@ -45,7 +45,7 @@ export default function FlagshipSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["flagship-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["flagship-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? bc.defaults.flagship : readFlagship(await (await fetch("/blueflame-site/index.html")).text()),
   });
 

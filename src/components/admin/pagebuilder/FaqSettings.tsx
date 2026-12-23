@@ -34,7 +34,7 @@ export default function FaqSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["faq-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["faq-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? bc.defaults.faq : readFaq(await (await fetch("/blueflame-site/index.html")).text()),
   });
 

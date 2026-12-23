@@ -43,7 +43,8 @@ const sections: Record<string, { title: string; fields: (keyof F)[] }> = {
 export default function FinancingSettings() {
   const { companyId, section } = useParams<{ companyId: string; section: string }>();
   const bc = useBestComfortDefaults(companyId);
-  const currentSection = section ? sections[section] : undefined;
+  const siteSections = bc.site === "pozitivehvac" ? Object.fromEntries(Object.entries(sections).filter(([key]) => key !== "payment-calculator").map(([key,value]) => [key, key === "pre-qualify-form" ? {...value, title: "Payment Questions", fields: value.fields.filter(f => f !== "form_badge")} : value])) : sections;
+  const currentSection = section ? siteSections[section] : undefined;
   const client = useQueryClient();
   const [data, setData] = useState<F | null>(null);
   const [saving, setSaving] = useState(false);
@@ -59,8 +60,8 @@ export default function FinancingSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["financing-template"], staleTime: Infinity,
-    queryFn: async () => readFinancing(await (await fetch("/blueflame-site/financing.html")).text()),
+    queryKey: ["financing-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
+    queryFn: async () => bc.defaults?.financing ?? readFinancing(await (await fetch("/blueflame-site/financing.html")).text()),
   });
 
   useEffect(() => {
@@ -145,7 +146,7 @@ export default function FinancingSettings() {
   };
 
   if (!currentSection && companyId) return <Navigate to={`/admin/page-builder/company/${companyId}/financing/page-heading`} replace />;
-  if (bc.defaults) return <div className="space-y-2"><h1 className="text-2xl font-bold">Financing</h1><p className="text-muted-foreground">This company's website design has no Financing page, so there is nothing to edit here.</p></div>;
+  if (bc.defaults && bc.site !== "pozitivehvac") return <div className="space-y-2"><h1 className="text-2xl font-bold">Financing</h1><p className="text-muted-foreground">This company's website design has no Financing page, so there is nothing to edit here.</p></div>;
   if (company.isError || template.isError) return <div className="space-y-4"><p className="text-destructive">Could not load this section.</p><Button variant="outline" onClick={() => { company.refetch(); template.refetch(); }}>Retry</Button></div>;
   if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 

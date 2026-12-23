@@ -35,7 +35,7 @@ export default function FooterSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["footer-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["footer-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? bc.defaults.footer : readFooter(await (await fetch("/blueflame-site/index.html")).text()),
   });
 

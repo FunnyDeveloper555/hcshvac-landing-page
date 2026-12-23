@@ -227,6 +227,7 @@ const MockupHeroSection = ({ companyId, company, primaryColor }: { companyId: st
 
 const CompanyWebsiteMockup = () => {
   const { companyId } = useParams<{ companyId: string }>();
+  const [previewVersion, setPreviewVersion] = useState(0);
   const [activePage, setActivePage] = useState<string | null>(null);
 
   // Fetch company data
@@ -298,6 +299,16 @@ const CompanyWebsiteMockup = () => {
       </div>
     );
   }
+
+  if (selectedCompany.slug === "pozitivehvac") return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 className="text-2xl font-bold">Website Preview</h1><p className="text-muted-foreground">{selectedCompany.name} — saved Page Builder content in the uploaded website.</p></div>
+        <div className="flex gap-2"><Button variant="outline" onClick={() => setPreviewVersion(v => v + 1)}>Refresh Preview</Button><Button asChild variant="outline"><a href="/company/pozitivehvac" target="_blank" rel="noopener noreferrer">Open Preview</a></Button><Button asChild variant="outline"><a href="https://pozitivehvac.hcshvac.com/" target="_blank" rel="noopener noreferrer">Open Website</a></Button></div>
+      </div>
+      <iframe key={previewVersion} title="Pozitive website preview" src="/company/pozitivehvac" className="h-[80vh] min-h-[600px] w-full rounded-lg border" />
+    </div>
+  );
 
   const primaryColor = selectedCompany.primary_color || "#0ea5e9";
 

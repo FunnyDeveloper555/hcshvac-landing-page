@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, MapPin, Phone, Save } from "lucide-react";
+import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
 
 // Mirrors the "top-bar" section of the uploaded HTML website template.
@@ -75,6 +76,7 @@ const TopBarMock = ({ bar, mobile }: { bar: TopBar; mobile?: boolean }) => {
 
 const TopHeaderPreview = () => {
   const { companyId } = useParams<{ companyId: string }>();
+  const bc = useBestComfortDefaults(companyId);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState<string | null>(null);
   const [bar, setBar] = useState<TopBar>(EMPTY);
@@ -83,6 +85,7 @@ const TopHeaderPreview = () => {
 
   useEffect(() => {
     if (!companyId) return setLoading(false);
+    if (bc.loading) return;
     supabase
       .from("companies")
       .select("name, slug, top_bar")
@@ -93,11 +96,11 @@ const TopHeaderPreview = () => {
           setName(data.name || "");
           setSlug(data.slug);
           const tb = (data.top_bar && typeof data.top_bar === "object" ? data.top_bar : {}) as Partial<TopBar>;
-          setBar({ ...EMPTY, ...tb });
+          setBar({ ...EMPTY, ...(bc.defaults?.top_bar || {}), ...tb });
         }
         setLoading(false);
       });
-  }, [companyId]);
+  }, [companyId, bc.loading, bc.defaults]);
 
   const set = (k: keyof TopBar, v: string | boolean) => setBar((p) => ({ ...p, [k]: v }));
 

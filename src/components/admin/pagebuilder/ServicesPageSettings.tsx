@@ -10,8 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Loader2, Save } from "lucide-react";
 import { useBestComfortDefaults } from "@/hooks/useBestComfortDefaults";
 import { toast } from "sonner";
-import { BEST_COMFORT_SERVICES_SECTIONS } from "@/lib/bestComfortSections";
-import { readServicesPage, SERVICES_SECTIONS, type ServicesSection, type WebsiteServicesPage } from "@/lib/blueFlameServicesPage";
+import { readServicesPage, type ServicesSection, type WebsiteServicesPage } from "@/lib/blueFlameServicesPage";
 
 const str = (v: unknown, d = "") => (typeof v === "string" && v.trim() ? v : d);
 const asObj = (raw: unknown) => (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as WebsiteServicesPage;
@@ -19,7 +18,7 @@ const asObj = (raw: unknown) => (raw && typeof raw === "object" && !Array.isArra
 export default function ServicesPageSettings() {
   const { companyId, section } = useParams<{ companyId: string; section: string }>();
   const bc = useBestComfortDefaults(companyId);
-  const defs = bc.defaults ? BEST_COMFORT_SERVICES_SECTIONS : SERVICES_SECTIONS;
+  const defs = bc.serviceSections;
   const def = defs.find(s => s.key === section);
   const client = useQueryClient();
   const [data, setData] = useState<ServicesSection | null>(null);
@@ -34,7 +33,7 @@ export default function ServicesPageSettings() {
     },
   });
   const template = useQuery({
-    queryKey: ["services-page-template", Boolean(bc.defaults)], enabled: !bc.loading, staleTime: Infinity,
+    queryKey: ["services-page-template", bc.site], enabled: !bc.loading, staleTime: Infinity,
     queryFn: async () => bc.defaults ? bc.defaults.services_page : readServicesPage(await (await fetch("/blueflame-site/services.html")).text()),
   });
 
