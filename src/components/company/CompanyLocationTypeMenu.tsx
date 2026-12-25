@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, MapPin } from "lucide-react";
+import { useActiveMassPages } from "@/hooks/useActiveMassPages";
 import {
   LocationType,
   MassCountyGroup,
@@ -39,6 +40,8 @@ const CompanyLocationTypeMenu = ({
   const [visitType, setVisitType] = useState<VisitType>("Emergency");
   const [serviceType, setServiceType] = useState<ServiceType>("Installation");
   const [openCounty, setOpenCounty] = useState<string | null>(null);
+  const { pages, loading, error } = useActiveMassPages(company, groups);
+  const activePaths = new Set(pages.map((p) => p.path));
 
   const pathFor = (loc: MassCountyGroup["locations"][number]) =>
     service
@@ -55,6 +58,7 @@ const CompanyLocationTypeMenu = ({
     ]
       .filter(Boolean)
       .join(" ");
+  const activeGroups = groups.map((g) => ({ ...g, locations: g.locations.filter((l) => activePaths.has(pathFor(l))) })).filter((g) => g.locations.length);
 
   return (
     <div className="space-y-6">
@@ -133,13 +137,13 @@ const CompanyLocationTypeMenu = ({
           </div>
 
           {/* Step 3 — CSZ menu */}
-          {groups.length === 0 ? (
+          {loading || error || activeGroups.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No service areas configured for {company.name} yet.
+              {loading ? "Loading active campaign pages…" : error ? "Campaign pages could not be loaded. Please refresh to try again." : "No active campaign pages match these choices."}
             </p>
           ) : (
             <ul className="rounded-lg border divide-y bg-background">
-              {groups.map((group) => {
+              {activeGroups.map((group) => {
                 const key = `${group.county}|${group.state}`;
                 const open = openCounty === key;
                 return (

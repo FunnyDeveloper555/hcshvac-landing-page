@@ -109,3 +109,7 @@
 - [x] Connect all content sections and shared header/footer to Pozitive’s uploaded pages and mass pages.
 - [x] Use Pozitive’s original text as editor defaults and show its actual website in Website Preview.
 - [x] Test content application, safe links, defaults, and signed-in editing without changing real company content; real writes intercepted, 26 tests passed.
+
+# Active-only public mass campaigns
+- [x] Restrict directories, related links and direct URLs to active saved individual campaigns on all company websites.
+- [x] Verified active-only directories, direct visitor URLs and empty/suspended results in the browser; 34 website/visibility tests passed, including shared-office blocking.

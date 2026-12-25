@@ -30,6 +30,12 @@ describe("mass pages on the uploaded websites", () => {
     expect(pickMassOffice([{ office: "joliet", blocked: false, hasContent: false }, { office: "chicago", blocked: false, hasContent: false }])).toBe("joliet");
     expect(pickMassOffice([{ office: "joliet", blocked: true, hasContent: true }])).toBeNull();
   });
+  it("never falls back to an unsaved office when another office suspends its campaign", () => {
+    const path = "/Furnace-WillCounty-JolietIL60431";
+    const unsaved = mergeMassContentRows([], path, "/__template/Furnace");
+    const suspended = mergeMassContentRows([{ page_path: path, status: "suspended" }], path, "/__template/Furnace");
+    expect(pickMassOffice([{ office: "joliet", blocked: unsaved.blocked, hasContent: false }, { office: "chicago", blocked: suspended.blocked, hasContent: true }])).toBeNull();
+  });
   it("hides a page whose master campaign is suspended and layers page content over the master", () => {
     const rows = [
       { page_path: "/__template/Furnace", status: "active", overrides: { heading: "Master", intro: "Master intro" } },
@@ -46,15 +52,16 @@ describe("mass pages on the uploaded websites", () => {
     expect(parts.body).not.toContain("<b>Furnace</b>");
     expect(parts.body).not.toContain("mass-chips");
     expect(parts.body).toContain('href="tel:8155550100"');
-    expect(parts.body).toContain('href="/Furnace-WillCounty-LockportIL60441"');
+    expect(parts.body).not.toContain('href="/Furnace-WillCounty-LockportIL60441"');
     expect(parts.title).toContain("Furnace in Joliet, IL 60431");
   });
-  it("links every enabled service and city from the Service Areas page", () => {
-    const body = massIndexParts("bestcomfort", company, groups).body;
-    expect(body).toContain('href="/AirConditioning-WillCounty-JolietIL60431"');
-    expect(body).toContain('href="/Boiler-WillCounty-LockportIL60441"');
-    expect(body).not.toContain("/Plumbing-");
-    expect(body).toContain(`${MASS_SERVICES.filter((s) => !s.requiresProfileData).length * 2} pages`);
+  it("links only saved active campaigns with their exact addresses", () => {
+    const path = "/Residential-Emergency-FurnaceInstallation-WillCounty-JolietIL60431";
+    const body = massIndexParts("bestcomfort", company, groups, [{ path, page: resolveMassPage(path, company, groups)! }]).body;
+    expect(body).toContain(`href="${path}"`);
+    expect(body).not.toContain('href="/Boiler-WillCounty-LockportIL60441"');
+    expect(body).toContain("1 active page across 1 county");
+    expect(massIndexParts("bestcomfort", company, groups).body).toContain("No active campaign pages");
   });
   it("swaps the template page's own content for the mass page and keeps header and footer", () => {
     const html = '<html><head><title>About</title><meta name="description" content="x"></head><body><header class="site-header"><a href="about.html" class="nav-link active">About</a></header><section class="page-hero">old hero</section><main class="section">old body</main><footer class="site-footer">f</footer></body></html>';

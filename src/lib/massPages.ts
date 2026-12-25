@@ -905,7 +905,7 @@ export const mergeMassContentRows = (
   const template = parse(templatePath ? rows.find((r) => r.page_path === templatePath) : undefined);
   const specific = parse(pagePath ? rows.find((r) => r.page_path === pagePath) : undefined);
   return {
-    blocked: isBlocked(templatePath) || isBlocked(pagePath),
+    blocked: isBlocked(templatePath) || (!!pagePath && !rows.some((r) => r.page_path === pagePath)),
     blocks: specific.blocks ?? template.blocks,
     overrides:
       specific.overrides || template.overrides
@@ -917,3 +917,15 @@ export const mergeMassContentRows = (
         : null,
   };
 };
+
+/** Only explicit active city campaigns publish a page; templates supply content, not publication. */
+export const activeMassPages = (
+  rows: MassContentRow[], company: Record<string, unknown>, groups: MassCountyGroup[],
+): Array<{ path: string; page: MassPageRef }> => rows.flatMap((row) => {
+  if (row.status !== "active" || isMassTemplatePath(row.page_path)) return [];
+  const page = resolveMassPage(row.page_path, company, groups);
+  if (!page) return [];
+  const template = massTemplatePath(page.service, page);
+  if (mergeMassContentRows(rows, row.page_path, template).blocked) return [];
+  return [{ path: row.page_path, page }];
+});

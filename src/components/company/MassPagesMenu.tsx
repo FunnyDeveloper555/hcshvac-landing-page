@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, MapPin } from "lucide-react";
+import { useActiveMassPages } from "@/hooks/useActiveMassPages";
 import {
   MassCountyGroup,
   MassService,
-  enabledServices,
-  massPagePath,
   locationLabel,
 } from "@/lib/massPages";
 
@@ -21,21 +20,24 @@ interface MassPagesMenuProps {
  * Fully derived from the company profile (services + service areas).
  */
 const MassPagesMenu = ({ company, groups, onNavigate, basePath = "" }: MassPagesMenuProps) => {
-  const services = useMemo(() => enabledServices(company), [company]);
+  const { pages, loading, error } = useActiveMassPages(company, groups);
+  const services = useMemo(() => [...new Map(pages.map(({ page }) => [page.service.label, page.service])).values()], [pages]);
   const [openService, setOpenService] = useState<string | null>(services[0]?.label ?? null);
   const [openCounty, setOpenCounty] = useState<string | null>(null);
 
-  const totalPages = services.length * groups.reduce((n, g) => n + g.locations.length, 0);
+  const totalPages = pages.length;
+  const countyCount = new Set(pages.map(({ page }) => `${page.location.county}|${page.location.state}`)).size;
 
   const toggleService = (service: MassService) => {
     setOpenCounty(null);
     setOpenService((prev) => (prev === service.label ? null : service.label));
   };
 
-  if (groups.length === 0) {
+  if (loading || error) return <p className="text-sm text-muted-foreground">{error ? "Campaign pages could not be loaded. Please refresh to try again." : "Loading active campaign pages…"}</p>;
+  if (totalPages === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No service areas configured for {company.name} yet.
+        No active campaign pages are available for {company.name} yet.
       </p>
     );
   }
@@ -45,8 +47,8 @@ const MassPagesMenu = ({ company, groups, onNavigate, basePath = "" }: MassPages
       <div>
         <h1 className="text-2xl md:text-3xl font-bold">Service &amp; Location Pages</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {totalPages.toLocaleString()} pages across {groups.length}{" "}
-          {groups.length === 1 ? "county" : "counties"} — pick a service, then a city.
+          {totalPages.toLocaleString()} active {totalPages === 1 ? "page" : "pages"} across {countyCount}{" "}
+          {countyCount === 1 ? "county" : "counties"} — pick a service, then a city.
         </p>
       </div>
 
@@ -71,6 +73,8 @@ const MassPagesMenu = ({ company, groups, onNavigate, basePath = "" }: MassPages
               {serviceOpen && (
                 <ul className="pb-2">
                   {groups.map((group) => {
+                    const entries = pages.filter(({ page }) => page.service.label === service.label && page.location.county === group.county && page.location.state === group.state);
+                    if (!entries.length) return null;
                     const countyKey = `${service.label}|${group.county}|${group.state}`;
                     const countyOpen = openCounty === countyKey;
                     return (
@@ -87,24 +91,24 @@ const MassPagesMenu = ({ company, groups, onNavigate, basePath = "" }: MassPages
                           )}
                           {group.county}
                           <span className="text-xs text-muted-foreground font-normal">
-                            ({group.locations.length})
+                            ({entries.length})
                           </span>
                         </button>
 
                         {countyOpen && (
                           <ul className="pl-6 py-1 grid sm:grid-cols-2 lg:grid-cols-2 gap-x-6 gap-y-1">
-                            {group.locations.map((loc) => (
-                              <li key={`${loc.city}-${loc.zip}`}>
+                            {entries.map(({ path, page }) => (
+                              <li key={path}>
                                 <a
-                                  href={`${basePath}${massPagePath(service, loc)}`}
+                                  href={`${basePath}${path}`}
                                   onClick={(e) => {
                                     e.preventDefault();
-                                    onNavigate(massPagePath(service, loc));
+                                    onNavigate(path);
                                   }}
                                   className="flex items-start gap-1.5 py-1 text-sm text-foreground/80 hover:text-primary transition-colors"
                                 >
                                   <MapPin className="w-3 h-3 shrink-0 text-muted-foreground mt-0.5" />
-                                  <span className="break-words leading-snug">{locationLabel(loc)}</span>
+                                  <span className="break-words leading-snug">{locationLabel(page.location)}{[page.locationType, page.visitType, page.serviceType].filter(Boolean).length ? ` — ${[page.locationType, page.visitType, page.serviceType].filter(Boolean).join(" / ")}` : ""}</span>
                                 </a>
                               </li>
                             ))}

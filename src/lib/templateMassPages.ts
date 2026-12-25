@@ -8,7 +8,7 @@ import {
   MASS_SERVICES, MassCountyGroup, MassService, MassPageRef, MassTextBlock, CityRow,
   buildCountyGroups, chooseCityMeta, cityLookup, defaultMassOverrides, defaultMassTextBlocks,
   enabledServices, locationLabel, massCampaignTemplate, massPagePath, massTemplatePath,
-  mergeMassContentRows, mergeMassOverrides, resolveMassPage, serviceBrands, MassContentRow,
+  mergeMassContentRows, mergeMassOverrides, resolveMassPage, serviceBrands, MassContentRow, activeMassPages,
 } from "./massPages";
 import { isBlueFlameHost } from "./blueFlameWebsite";
 import { BEST_COMFORT_SETTINGS_SLUG, BEST_COMFORT_SLUG, isBestComfortHost } from "./bestComfortWebsite";
@@ -121,6 +121,7 @@ export const massPageParts = (
   page: MassPageRef,
   groups: MassCountyGroup[],
   saved: { blocks: MassTextBlock[] | null; overrides: Parameters<typeof mergeMassOverrides>[1] },
+  activePaths: ReadonlySet<string> = new Set(),
 ): MassDocumentParts => {
   const { service, location, visitType, locationType, serviceType } = page;
   const opts = { visitType, locationType, serviceType };
@@ -132,7 +133,7 @@ export const massPageParts = (
   const tel = phone.replace(/[^\d+]/g, "");
   const images = content.images.map((i) => ({ ...i, url: safeUrl(i.url) })).filter((i) => i.url);
   const county = groups.find((g) => g.county === location.county && g.state === location.state);
-  const nearby = (county?.locations || []).filter((l) => l.city !== location.city);
+  const nearby = (county?.locations || []).filter((l) => l.city !== location.city && activePaths.has(massPagePath(service, l, opts)));
 
   const built: Record<string, string> = {
     intro: on.intro === false ? "" : `<section><${on.hero === false ? "h1" : "h2"}>${esc(content.heading)}</${on.hero === false ? "h1" : "h2"}><p>${esc(content.intro)}</p></section>`,
@@ -156,15 +157,21 @@ export const massPageParts = (
 };
 
 /** The "Service Areas" page: service -> county -> city links to every mass page. */
-export const massIndexParts = (skin: MassSkin, company: MassCompany, groups: MassCountyGroup[], services: MassService[] = enabledServices(company)): MassDocumentParts => {
-  const total = services.length * groups.reduce((n, g) => n + g.locations.length, 0);
-  const tree = services.map((s, i) =>
-    `<details${i === 0 ? " open" : ""}><summary>${esc(s.label)}</summary>${groups.map((g) =>
-      `<details><summary>${esc(g.county)} (${g.locations.length})</summary><ul class="mass-links">${g.locations.map((l) =>
-        `<li><a href="${esc(massPagePath(s, l))}">${esc(locationLabel(l))}</a></li>`).join("")}</ul></details>`).join("")}</details>`).join("");
-  const inner = groups.length
-    ? `<section><h2>Find your service and city</h2><p>${total.toLocaleString("en-US")} pages across ${groups.length} ${groups.length === 1 ? "county" : "counties"} — pick a service, then a county, then your city.</p><div class="mass-tree">${tree}</div></section>`
-    : `<section><p>No service areas are listed for ${esc(company.name)} yet.</p></section>`;
+export const massIndexParts = (skin: MassSkin, company: MassCompany, groups: MassCountyGroup[], pages: ReturnType<typeof activeMassPages> = []): MassDocumentParts => {
+  const unique = [...new Map(pages.map((p) => [p.path, p])).values()];
+  const services = [...new Set(unique.map((p) => p.page.service.label))];
+  const counties = new Set(unique.map((p) => `${p.page.location.county}|${p.page.location.state}`));
+  const tree = services.map((label, i) => {
+    const entries = unique.filter((p) => p.page.service.label === label);
+    return `<details${i === 0 ? " open" : ""}><summary>${esc(label)}</summary>${groups.map((g) => {
+      const links = entries.filter((p) => p.page.location.county === g.county && p.page.location.state === g.state);
+      return links.length ? `<details><summary>${esc(g.county)} (${links.length})</summary><ul class="mass-links">${links.map(({ path, page }) =>
+        `<li><a href="${esc(path)}">${esc(locationLabel(page.location))}${page.locationType || page.visitType || page.serviceType ? ` — ${esc([page.locationType, page.visitType, page.serviceType].filter(Boolean).join(" / "))}` : ""}</a></li>`).join("")}</ul></details>` : "";
+    }).join("")}</details>`;
+  }).join("");
+  const inner = unique.length
+    ? `<section><h2>Find your service and city</h2><p>${unique.length.toLocaleString("en-US")} active ${unique.length === 1 ? "page" : "pages"} across ${counties.size} ${counties.size === 1 ? "county" : "counties"} — pick a service, then a county, then your city.</p><div class="mass-tree">${tree}</div></section>`
+    : `<section><p>No active campaign pages are available for ${esc(company.name)} yet.</p></section>`;
   return {
     title: `Service Areas | ${company.name}`.slice(0, 60),
     description: `Cities and counties where ${company.name} provides heating and cooling service, repair and installation.`.slice(0, 158),
@@ -303,6 +310,15 @@ export async function loadTemplateMassPage(
     const meta = chooseCityMeta(rows);
     const offices = companies.map((company) => ({ company, groups: buildCountyGroups(company.service_areas as string[], meta) }));
     const allGroups = mergeCountyGroups(offices.map((o) => o.groups));
+    const content: Array<MassContentRow & { company_id: string }> = [];
+    for (let offset = 0; ; ) {
+      const batch = await get(`mass_page_content?company_id=in.${encodeURIComponent(quoted(companies.map((c) => String(c.id))))}&select=company_id,page_path,blocks,overrides,status&order=company_id.asc,page_path.asc&offset=${offset}&limit=500`);
+      if (!batch.length) break;
+      content.push(...batch);
+      offset += batch.length;
+    }
+    const published = offices.flatMap((o) => activeMassPages(content.filter((r) => r.company_id === o.company.id), o.company, o.groups));
+    const activePaths = new Set(published.map((p) => p.path));
 
     const slug = pathname.replace(/^\//, "").replace(/\/$/, "");
     let parts: MassDocumentParts | null = null;
@@ -314,24 +330,21 @@ export async function loadTemplateMassPage(
       if (!resolved.length) return null;
       const { page } = resolved[0];
       const opts = { visitType: page.visitType, locationType: page.locationType, serviceType: page.serviceType };
-      const pagePath = massPagePath(page.service, page.location, opts);
+      const pagePath = `/${slug}`;
       const templatePath = massTemplatePath(page.service, opts);
-      const content = (await get(`mass_page_content?company_id=in.${encodeURIComponent(quoted(resolved.map((o) => String(o.company.id))))}&page_path=in.${encodeURIComponent(quoted([templatePath, pagePath]))}&select=company_id,page_path,blocks,overrides,status`)) as Array<MassContentRow & { company_id: string }>;
-      const preview = new URLSearchParams(search).get("preview") === "1";
       const matches = resolved.map((o) => {
         const saved = mergeMassContentRows(content.filter((r) => r.company_id === o.company.id), pagePath, templatePath);
-        return { office: { ...o, saved }, blocked: saved.blocked && !preview, hasContent: !!(saved.overrides || saved.blocks) };
+        return { office: { ...o, saved }, blocked: saved.blocked, hasContent: !!(saved.overrides || saved.blocks) };
       });
       // A suspended or deleted campaign is not shown; visitors get the list of live pages instead.
       const chosen = pickMassOffice(matches);
       if (chosen) {
-        parts = massPageParts(site.skin, chosen.company, chosen.page, allGroups, chosen.saved);
+        parts = massPageParts(site.skin, chosen.company, chosen.page, allGroups, chosen.saved, activePaths);
         path = pagePath;
       }
     }
     if (!parts) {
-      const services = MASS_SERVICES.filter((s) => companies.some((c) => enabledServices(c).includes(s)));
-      parts = massIndexParts(site.skin, { ...companies[0], name: site.name }, allGroups, services);
+      parts = massIndexParts(site.skin, { ...companies[0], name: site.name }, allGroups, published);
     }
     const shell = massShell(site.skin, shellHtml, parts, origin + path);
     return shell ? { shell, body: parts.body, path } : null;

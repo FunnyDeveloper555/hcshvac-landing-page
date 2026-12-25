@@ -19,6 +19,7 @@ import { useMassPages } from "@/hooks/useMassPages";
 import { resolveMassPage, massPagePath, massTemplatePath, massCampaignTemplate, compact, serviceSlugPart, type LocationType } from "@/lib/massPages";
 
 import { useMassPageContent } from "@/hooks/useMassPageContent";
+import { useAuth } from "@/hooks/useAuth";
 
 import { Loader2 } from "lucide-react";
 import { getThemeConfig, ThemeStyle } from "@/lib/companyThemes";
@@ -140,6 +141,7 @@ const CompanyLanding = ({ subdomainSlug }: CompanyLandingProps) => {
   const slug = subdomainSlug || paramSlug;
   const location = useLocation();
   const navigate = useNavigate();
+  const { hasAdminAccess } = useAuth();
   const [company, setCompany] = useState<Company | null>(null);
   const [services, setServices] = useState<Array<{ id: string; title: string; description: string; icon: string }>>([]);
   const [loading, setLoading] = useState(true);
@@ -156,7 +158,7 @@ const CompanyLanding = ({ subdomainSlug }: CompanyLandingProps) => {
     company && massPath && massPath !== "mass-pages"
       ? resolveMassPage(massPath, company as unknown as Record<string, unknown>, massGroups)
       : null;
-  const { overrides: massPageOverrides, blocked: massPageBlocked } = useMassPageContent(
+  const { overrides: massPageOverrides, blocked: massPageBlocked, loading: massContentLoading } = useMassPageContent(
     company?.id,
     resolvedMassPage
       ? massPagePath(resolvedMassPage.service, resolvedMassPage.location, {
@@ -176,9 +178,9 @@ const CompanyLanding = ({ subdomainSlug }: CompanyLandingProps) => {
   // Admin preview (inside the content editor) may view drafts / suspended pages.
   const massPreview =
     typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("preview") === "1";
+    hasAdminAccess && new URLSearchParams(window.location.search).get("preview") === "1";
   // Suspended / deleted campaigns must not be reachable on the live site.
-  const massPage = massPageBlocked && !massPreview ? null : resolvedMassPage;
+  const massPage = (massPageBlocked || massContentLoading) && !massPreview ? null : resolvedMassPage;
   const showMassHomeBody = massPageOverrides?.sections?.homeBody !== false;
   const massTheme = massCampaignTemplate(massPageOverrides?.template).theme;
   const massBodyVariant = massTheme.bodyVariant;
@@ -195,7 +197,7 @@ const CompanyLanding = ({ subdomainSlug }: CompanyLandingProps) => {
         .join("-")
     : null;
   const showMassMenu =
-    massPath === "mass-pages" || (!!resolvedMassPage && massPageBlocked && !massPreview);
+    massPath === "mass-pages" || (!!resolvedMassPage && !massPage && !massPreview);
 
   const baseUrl = subdomainSlug ? "" : `/company/${slug}`;
   const goToMassPath = (path: string) => {
